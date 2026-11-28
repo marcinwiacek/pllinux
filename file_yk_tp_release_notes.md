@@ -276,15 +276,15 @@ with x11 drivers or vulkan and these /etc directories and updated ONLY by **app*
 With PLLinux you decide, if you want to use compiled packages or whether you want to create them from source. 
 You have also full freedom in modifying system to your needs. This is pure technical heaven and return to the GNU ideas in the best shape.
 
-Note: some software is not available from the box because it's written in concrete language - 
+Note: some software is not available from the box because it's written in concrete language -
 everything is estimated from technical perspective only (maturity, number of bugs, resources usage, etc.) and added after carefull consideration.
 
 # Downloading and starting ISO
 
 [Download on mwiacek.com](https://mwiacek.com/zips/pllinux)
 
-You need system with UEFI with disabled Secure Boot, normal RAM usage with cache is less than 1GB... 
-but if you decide to copy all /app into RAM you will need even 6GB RAM.
+You need system with UEFI with disabled Secure Boot, normal RAM usage with cache is much less than 1GB...
+but if you decide to copy all /app into RAM you will need even 6GB or more.
 
 The best results could be visible with VirtualBox (ICH9, VMSVGA, NVME).
 
@@ -307,7 +307,7 @@ Technology Preview contains 4 users:
 
 ![Alt text](docfiles/2026/nov_tp_wayland.png)
 
-User files are saved in the RAM (tmpfs) and it's possible for example make setup using root and later login into other account. System is ready for partitioning and cloning/installing to the separate partition. If you want to play with development and extra packages on your disk, just unpack them to the /app, logout and login again. Done.
+Network is disabled **by purpose** - eth0 device can be enabled for example with **ifup eth0** (yes, this is beauty of Technical Preview). User files are saved in the RAM (tmpfs) and it's possible for example make setup using root and later login into other account. System is ready for partitioning and cloning/installing to the separate partition.
 
 During all checks please remember: **this is technology preview, not production ready setup.**
 
