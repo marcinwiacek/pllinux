@@ -11,11 +11,11 @@
   * Do you want to be able to play with some new software without resigning from stable and working environment?
   * And finally: do you want to pay less for CPU, RAM and disk and better control what your hardware is used for?
 
-Hi, my name is Marcin. I'm not maybe smartest and best programmer on the world, but I'm quite good and effective in this what I'm
-doing. I was using PCs around 36 years and I love beauty and simplicity, additionally I'm tired with politics, words "nothing can be done" and poor rendered fonts. And I'm building system, which could resolve various existing problems.
+Hi, my name is Marcin. I was using PCs around 36 years and I love beauty and simplicity, additionally I'm tired with politics, words "nothing can be done" and poor rendered fonts. 
+I'm not maybe smartest and best programmer on the world, but I'm quite good and effective in this what I'm doing. And I'm building system, which could resolve various existing problems.
 
 I know, that you heard similar things many times. And I know, that Internet is full of different projects and promises now
-(including attractive code from various models).
+(including attractive code from various AI models).
 
 PLLinux:
 
@@ -45,7 +45,7 @@ other distro (it's time to grow up and go beyond 1984 year)
       * apps from each other - much better even than in NixOS (you can easy check version, size, files, etc. and
 control permissions and dependencies)
       * users and their files for example from system - extra security layers
-      * modular structure for giving user chance to understand what is done internally (it includes all system scripts built in one language and put in one place)
+      * clear modular structure for giving user chance to understand what is done internally (it includes all system scripts built in one language and put in one place)
   4. no more hiding:
       * doing what is setup and nothing else (reliable, repeatable and expected results and no hidden actions/changing settings without user knowledge)
       * providing configurators for known options (no situation like in Gnome with so called Tweaks)
