@@ -6,6 +6,11 @@ brewing since April..."*
 
 This is project with operating system built around Linux kernel and Bubblewrap (bwrap) with extra separating apps in the main filesystem (something like in NixOS, but done differently).
 
+**ISO files**
+
+* [Download on mwiacek.com](https://mwiacek.com/zips/pllinux) contains updated from time to time ISO files.
+* [Release notes to Technology Preview from 29 Nov 2026](file_yk_tp_release_notes.md)
+
 **Important points**
 
   1. providing full possible experience and freedom with free apps and free licenses - giving them higher priority, when they're so good like other solutions, etc.
@@ -48,6 +53,7 @@ Currently in early alpha. Some things are done and many still todo:
  12. [Milestone 12 - software compiling, graphic drivers and SDL/framebuffer support, creating packages - let's optimalize it](file_yn_milestone12.md)
  14. [Milestone 14 - Wayland or X11? Improving old ideas, /bin/sh hell](file_ym_milestone14.md)
  15. [Milestone 15 - one step back, two forward](file_yl_milestone15.md)
+ 15. [TP Release notes](file_yk_release_notes.md)
  16. Milestone 16 - dbus? AppArmor? SeLinux? more packages, matrioszka (compiling PLLinux from PLLinux) and reliable offline builds from host (with docker?),
 checking signatures, etc.
  17. Milestone 17 - installation with Secure Boot, firmware and CPU microcode, CVE database, etc.
@@ -82,6 +88,7 @@ encryption for main filesystem.
   15. 10 Nov 2026 - PLLinux enters Wayland world (labwc)
   16. 25 Nov 2026 - finalizing readme.md files from all packages
   17. 27 Nov 2026 - first compiling bigger app inside system
+  18. 29 Nov 2026 - first public ISO released
 
 **Building and starting system from the partition (in the host system)**
 
@@ -127,6 +134,8 @@ Note: it can need xorriso (**sudo apt-get install xorriso**) and eventually some
 8 Sep 2026: quite funtional system needs around 320MB in disk (it can be bigger with extra packages), place for compiling 28,5GB 
 (this is mainly for saving some elements for example for kernel compilation and doesn't include few GB in /tmp, where majority of things is compiled) 
 and around 140MB in RAM after start
+
+28 Nov: ISO hast got ca. 1,9 GB.
 
 **How can you help?**
 

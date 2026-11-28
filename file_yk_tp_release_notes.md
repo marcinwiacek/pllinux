@@ -1,3 +1,5 @@
+[Prev page](file_yl_milestone15.md) [Next page](file_yj_milestone16.md)
+
 # Technology preview release notes
 
   * Do you want just use your PC and have allergy for Windows and Mac?
@@ -10,8 +12,7 @@
   * And finally: do you want to pay less for CPU, RAM and disk and better control what your hardware is used for?
 
 Hi, my name is Marcin. I'm not maybe smartest and best programmer on the world, but I'm quite good and effective in this what I'm
-doing. I was using PCs around 36 years and I love beauty and simplicity, additionally I'm tired with politics
-and words "nothing can be done". And I'm building system, which could resolve various existing problems.
+doing. I was using PCs around 36 years and I love beauty and simplicity, additionally I'm tired with politics, words "nothing can be done" and poor rendered fonts. And I'm building system, which could resolve various existing problems.
 
 I know, that you heard similar things many times. And I know, that Internet is full of different projects and promises now
 (including attractive code from various models).
@@ -278,7 +279,9 @@ You have also full freedom in modifying system to your needs. This is pure techn
 Note: some software is not available from the box because it's written in concrete language - 
 everything is estimated from technical perspective only (maturity, number of bugs, resources usage, etc.) and added after carefull consideration.
 
-# Starting ISO
+# Downloading and starting ISO
+
+[Download on mwiacek.com](https://mwiacek.com/zips/pllinux)
 
 You need system with UEFI with disabled Secure Boot, normal RAM usage with cache is less than 1GB... 
 but if you decide to copy all /app into RAM you will need even 6GB RAM.
@@ -375,6 +378,7 @@ With zone info directory - we use TZDIR and happily it works like should
 * [https://sourceforge.net/projects/pllinux/](https://sourceforge.net/projects/pllinux/)
 * [https://github.com/marcinwiacek/pllinux](https://github.com/marcinwiacek/pllinux)
 * [https://mwiacek.com](https://mwiacek.com)
+* [https://mwiacek.com/zips/pllinux](https://mwiacek.com/zips/pllinux)
 
 # How can you help?
 
@@ -526,3 +530,5 @@ There are of course many things in the queue (for example firewall rules for eve
 some single more funny elements (which require more development and code changes) will be probably moved into further future
 (example: deleting to the trash). It includes preparing user-friendly graphic environment (something similar probably to HaikuOS or 
 desktops in the Gnome 2 / Windows 95-XP era with the nice to eye rich graphic elements and GUI concentrated on real productivity)
+
+[Prev page](file_yl_milestone15.md) [Next page](file_yj_milestone16.md)
