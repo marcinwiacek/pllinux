@@ -38,30 +38,30 @@ When you still think, this is just utopia, look on screens below - is it possibl
 
 Currently in early alpha. Some things are done and many still todo:
 
- 0. [Milestone 0 - more deep initial info](file_yz_milestone0.md)
- 1. [Milestone 1 - development environment, booting process, filesystem structure, core components, rebooting](file_yy_milestone1.md)
- 2. [Milestone 2 - mounting USB devices](file_yx_milestone2.md)
- 3. [Milestone 3 - app folder structure, network, dynamic linking and interpreters (again), packages, system in this moment](file_yw_milestone3.md)
- 4. [Milestone 4 - real packet manager](file_yv_milestone4.md)
- 5. [Milestone 5 - new packages and options](file_yu_milestone5.md)
- 6. [Milestone 6 - hacking ld-linux-x86-64.ld.so2 / dynamic loader searching for apps inside /app](file_yt_milestone6.md)
- 7. [Milestone 7 - Creating booting ISO image](file_ys_milestone7.md)
- 8. [Milestone 8 - SSD writes, localization, manual pages, configurator](file_yr_milestone8.md)
- 9. [Milestone 9 - correct man, configurator with dialog, partitioning, device manager](file_yq_milestone9.md)
- 10. [Milestone 10 - logging, scheduler, kernel modules, boot sequence](file_yp_milestone10.md)
- 11. [Milestone 11 - mounting CD, design decisions, shebang, booting with encryption](file_yo_milestone11.md)
- 12. [Milestone 12 - software compiling, graphic drivers and SDL/framebuffer support, creating packages - let's optimalize it](file_yn_milestone12.md)
- 14. [Milestone 14 - Wayland or X11? Improving old ideas, /bin/sh hell](file_ym_milestone14.md)
- 15. [Milestone 15 - one step back, two forward](file_yl_milestone15.md)
- 15. [TP Release notes](file_yk_release_notes.md)
- 16. Milestone 16 - dbus? AppArmor? SeLinux? more packages, matrioszka (compiling PLLinux from PLLinux) and reliable offline builds from host (with docker?),
+ * [Milestone 0 - more deep initial info](file_yz_milestone0.md)
+ * [Milestone 1 - development environment, booting process, filesystem structure, core components, rebooting](file_yy_milestone1.md)
+ * [Milestone 2 - mounting USB devices](file_yx_milestone2.md)
+ * [Milestone 3 - app folder structure, network, dynamic linking and interpreters (again), packages, system in this moment](file_yw_milestone3.md)
+ * [Milestone 4 - real packet manager](file_yv_milestone4.md)
+ * [Milestone 5 - new packages and options](file_yu_milestone5.md)
+ * [Milestone 6 - hacking ld-linux-x86-64.ld.so2 / dynamic loader searching for apps inside /app](file_yt_milestone6.md)
+ * [Milestone 7 - Creating booting ISO image](file_ys_milestone7.md)
+ * [Milestone 8 - SSD writes, localization, manual pages, configurator](file_yr_milestone8.md)
+ * [Milestone 9 - correct man, configurator with dialog, partitioning, device manager](file_yq_milestone9.md)
+ * [Milestone 10 - logging, scheduler, kernel modules, boot sequence](file_yp_milestone10.md)
+ * [Milestone 11 - mounting CD, design decisions, shebang, booting with encryption](file_yo_milestone11.md)
+ * [Milestone 12 - software compiling, graphic drivers and SDL/framebuffer support, creating packages - let's optimalize it](file_yn_milestone12.md)
+ * [Milestone 14 - Wayland or X11? Improving old ideas, /bin/sh hell](file_ym_milestone14.md)
+ * [Milestone 15 - one step back, two forward](file_yl_milestone15.md)
+ * [TP Release notes](file_yk_release_notes.md)
+ * Milestone 16 - dbus? AppArmor? SeLinux? more packages, matrioszka (compiling PLLinux from PLLinux) and reliable offline builds from host (with docker?),
 checking signatures, etc.
- 17. Milestone 17 - installation with Secure Boot, firmware and CPU microcode, CVE database, etc.
- 18. Milestone 18 - packages with optional config (for example installing some localization only or removing a files),
+ * Milestone 17 - installation with Secure Boot, firmware and CPU microcode, CVE database, etc.
+ * Milestone 18 - packages with optional config (for example installing some localization only or removing a files),
 impossible things (like deleting to trash or firewall per process), quotas, managed installation, SMART logging, schedule "older than", etc.
- 19. Milestone 19 - predictable network devices names, limiting CPU, RAM, bandwidth with user sessions, BASH completion, etc.
- 20. Milestone 20 - graphic apps, etc.
- 21. Milestone 21 - big party?
+ * Milestone 19 - predictable network devices names, limiting CPU, RAM, bandwidth with user sessions, BASH completion, etc.
+ * Milestone 20 - graphic apps, etc.
+ * Milestone 21 - big party?
 
 This can change without earlier notice.
 
