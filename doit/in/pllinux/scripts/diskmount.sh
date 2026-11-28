@@ -5,8 +5,8 @@
 
 if [ -z "$ACTION" ]; then echo "Script should be run from mdev"; exit 1; fi
 
-logger -p info -t kern "Mount action: $ACTION $MDEV"
-echo "Mount action: $ACTION $MDEV" >> /tmp/mount
+#logger -p info -t kern "Mount action: $ACTION $MDEV"
+#echo "Mount action: $ACTION $MDEV" >> /tmp/mount
 
 if [ "$ACTION" == "remove" ]; then
   /app/util-linux/current/bin/umount -f "/mnt/$MDEV" || true

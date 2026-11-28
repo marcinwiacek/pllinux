@@ -7,11 +7,20 @@ fi
 
 # Midnight Commander
 if [ "$1" = "-P" ]  && [ "$2" = "cat" ] && [ "$3" != "" ]; then
-    cat $3 | nroff -E -c -Tlatin1 -mandoc 2> /dev/null
-#    TERM=dumb groff -man -Tutf8 -E -M /app/groff/current/share/groff/current/tmac \
-#        -F /app/groff/current/share/groff/current/font \
-#        "$3"
-    exit
+  # search for redirection in file. It's ".so filename" string in the first line
+  read -r line2 < "$3"
+  case $line2 in
+    *.so\ man*)
+      IFS=" " read -r HEAD FILENAME << EOF
+$line2
+EOF
+      if [ -e "${3%/*}/../$FILENAME" ]; then
+        cat ${3%/*}/../$FILENAME | nroff -E -c -Tlatin1 -mandoc 2> /dev/null
+        exit
+      fi
+  esac
+  cat $3 | nroff -E -c -Tlatin1 -mandoc 2> /dev/null
+  exit
 fi
 
 # We don't use MANPATH environment variable
@@ -35,8 +44,8 @@ for APP_NAME in $(/app/busybox/current/bin/ls /app); do
             fi
             # we can probably assume, that last character in folder name is also number
             nr=${folder: -1}
-#            for nr in 1 2 3 4 5 6 7 8 9; do
-              if [ -e "/app/${APP_NAME}/current/$folder/$1.$nr" ]; then
+            # for nr in 1 2 3 4 5 6 7 8 9; do
+            if [ -e "/app/${APP_NAME}/current/$folder/$1.$nr" ]; then
                 # search for redirection in file. It's ".so filename" string in the first line
                 read -r line2 < "/app/${APP_NAME}/current/$folder/$1.$nr"
                 case $line2 in
@@ -46,25 +55,16 @@ $line2
 EOF
                     if [ -e "/app/${APP_NAME}/current/$folder/../$FILENAME" ]; then
                       cat /app/${APP_NAME}/current/$folder/../$FILENAME | nroff -E -c -Tlatin1 -mandoc 2> /dev/null | less -R -M -s
-#                      groff -man -Tutf8 -E -M /app/groff/current/share/groff/current/tmac \
-#                        -F /app/groff/current/share/groff/current/font \
-#                        "/app/${APP_NAME}/current/$folder/../$FILENAME" 2> /dev/null | less -R -M -s
                       exit
                     fi
                 esac
                 cat /app/${APP_NAME}/current/$folder/$1.$nr | nroff -E -c -Tlatin1 -mandoc 2> /dev/null | less -R -M -s
-#                groff -man -Tutf8 -E -M /app/groff/current/share/groff/current/tmac \
-#                   -F /app/groff/current/share/groff/current/font \
-#                   "/app/${APP_NAME}/current/$folder/$1.$nr" 2> /dev/null | less -R -M -s
                 exit
-              elif [ -e "/app/${APP_NAME}/current/$folder/$1.$nr.gz" ]; then
-                gunzip -c "/app/${APP_NAME}/current/$folder/$1.$nr.gz" | \
-                   nroff -E -c -Tlatin1 -mandoc 2> /dev/null | less -R -M -s
-#                  groff -man -Tutf8 -E -M /app/groff/current/share/groff/current/tmac \
-#                    -F /app/groff/current/share/groff/current/font 2> /dev/null | less -R -M -s
+            elif [ -e "/app/${APP_NAME}/current/$folder/$1.$nr.gz" ]; then
+                gunzip -c "/app/${APP_NAME}/current/$folder/$1.$nr.gz" | nroff -E -c -Tlatin1 -mandoc 2> /dev/null | less -R -M -s
                 exit
-              fi
-#            done
+            fi
+            # done
           fi
         done
         break

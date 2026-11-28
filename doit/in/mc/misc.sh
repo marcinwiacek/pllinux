@@ -29,31 +29,26 @@ do_view_action() {
         gplib -t "${MC_EXT_FILENAME}" | \
             /usr/bin/perl -e 'while (<>) { @a=split /[\s\t]+/, $_; printf ("%-30s | %10d | %s.%s.%02d | %s\n", $a[0], ($a[1]*1),$a[7], lc($a[4]), $a[5], $a[6]);}'
         ;;
-    so)
+    so|elf)
         FNAME=$MC_EXT_FILENAME
         while true; do
           FNAME2=$(readlink ${FNAME})
           if [ "$FNAME2" != "" ]; then
             echo "$FNAME: symbolic link to $FNAME2"
+            NEW_PATH=${FNAME2%/*}
+            if [ "$NEW_PATH" != "$FNAME2" ]; then
+              cd $NEW_PATH
+            fi
             FNAME=$FNAME2
           else
             break
           fi
         done
-        file "${FNAME}" && nm -C -D "${FNAME}" 2>&1
-        ;;
-    elf)
-        FNAME=$MC_EXT_FILENAME
-        while true; do
-          FNAME2=$(readlink ${FNAME})
-          if [ "$FNAME2" != "" ]; then
-            echo "$FNAME: symbolic link to $FNAME2"
-            FNAME=$FNAME2
-          else
-            break
-          fi
-        done
-        file "${FNAME}" && nm -C "${FNAME}" 2>&1
+        if [ "${filetype}" = "so" ]; then
+          file "${FNAME}" && nm -C -D "${FNAME}" 2>&1
+        else
+          file "${FNAME}" && nm -C "${FNAME}" 2>&1
+        fi
         ;;
     dylib)
         file "${MC_EXT_FILENAME}" && nm -n "${MC_EXT_FILENAME}"
