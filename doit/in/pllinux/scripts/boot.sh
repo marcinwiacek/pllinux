@@ -83,6 +83,7 @@ fi
 # starts and configures automatic mounting devices (USB pendrives, memory cards, etc.)
 # (enable mdev on request and process already connected devices)
 /app/busybox/current/bin/echo /app/busybox/current/sbin/mdev > /proc/sys/kernel/hotplug
+# fixme: mdev -s seems to make problems when running from ISO
 /app/busybox/current/sbin/mdev -s
 
 # firewall rules
