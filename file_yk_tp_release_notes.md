@@ -1,6 +1,6 @@
 [Prev page](file_yl_milestone15.md) [Next page](file_yj_milestone16.md)
 
-# Technology preview release notes
+# Technology Preview release notes
 
   * Do you want just use your PC and have allergy for Windows and Mac?
   * Are you annoyed with checking AI sloop, which looks attractive and good, but many times doesn't have even real support?

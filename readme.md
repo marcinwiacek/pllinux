@@ -8,7 +8,7 @@ This is project with operating system built around Linux kernel and Bubblewrap (
 
 **ISO files**
 
-* [Download on mwiacek.com](https://mwiacek.com/zips/pllinux) contains updated from time to time ISO files.
+* [Download on mwiacek.com](https://mwiacek.com/zips/pllinux) contains ISO files (updated from time to time)
 * [Release notes to Technology Preview from 29 Nov 2026](file_yk_tp_release_notes.md)
 
 **Important points**
@@ -53,7 +53,7 @@ Currently in early alpha. Some things are done and many still todo:
  * [Milestone 12 - software compiling, graphic drivers and SDL/framebuffer support, creating packages - let's optimalize it](file_yn_milestone12.md)
  * [Milestone 14 - Wayland or X11? Improving old ideas, /bin/sh hell](file_ym_milestone14.md)
  * [Milestone 15 - one step back, two forward](file_yl_milestone15.md)
- * [TP Release notes](file_yk_release_notes.md)
+ * [TP Release notes](file_yk_tp_release_notes.md)
  * Milestone 16 - dbus? AppArmor? SeLinux? more packages, matrioszka (compiling PLLinux from PLLinux) and reliable offline builds from host (with docker?),
 checking signatures, etc.
  * Milestone 17 - installation with Secure Boot, firmware and CPU microcode, CVE database, etc.
