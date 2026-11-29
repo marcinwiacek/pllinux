@@ -53,7 +53,7 @@ Currently in early alpha. Some things are done and many still todo:
  * [Milestone 12 - software compiling, graphic drivers and SDL/framebuffer support, creating packages - let's optimalize it](file_yn_milestone12.md)
  * [Milestone 14 - Wayland or X11? Improving old ideas, /bin/sh hell](file_ym_milestone14.md)
  * [Milestone 15 - one step back, two forward](file_yl_milestone15.md)
- * [TP Release notes](file_yk_tp_release_notes.md)
+ * [Techology Preview Release notes](file_yk_tp_release_notes.md)
  * Milestone 16 - dbus? AppArmor? SeLinux? more packages, matrioszka (compiling PLLinux from PLLinux) and reliable offline builds from host (with docker?),
 checking signatures, etc.
  * Milestone 17 - installation with Secure Boot, firmware and CPU microcode, CVE database, etc.
@@ -70,26 +70,26 @@ banks or telecommunication providers) and various gaps in current builds are con
 
 **Important dates**
 
-  1. 16 April 2026 - start
-  2. 22 June 2026 - making GitHub repo public (with tested script for distribution building)
-  3. 9 July 2026 - package manager and [first package online in the freshmeat.net / sourceforge.net](https://sourceforge.net/projects/pllinux/files/)
-  4. 18 July 2026 - first version of own dynamic loader IS WORKING!
-  5. 22 July 2026 - creating first working ISO
-  6. 13 Aug 2026 - system first time cloned itself ("installed") from PLLinux administration script. This is huge step into full working installation 
+  * 29 Nov 2026 - first public ISO released
+  * 27 Nov 2026 - first compiling bigger app inside system
+  * 25 Nov 2026 - finalizing readme.md files from all packages
+  * 10 Nov 2026 - PLLinux enters Wayland world (labwc)
+  * 2 Nov 2026 - first working setup with X11 window manager (JWM)
+  * 25 Oct 2026 - first successfull X11/X11 app start
+  * 18 Oct 2026 - first "Hello world" with gcc
+  * 15 Oct 2026 - OpenGL (+many examples from SDL2 and SDL3) works at least with software rendering
+  * 5 Oct 2026 - first complete booting with LUKS2 encryption
+  * 23 Sep 2026 - first working boot chain with GRUB (partition without encryption)
+  * 13 and 14 Sep 2026 - there are visible first effects with **rsyslog** and **crond**
+  * 13 Aug 2026 - system first time cloned itself ("installed") from PLLinux administration script. This is huge step into full working installation 
 process - we have disk partitioning, selecting partition for installation and installing, we still need setting up UEFI partition/menu and
 encryption for main filesystem.
-  7. 13 and 14 Sep 2026 - there are visible first effects with **rsyslog** and **crond**
-  8. 23 Sep 2026 - first working boot chain with GRUB (partition without encryption)
-  9. 5 Oct 2026 - first complete booting with LUKS2 encryption
-  10. 15 Oct 2026 - OpenGL (+many examples from SDL2 and SDL3) works at least with software rendering
-  11. 18 Oct 2026 - first "Hello world" with gcc
-  12. 25 Oct 2026 - first successfull X11/X11 app start
-  14. 2 Nov 2026 - first working setup with X11 window manager (JWM)
-  15. 10 Nov 2026 - PLLinux enters Wayland world (labwc)
-  16. 25 Nov 2026 - finalizing readme.md files from all packages
-  17. 27 Nov 2026 - first compiling bigger app inside system
-  18. 29 Nov 2026 - first public ISO released
-
+  * 22 July 2026 - creating first working ISO
+  * 18 July 2026 - first version of own dynamic loader IS WORKING!
+  * 9 July 2026 - package manager and [first package online in the freshmeat.net / sourceforge.net](https://sourceforge.net/projects/pllinux/files/)
+  * 22 June 2026 - making GitHub repo public (with tested script for distribution building)
+  * 16 April 2026 - start
+  
 **Building and starting system from the partition (in the host system)**
 
   1. install Debian "Trixie" (build script is created inside it; probably any last Debian/Ubuntu distribution should work without changes)
