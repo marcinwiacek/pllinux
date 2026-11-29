@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="libwacom"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="weston"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -935,6 +935,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "ncurs
     rm /app/ncurses/$prefix$ver/lib/*.a
     set_current_app_clean_strip_cd2 ncurses $prefix$ver 1
     create_dev_package2 ncurses $prefix$ver include share/man/man3
+    ln -s /app/ncurses/$prefix$ver/COPYING /app/ncurses-dev/$prefix$ver/COPYING
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "ncursesw" ]; then
@@ -952,6 +953,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "ncurs
     set_current_app_clean_strip_cd2 ncursesw $prefix$ver 1
     cp /app/ncurses/$prefix$ver/readme.md /app/ncursesw/$prefix$ver
     create_dev_package2 ncursesw $prefix$ver include share/man/man3
+    ln -s /app/ncursesw/$prefix$ver/COPYING /app/ncursesw-dev/$prefix$ver/COPYING
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "util-linux" ]; then
@@ -1462,6 +1464,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pcre2
     rm /app/pcre2/$prefix$ver/share/doc/pcre2/COPYING
     set_current_app_clean_strip_cd2 pcre2 $prefix$ver 1
     create_dev_package2 pcre2 $prefix$ver include lib/pkgconfig share/man/man3 share/doc/pcre2/html
+    ln -s /app/pcre2/$prefix$ver/LICENCE.md /app/pcre2-dev/$prefix$ver/LICENSE.md
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "gcc" ]; then
@@ -3700,7 +3703,7 @@ if [ "$package" == "fs" ] || [ "$package" == "wayland-protocols" ]; then
   if should_make wayland-protocols $ver; then
     download_unpack_source https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/$ver/downloads/wayland-protocols-$ver.tar.xz \
         wayland-protocols wayland-protocols-$ver 1
-    PKG_CONFIG_PATH=/app/wayland/current/lib/pkgconfig  meson setup -Dprefix=/app/wayland-protocols-dev/$prefix$ver --buildtype release _build
+    PKG_CONFIG_PATH=/app/wayland/current/lib/pkgconfig  meson setup -Dprefix=/app/wayland-protocols/$prefix$ver --buildtype release _build
     meson compile -C _build
     create_app_in_tmp_and_link_it2 wayland-protocols $prefix$ver
     meson install -C _build
@@ -3816,13 +3819,15 @@ if [ "$package" == "fs" ] || [ "$package" == "weston" ]; then
   ver="16.0.2";
   if should_make weston $ver; then
     download_unpack_source https://gitlab.freedesktop.org/wayland/weston/-/archive/$ver/weston-$ver.tar.bz2  weston weston-$ver 1
-    PKG_CONFIG_PATH=/app/wayland-protocols/current/share/pkgconfig:/app/lua/current/lib/pkgconfig:/app/xcb-util-cursor/current/lib/pkgconfig \
+    PKG_CONFIG_PATH=/app/wayland-protocols/current/share/pkgconfig:/app/lua/current/lib/pkgconfig:/app/xcb-util-cursor-dev/current/lib/pkgconfig \
        meson setup -Dprefix=/app/weston/current --buildtype release \
             -Dlibdir=lib build -Dbackend-pipewire=false -Dbackend-rdp=false -Dbackend-vnc=false
-#-Dremoting=false -Dpipewire=false 
+    #-Dremoting=false -Dpipewire=false 
     ninja -C build
     create_app_in_tmp_and_link_it weston $prefix$ver
     ninja -C build install
+    chmod a-x /app/weston/current/lib/libweston-16/*.so
+    chmod a-x /app/weston/current/lib/weston/*.so
     set_current_app_clean_strip_cd weston $prefix$ver 1
   fi
 fi
