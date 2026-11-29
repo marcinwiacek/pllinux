@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="iso"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="libwacom"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -1583,7 +1583,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libse
     rm /app/libselinux/$prefix$ver/usr/lib/*.a
     set_current_app_clean_strip_cd2 libselinux $prefix$ver 1
     create_dev_package2 libselinux $prefix$ver usr/include usr/lib/pkgconfig usr/share/man/man3
-    cp /app/libselinux/$prefix$ver/LICENSE /app/libselinux-dev/$prefix$ver
+    ln -s /app/libselinux/$prefix$ver/LICENSE /app/libselinux-dev/$prefix$ver
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libestr" ]; then
@@ -1989,6 +1989,7 @@ if [ "$package" == "fs" ] || [ "$package" == "libssh2" ]; then
     rm /app/libssh2/$prefix$ver/lib/*.a
     set_current_app_clean_strip_cd2 libssh2 $prefix$ver 1
     create_dev_package2 libssh2 $prefix$ver include lib/pkgconfig lib/cmake share/man
+    ln -s /app/libssh2/$prefix$ver/COPYING /app/libssh2-dev/$prefix$ver/COPYING
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "gnutls" ]; then
@@ -3392,6 +3393,7 @@ if [ "$package" == "fs" ] || [ "$package" == "libwacom" ]; then
     cp COPYING /app/libwacom/$prefix$ver
     set_current_app_clean_strip_cd2 libwacom $prefix$ver 1
     create_dev_package2 libwacom $prefix$ver include lib/pkgconfig
+    ln -s /app/libwacom/$prefix$ver/COPYING /app/libwacom-dev/$prefix$ver/COPYING
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "libinput" ]; then
