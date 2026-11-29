@@ -5,7 +5,7 @@ DPI=""
 PS1ORIG=$(printenv PS1ORIG)
 if [ "$PS1ORIG" = "" ]; then PS1ORIG=$(printenv PS1); fi
 
-if [ -d /log/tmp ]; then
+if [ $USER = "root" ]; then
 #  PS1="$PS1ORIG" strace /app/xinit/current/bin/startx -- vt11 $DPI -logfile /log/tmp/x 2> /tmp/$USER.x.2 > /tmp/$USER.x.1
   PS1="$PS1ORIG" /app/xinit/current/bin/startx -- vt11 $DPI -logfile /log/tmp/x 2> /dev/null
 else
