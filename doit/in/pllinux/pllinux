@@ -3184,13 +3184,13 @@ terminal_output gfxterm
 
 menuentry '$NEW_NAME' --class ubuntu --class gnu-linux --class gnu --class os {
     echo 'Loading PLLINUX ...'
-    linux /app/kernel/current/bzImage root=UUID=$ROOT_DEVICE_ID rw
+    linux /app/kernel/current/bzImage rw root=UUID=$ROOT_DEVICE_ID
     initrd /app/initramfs/current/initramfs.gz
 }
 
 menuentry '$NEW_NAME safe mode (no kernel modules)' --class ubuntu --class gnu-linux --class gnu --class os {
     echo 'Loading PLLINUX ...'
-    linux /app/kernel/current/bzImage root=UUID=$ROOT_DEVICE_ID rw nomodule
+    linux /app/kernel/current/bzImage rw nomodule root=UUID=$ROOT_DEVICE_ID
     initrd /app/initramfs/current/initramfs.gz
 }
 
