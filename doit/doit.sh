@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="grub"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="pipewire"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -169,9 +169,11 @@ set_current_app_clean_strip_cd() {
   fi
 
   if [ -d "$pathtoapp/lib" ]; then
-    chmod a-x $pathtoapp/lib/*.so* 2> /dev/null
-    chmod a-x $pathtoapp/lib/*.la* 2> /dev/null
-    chmod a-x $pathtoapp/lib/*.a 2> /dev/null
+#    chmod a-x $pathtoapp/lib/*.so* 2> /dev/null
+#    chmod a-x $pathtoapp/lib/*.la* 2> /dev/null
+#    chmod a-x $pathtoapp/lib/*.a 2> /dev/null
+    find $pathtoapp/lib* \
+        -type f -exec bash -c 'chmod a-x "{}" 2> /dev/null ' \;
   fi
 
   if [ "$stripapp" = "1" ]; then
@@ -241,9 +243,11 @@ set_current_app_clean_strip_cd2() {
   fi
 
   if [ -d "$pathtoapp/lib" ]; then
-    chmod a-x $pathtoapp/lib/*.so* 2> /dev/null
-    chmod a-x $pathtoapp/lib/*.la* 2> /dev/null
-    chmod a-x $pathtoapp/lib/*.a 2> /dev/null
+#    chmod a-x $pathtoapp/lib/*.so* 2> /dev/null
+#    chmod a-x $pathtoapp/lib/*.la* 2> /dev/null
+#    chmod a-x $pathtoapp/lib/*.a 2> /dev/null
+    find $pathtoapp/lib* \
+        -type f -exec bash -c 'chmod a-x "{}" 2> /dev/null ' \;
   fi
 
   if [ "$stripapp" = "1" ]; then
@@ -589,6 +593,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bubbl
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "dinit" ]; then
   ver="0.22.0";
+  ver="0.23.0";
   if should_make dinit $ver; then
     download_unpack_source https://github.com/davmac314/dinit/releases/download/v$ver/dinit-$ver.tar.xz dinit dinit-$ver 1
     ./configure --bindir=/app/dinit/current/bin --sbindir=/app/dinit/current/bin
@@ -713,8 +718,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "glibc
     make all -j$cpu_num
     create_app_in_tmp_and_link_it glibc $prefix$ver
     make install
-    chmod a-x /app/glibc/current/lib/audit/*so*
-    chmod a-x /app/glibc/current/lib/gconv/*so*
+#    chmod a-x /app/glibc/current/lib/audit/*so*
+#    chmod a-x /app/glibc/current/lib/gconv/*so*
     cd /app/glibc/current/share
     ln -s /app/tzdb/current/usr/share/zoneinfo zoneinfo
     cd /app/glibc # to silence some error in set_current_app...
@@ -757,8 +762,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "grub"
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 grub $prefix$ver
     make install
-    chmod a-x /app/grub/$prefix$ver/lib/grub/x86_64-efi/*.module
-    chmod a-x /app/grub/$prefix$ver/lib/grub/x86_64-efi/kernel.exec
+#    chmod a-x /app/grub/$prefix$ver/lib/grub/x86_64-efi/*.module
+#    chmod a-x /app/grub/$prefix$ver/lib/grub/x86_64-efi/kernel.exec
     set_current_app_clean_strip_cd2 grub $prefix$ver 1 #inside it's ignoring lib stripping
 #    remove_duplicates_cd /app/grub/$prefix$ver/lib/grub/x86_64-efi
   fi
@@ -813,7 +818,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash"
     create_app_in_tmp_and_link_it2 bash $prefix$ver
     make install
 #    cp $curdir/in/bash/* $output/app/bash/$prefix$ver
-    chmod a-x /app/bash/$prefix$ver/lib/bash/*
+#    chmod a-x /app/bash/$prefix$ver/lib/bash/*
     set_current_app_clean_strip_cd2 bash $prefix$ver 1
   fi
 fi
@@ -962,8 +967,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "util-
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 util-linux $prefix$ver
     make install
-    chmod a-x /app/util-linux/$prefix$ver/lib/security/*
-    chmod a-x /app/util-linux/$prefix$ver/lib/python3.13/site-packages/libmount/*
+#    chmod a-x /app/util-linux/$prefix$ver/lib/security/*
+#    chmod a-x /app/util-linux/$prefix$ver/lib/python3.13/site-packages/libmount/*
     set_current_app_clean_strip_cd2 util-linux $prefix$ver 1
     create_dev_package2 util-linux $prefix$ver include lib/pkgconfig share/man/man3
   fi
@@ -1020,9 +1025,9 @@ if [ "$package" == "fs" ] || [ "$package" == "binutils" ]; then
   make install
   rm /app/binutils/$prefix$ver/lib/*.a
   rm /app/binutils/$prefix$ver/lib/*.la
-  chmod a-x /app/binutils/$prefix$ver/lib/bfd-plugins/*.so
-  chmod a-x /app/binutils/$prefix$ver/lib/gprofng/*.so
-  chmod a-x /app/binutils/$prefix$ver/lib/gprofng/*.la
+#  chmod a-x /app/binutils/$prefix$ver/lib/bfd-plugins/*.so
+#  chmod a-x /app/binutils/$prefix$ver/lib/gprofng/*.so
+#  chmod a-x /app/binutils/$prefix$ver/lib/gprofng/*.la
   remove_duplicates_cd /app/binutils/$prefix$ver/bin
   set_current_app_clean_strip_cd2 binutils $prefix$ver 1
 fi
@@ -1099,8 +1104,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "rsysl
     make -j$cpu_num
     create_app_in_tmp_and_link_it rsyslog $prefix$ver
     make install
-    chmod a-x /app/rsyslog/current/lib/rsyslog/*.la
-    chmod a-x /app/rsyslog/current/lib/rsyslog/*.so
+#    chmod a-x /app/rsyslog/current/lib/rsyslog/*.la
+#    chmod a-x /app/rsyslog/current/lib/rsyslog/*.so
     set_current_app_clean_strip_cd rsyslog $prefix$ver 1
   fi
 fi
@@ -1211,8 +1216,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "crypt
     make -j$cpu_num
     create_app_in_tmp_and_link_it2 cryptsetup $prefix$ver
     make install
-    chmod a-x /app/cryptsetup/$prefix$ver/lib/cryptsetup/*.la
-    chmod a-x /app/cryptsetup/$prefix$ver/lib/cryptsetup/*.so
+#    chmod a-x /app/cryptsetup/$prefix$ver/lib/cryptsetup/*.la
+#    chmod a-x /app/cryptsetup/$prefix$ver/lib/cryptsetup/*.so
     set_current_app_clean_strip_cd2 cryptsetup $prefix$ver 1
     create_dev_package2 cryptsetup $prefix$ver include lib/pkgconfig
   fi
@@ -1452,8 +1457,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pcre2
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 pixman $prefix$ver
     make install
-    chmod a-x /app/pcre2/$prefix$ver/lib/*.so*
-    chmod a-x /app/pcre2/$prefix$ver/lib/*.la
+#    chmod a-x /app/pcre2/$prefix$ver/lib/*.so*
+#    chmod a-x /app/pcre2/$prefix$ver/lib/*.la
     mv /app/pcre2/$prefix$ver/share/doc/pcre2/LICENCE.md /app/pcre2/$prefix$ver
     rm /app/pcre2/$prefix$ver/share/doc/pcre2/COPYING
     set_current_app_clean_strip_cd2 pcre2 $prefix$ver 1
@@ -2053,7 +2058,7 @@ if [ "$package" == "fs" ] || [ "$package" == "p11-kit" ]; then
     meson compile -C _build
     create_app_in_tmp_and_link_it2 p11-kit $prefix$ver
     meson install -C _build
-    chmod a-x /app/p11-kit/$prefix$ver/lib/pkcs11/*.so
+#    chmod a-x /app/p11-kit/$prefix$ver/lib/pkcs11/*.so
     rm -r /app/p11-kit/$prefix$ver/share/p11-kit/modules
     set_current_app_clean_strip_cd2 p11-kit $prefix$ver 1
     create_dev_package2 p11-kit $prefix$ver include lib/pkgconfig
@@ -2111,8 +2116,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "opens
       create_app_in_tmp_and_link_it2 openssl $prefix$ver
       make install
       mv /app/openssl/$prefix$ver/lib64 /app/openssl/$prefix$ver/lib
-      chmod a-x /app/openssl/$prefix$ver/lib/engines-3/*.so
-      chmod a-x /app/openssl/$prefix$ver/lib/ossl-modules/*.so
+#      chmod a-x /app/openssl/$prefix$ver/lib/engines-3/*.so
+#      chmod a-x /app/openssl/$prefix$ver/lib/ossl-modules/*.so
       set_current_app_clean_strip_cd2 openssl $prefix$ver 1
       rm /app/openssl/$prefix$ver/lib/*.a
       create_dev_package2 openssl $prefix$ver include lib/pkgconfig lib/cmake share/man/man3 share/doc/openssl/html/man3
@@ -2413,8 +2418,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "mesa"
     sed -i "s/libEGL_mesa.so.0/\/app\/mesa\/current\/lib\/libEGL_mesa.so.0/" /app/mesa/$prefix$ver/share/glvnd/egl_vendor.d/50_mesa.json
     sed -i "s/$prefix$ver/current/" /app/mesa/$prefix$ver/share/vulkan.orig/icd.d/lvp_icd.x86_64.json
     sed -i "s/$prefix$ver/current/" /app/mesa/$prefix$ver/share/vulkan.orig/icd.d/virtio_icd.x86_64.json
-    chmod a-x /app/mesa/$prefix$ver/lib/dri/*.so
-    chmod a-x /app/mesa/$prefix$ver/lib/gbm/*.so
+#    chmod a-x /app/mesa/$prefix$ver/lib/dri/*.so
+#    chmod a-x /app/mesa/$prefix$ver/lib/gbm/*.so
     cd /app/mesa/$prefix$ver/lib
     ln -s libGLX_mesa.so.0.0.0 libGLX_indirect.so.0
     set_current_app_clean_strip_cd2 mesa $prefix$ver 1
@@ -3134,7 +3139,7 @@ if [ "$package" == "fs" ] || [ "$package" == "xlibre-xf86-input-evdev" ]; then
     make -j$cpu_num
     create_app_in_tmp_and_link_it2 xlibre-xf86-input-evdev $prefix$ver
     make install
-    chmod a-x /app/xlibre-xf86-input-evdev/$prefix$ver/lib/xorg/modules/input/*
+#    chmod a-x /app/xlibre-xf86-input-evdev/$prefix$ver/lib/xorg/modules/input/*
     rm /app/xlibre-xf86-input-evdev/$prefix$ver/lib/xorg/modules/input/*.la
     set_current_app_clean_strip_cd2 xlibre-xf86-input-evdev $prefix$ver 1
   fi
@@ -3168,7 +3173,7 @@ if [ "$package" == "fs" ] || [ "$package" == "xlibre-xserver" ]; then
     mv xorg.conf.d xorg.conf.d.orig
     ln -s /etc/x11/xorg.conf.d xorg.conf.d
     cd /app/xlibre-xserver/$prefix$ver/lib/xorg/modules
-    find * -type f -exec bash -c 'chmod a-x "{}" ' \;
+#    find * -type f -exec bash -c 'chmod a-x "{}" ' \;
     mv xlibre-25 xlibre-25.orig
     ln -s /etc/x11/modules xlibre-25
 #    create_dev_package2 xlibre-xserver $prefix$ver include lib/pkgconfig share/aclocal share/doc
@@ -3419,7 +3424,7 @@ if [ "$package" == "fs" ] || [ "$package" == "cairo" ]; then
     ninja -C build
     create_app_in_tmp_and_link_it2 cairo $prefix$ver
     ninja -C build install
-    chmod a-x /app/cairo/$prefix$ver/lib/cairo/libcairo*
+#    chmod a-x /app/cairo/$prefix$ver/lib/cairo/libcairo*
     set_current_app_clean_strip_cd2 cairo $prefix$ver 1
     create_dev_package2 cairo $prefix$ver include lib/pkgconfig
   fi
@@ -3823,8 +3828,8 @@ if [ "$package" == "fs" ] || [ "$package" == "weston" ]; then
     ninja -C build
     create_app_in_tmp_and_link_it weston $prefix$ver
     ninja -C build install
-    chmod a-x /app/weston/current/lib/libweston-16/*.so
-    chmod a-x /app/weston/current/lib/weston/*.so
+#    chmod a-x /app/weston/current/lib/libweston-16/*.so
+#    chmod a-x /app/weston/current/lib/weston/*.so
     set_current_app_clean_strip_cd weston $prefix$ver 1
   fi
 fi
@@ -3986,8 +3991,8 @@ if [ "$package" == "fs" ] || [ "$package" == "slang" ]; then
     create_app slang $prefix$ver
     set_current_app slang $prefix$ver 1
     make install
-    chmod a-x $output/app/slang/$prefix$ver/lib/slang/v2/modules/*.so
-#    set_current_app_clean_strip_cd slang $prefix$ver 1
+#    chmod a-x $output/app/slang/$prefix$ver/lib/slang/v2/modules/*.so
+    set_current_app_clean_strip_cd slang $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "vala" ]; then
@@ -4543,7 +4548,7 @@ if [ "$package" == "fs" ] || [ "$package" == "pipewire" ]; then
     download_unpack_source https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.11/pipewire-1.6.11.tar.bz2  pipewire  pipewire-$ver 1
     meson setup -Dprefix=/app/pipewire/current --buildtype release -Dtests=disabled -Dlibdir=lib build \
       -Dudevrulesdir=/app/pipewire/current/udev
-#    ./autogen.sh  --prefix=/app/pipewire/current 
+#    ./autogen.sh  --prefix=/app/pipewire/current
 #    make -j$cpu_num
 #    make install
     ninja -C build
