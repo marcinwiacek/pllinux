@@ -497,7 +497,7 @@ if [ "$package" == "iso" ]; then
   rsync -a --no-t --progress $output/app/ /tmp/isosrc/app
   rsync -a --no-t --progress $output/etc/ /tmp/isosrc/etc
   rm /tmp/isosrc/etc/grub.conf
-  rm /tmp/isosrc/etc/resolv.conf
+#  rm /tmp/isosrc/etc/resolv.conf
   mkdir /tmp/isosrc/boot
   mkdir /tmp/isosrc/boot/grub
   cp $curdir/in/pllinux.iso/grub.cfg /tmp/isosrc/boot/grub/
