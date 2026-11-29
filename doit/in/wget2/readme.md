@@ -7,7 +7,6 @@ Core part of PLLINUX. File downloader.
 **License**
 GPL3+
 
-
 **PATH_First**
 .
 
