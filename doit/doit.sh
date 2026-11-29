@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="binutils"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="grub"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -176,16 +176,10 @@ set_current_app_clean_strip_cd() {
 
   if [ "$stripapp" = "1" ]; then
     #strip binaries and libraries (remove debug symbols).
-    #Exclude *.o, *.a or (for Grub) lib directory - not needed anymore?
-    case $packagename in
-#    *grub*) find $pathtoapp* \
-#        -not -name 'lib' \
-#        -type d -exec bash -c 'cd "{}" && strip * 2> /dev/null ' \; ;;
-    *) find $pathtoapp* \
+    find $pathtoapp* \
         -not -name '*.o' \
         -not -name '*.a' \
         -type f -exec bash -c 'strip "{}" 2> /dev/null ' \; 
-    esac
   fi
 
   if [ -f "$curdir/in/$packagename/readme.md" ]; then 
@@ -254,16 +248,17 @@ set_current_app_clean_strip_cd2() {
 
   if [ "$stripapp" = "1" ]; then
     #strip binaries and libraries (remove debug symbols).
-    #not needed anymore? Exclude *.o, *.a or (for Grub) lib directory
-    case $packagename in
-#    *grub*) find $pathtoapp* \
-#        -not -name 'lib' \
-#        -type d -exec bash -c 'cd "{}" && strip * 2> /dev/null ' \; ;;
-    *) find $pathtoapp* \
+    #Exclude *.o, *.a or (for Grub) lib directory
+    if [ "$packagename" = "grub" ]; then
+      find $pathtoapp* \
+        -not -name 'x86_64-efi' \
+        -type d -exec bash -c 'cd "{}" && strip * 2> /dev/null ' \;
+    else
+      find $pathtoapp* \
         -not -name '*.o' \
         -not -name '*.a' \
         -type f -exec bash -c 'strip "{}" 2> /dev/null ' \; 
-    esac
+    fi
   fi
 
   if [ -f "$curdir/in/$packagename/readme.md" ]; then
@@ -384,7 +379,7 @@ $line2
 EOF
         if [ ! -L $FNAME2 ] && [ "$FNAME" != "$FNAME2" ] && [ "$FMD5" = "$F2MD5" ]; then
               chmod a+w $FNAME2
-              rm $FNAME
+              rm $FNAME2
               ln -s $FNAME $FNAME2
         fi
       done <<< $ALLSUM
@@ -754,17 +749,18 @@ fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "grub" ]; then
   ver="2.16";
   if should_make grub $ver; then
-#    install_host_deps "autoconf-archive"
-#    download_unpack_source https://gitlab.freedesktop.org/gnu-grub/grub/-/archive/grub-$ver/grub-grub-$ver.tar.gz?ref_type=tags grub grub-grub-$ver 1
-#    ./bootstrap
-#    ./autogen.sh
-#    ./configure --prefix=/app/grub/$prefix$ver --target=x86_64 --with-platform=efi
-#    make all -j$cpu_num
-#    create_app_in_tmp_and_link_it2 grub $prefix$ver
-#    make install
-#    chmod a-x /app/grub/$prefix$ver/lib/grub/x86_64-efi/*.module
-#    set_current_app_clean_strip_cd2 grub $prefix$ver 1 #earlier: ignoring lib in stripping, currently not needed?
-    remove_duplicates_cd /app/grub/$prefix$ver/lib/grub/x86_64-efi
+    install_host_deps "autoconf-archive"
+    download_unpack_source https://gitlab.freedesktop.org/gnu-grub/grub/-/archive/grub-$ver/grub-grub-$ver.tar.gz?ref_type=tags grub grub-grub-$ver 1
+    ./bootstrap
+    ./autogen.sh
+    ./configure --prefix=/app/grub/$prefix$ver --target=x86_64 --with-platform=efi
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 grub $prefix$ver
+    make install
+    chmod a-x /app/grub/$prefix$ver/lib/grub/x86_64-efi/*.module
+    chmod a-x /app/grub/$prefix$ver/lib/grub/x86_64-efi/kernel.exec
+    set_current_app_clean_strip_cd2 grub $prefix$ver 1 #inside it's ignoring lib stripping
+#    remove_duplicates_cd /app/grub/$prefix$ver/lib/grub/x86_64-efi
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "efivar" ]; then

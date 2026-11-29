@@ -14,7 +14,7 @@ fi
 IFSORIG=$IFS
 
 # we cannot remove "current" version for these apps
-SYSTEM_APPS="bash:brotli:busybox:bwrap:cryptsetup:dialog:dinit:dosfstools:e2fsprogs:efibootmgr:efivar:gcclib:glib:glibc:gmp:gptfdisk:groff:grub"
+SYSTEM_APPS="bash:brotli:busybox:bubblewrap:cryptsetup:dialog:dinit:dosfstools:e2fsprogs:efibootmgr:efivar:gcclib:glib:glibc:gmp:gptfdisk:groff:grub"
 SYSTEM_APPS="${SYSTEM_APPS}:initramfs:json-c:kbd"
 SYSTEM_APPS="${SYSTEM_APPS}:kernel:kmod:less:libbsd:libedit:libestr:libfastjson:libmd:libmnl:libnftnl:libselinux:libssh:lm-sensors:lvm2:mc"
 SYSTEM_APPS="${SYSTEM_APPS}:ncurses:ncursesw:nftables:openssl:parted:pciutils"
