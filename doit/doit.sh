@@ -496,7 +496,7 @@ if [ "$package" == "iso" ]; then
   mkdir /tmp/isosrc
   rsync -a --no-t --progress $output/app/ /tmp/isosrc/app
   rsync -a --no-t --progress $output/etc/ /tmp/isosrc/etc
-  sed -i 's/UUID=*$/UUID=/g' /tmp/isosrc/etc/grub.conf
+  sed -i 's/UUID=.*/UUID=/g' /tmp/isosrc/etc/grub.conf
 #  rm /tmp/isosrc/etc/resolv.conf
   mkdir /tmp/isosrc/boot
   mkdir /tmp/isosrc/boot/grub
