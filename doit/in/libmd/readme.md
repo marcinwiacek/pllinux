@@ -6,6 +6,3 @@ Message digest functions found on BSD systems either on libc (NetBSD, OpenBSD) o
 
 **License**
 BSD-3-Clause, BSD-2-Clause, ISC, Beerware and Public Domain licenses. Please check the COPYING file and the source code.
-
-**Last**
-20260930
