@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="zlib"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="binutils"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -175,11 +175,12 @@ set_current_app_clean_strip_cd() {
   fi
 
   if [ "$stripapp" = "1" ]; then
-    #strip binaries and libraries (remove debug symbols). Exclude *.o, *.a or (for Grub) lib directory
+    #strip binaries and libraries (remove debug symbols).
+    #Exclude *.o, *.a or (for Grub) lib directory - not needed anymore?
     case $packagename in
-    *grub*) find $pathtoapp* \
-        -not -name 'lib' \
-        -type d -exec bash -c 'cd "{}" && strip * 2> /dev/null ' \; ;;
+#    *grub*) find $pathtoapp* \
+#        -not -name 'lib' \
+#        -type d -exec bash -c 'cd "{}" && strip * 2> /dev/null ' \; ;;
     *) find $pathtoapp* \
         -not -name '*.o' \
         -not -name '*.a' \
@@ -252,11 +253,12 @@ set_current_app_clean_strip_cd2() {
   fi
 
   if [ "$stripapp" = "1" ]; then
-    #strip binaries and libraries (remove debug symbols). Exclude *.o, *.a or (for Grub) lib directory
+    #strip binaries and libraries (remove debug symbols).
+    #not needed anymore? Exclude *.o, *.a or (for Grub) lib directory
     case $packagename in
-    *grub*) find $pathtoapp* \
-        -not -name 'lib' \
-        -type d -exec bash -c 'cd "{}" && strip * 2> /dev/null ' \; ;;
+#    *grub*) find $pathtoapp* \
+#        -not -name 'lib' \
+#        -type d -exec bash -c 'cd "{}" && strip * 2> /dev/null ' \; ;;
     *) find $pathtoapp* \
         -not -name '*.o' \
         -not -name '*.a' \
@@ -369,33 +371,25 @@ create_readme() {
 
 remove_duplicates_cd() {
   cd $1
-  while true; do
-    DOITAGAIN="0"
-    for fname in $(find . -maxdepth 1 -type f); do
-      CHECKSUM=$(md5sum $fname)
-      CHECKSUM=${CHECKSUM:0:32}
-      for fname2 in $(find . -maxdepth 1 -type f); do
-        if [ "$fname" != "$fname2" ]; then
-          CHECKSUM2=$(md5sum $fname2)
-          CHECKSUM2=${CHECKSUM2:0:32}
-#          echo Comparing $fname with $fname2 - $CHECKSUM $CHECKSUM2
-          if [ "$CHECKSUM" = "$CHECKSUM2" ]; then
-#            echo Duplicate
-            chmod a+w $fname2
-            rm $fname2
-            ln -s $fname $fname2
-            DOITAGAIN="1"
-          fi
+  ALLSUM=$(md5sum *)
+  while read -r line; do
+    IFS=" " read -r FMD5 FNAME << EOF
+$line
+EOF
+    echo processing $FNAME
+    if [ ! -L $FNAME ]; then
+      while read -r line2; do
+        IFS=" " read -r F2MD5 FNAME2 << EOF
+$line2
+EOF
+        if [ ! -L $FNAME2 ] && [ "$FNAME" != "$FNAME2" ] && [ "$FMD5" = "$F2MD5" ]; then
+              chmod a+w $FNAME2
+              rm $FNAME
+              ln -s $FNAME $FNAME2
         fi
-      done
-      if [ "$DOITAGAIN" = "1" ]; then
-        break
-      fi
-    done
-    if [ "$DOITAGAIN" = "0" ]; then
-      break
+      done <<< $ALLSUM
     fi
-  done
+  done <<< $ALLSUM
   cd $curdir
 }
 
@@ -760,15 +754,17 @@ fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "grub" ]; then
   ver="2.16";
   if should_make grub $ver; then
-    install_host_deps "autoconf-archive"
-    download_unpack_source https://gitlab.freedesktop.org/gnu-grub/grub/-/archive/grub-$ver/grub-grub-$ver.tar.gz?ref_type=tags grub grub-grub-$ver 1
-    ./bootstrap
-    ./autogen.sh
-    ./configure --prefix=/app/grub/$prefix$ver --target=x86_64 --with-platform=efi
-    make all -j$cpu_num
-    create_app grub $prefix$ver
-    make install
-    set_current_app_clean_strip_cd grub $prefix$ver 1 #ignors lib in stripping
+#    install_host_deps "autoconf-archive"
+#    download_unpack_source https://gitlab.freedesktop.org/gnu-grub/grub/-/archive/grub-$ver/grub-grub-$ver.tar.gz?ref_type=tags grub grub-grub-$ver 1
+#    ./bootstrap
+#    ./autogen.sh
+#    ./configure --prefix=/app/grub/$prefix$ver --target=x86_64 --with-platform=efi
+#    make all -j$cpu_num
+#    create_app_in_tmp_and_link_it2 grub $prefix$ver
+#    make install
+#    chmod a-x /app/grub/$prefix$ver/lib/grub/x86_64-efi/*.module
+#    set_current_app_clean_strip_cd2 grub $prefix$ver 1 #earlier: ignoring lib in stripping, currently not needed?
+    remove_duplicates_cd /app/grub/$prefix$ver/lib/grub/x86_64-efi
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "efivar" ]; then
