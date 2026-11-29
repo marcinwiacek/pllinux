@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="weston"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="xzutils"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -1822,7 +1822,9 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "xzuti
     mv /app/xzutils/$prefix$ver/share/doc/xz/COPYING* /app/xzutils/$prefix$ver
     create_dev_package2 xzutils $prefix$ver include lib/pkgconfig share/doc/xz/examples
     mv /app/xzutils/$prefix$ver/share/doc/xz/*format.txt /app/xzutils-dev/$prefix$ver/share/doc/xz
-    cp /app/xzutils/$prefix$ver/COPYING* /app/xzutils-dev/$prefix$ver
+    ln -s /app/xzutils/$prefix$ver/COPYING /app/xzutils-dev/$prefix$ver/COPYING
+    ln -s /app/xzutils/$prefix$ver/COPYING.0BSD /app/xzutils-dev/$prefix$ver/COPYING.0BSD
+    ln -s /app/xzutils/$prefix$ver/COPYING.GPLv2 /app/xzutils-dev/$prefix$ver/COPYING.GPLv2
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "bzip2" ]; then

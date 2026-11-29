@@ -5,7 +5,7 @@ https://github.com/X11Libre/xf86-input-evdev
 Generic input driver (mouse, keyboard, etc.) for the XLibre X server.
 
 **License**
-See COPYING
+MIT
 
 **X11-modules**
 lib/xorg/modules

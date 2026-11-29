@@ -5,7 +5,7 @@ https://gitlab.freedesktop.org/xorg/app/xinit
 Tools for starting X display server (like XLibre) from command line.
 
 **License**
-See LICENSE
+MIT
 
 **PATH**
 bin
