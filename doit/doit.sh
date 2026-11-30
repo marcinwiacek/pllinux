@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="binutils"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="pkg-config"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -1072,6 +1072,18 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "less"
     make all -j$cpu_num
     make install
     set_current_app_clean_strip_cd less $prefix$ver 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pkg-config" ]; then
+  ver="0.29.2";
+  if should_make pkg-config $ver; then
+    download_unpack_source https://pkgconfig.freedesktop.org/releases/pkg-config-$ver.tar.gz pkg-config pkg-config-$ver 1
+    ./configure --prefix=/app/pkg-config/$prefix$ver
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 pkg-config $prefix$ver
+    make install
+    remove_duplicates_cd /app/pkg-config/$prefix$ver/bin
+    set_current_app_clean_strip_cd2 pkg-config $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "dialog" ]; then
