@@ -1,7 +1,7 @@
 #!/app/busybox/current/bin/sh
 # Part of PLLINUX. Creating binaries (from the source) inside PLLinux and installing them in the PLLinux partition.
 
-output_dir="app";  # location of the package to be put
+output_dir="/home/in";  # location of the package to be put
 download_dir="download"; # location of the downloaded source files
 in_dir="/app/doit/current/in";
 cpu_num=6; # how many CPU cores are used during compilation
@@ -186,42 +186,42 @@ set_current_app_clean_strip_cd2() {
   cd $curdir
 }
 
-mkdir $output
-mkdir $download
-
 PARAMS=""
 for APP_NAME in $(/app/busybox/current/bin/ls /app); do
-#  PARAMS=" $PARAMS  --dir /app/$APP_NAME "
   for APP_VER in $(/app/busybox/current/bin/ls /app/$APP_NAME); do
-    PARAMS=" $PARAMS  --bind /app/$APP_NAME/$APP_VER /app/$APP_NAME/$APP_VER "
+    PARAMS=" $PARAMS  --ro-bind /app/$APP_NAME/$APP_VER /app/$APP_NAME/$APP_VER "
   done
 done
-
-echo "$PARAMS"
 
 run_in_sandbox() {
   curdir=$(pwd)
   /app/bubblewrap/current/bin/bwrap \
-    --unshare-all \
-    --ro-bind /etc etc \
-    --bind /tmp tmp \
-    --bind $curdir $curdir \
-    --dev dev \
+    --tmpfs app \
     $PARAMS \
     --bind $1 $2 \
-    /app/busybox/current/bin/ls $3
+    --ro-bind /bin bin \
+    --bind /dev dev \
+    --ro-bind /etc etc \
+    --ro-bind /lib64 lib64 \
+    --bind /proc proc \
+    --bind /run run \
+    --bind /sys sys \
+    --bind /tmp tmp \
+    --bind $(pwd) $(pwd) \
+    --chdir $(pwd) -- \
+    /app/busybox/current/bin/sh -c "$3"
 }
 
 # --------------------------------- basic - console env and basic tools -------------------------------------
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash" ]; then
   ver="5.3";
   if should_make bash $ver; then
-    download_unpack_source https://ftp.gnu.org/gnu/bash/bash-$ver.tar.gz bash bash-$ver 1
-    ./configure --prefix=/app/bash/$prefix$ver
-    make all -j$cpu_num
-    create_app_in_tmp_and_link_it2 bash $prefix$ver
-    run_in_sandbox $(pwd)/app /app/bash/$prefix$ver "make install"
-#    run_in_sandbox $output_dir/bash/$prefix$ver /app/bash/$prefix$ver "make install"
+#    download_unpack_source https://ftp.gnu.org/gnu/bash/bash-$ver.tar.gz bash bash-$ver 1
+#    ./configure --prefix=/app/bash/$prefix$ver
+#    make all -j$cpu_num
+#    create_app_in_tmp_and_link_it2 bash $prefix$ver
+    cd bash-5.3
+    run_in_sandbox /home/app /app/bash/$prefix$ver "make install"
 #    chmod a-x $output_dir/bash/$prefix$ver/lib/bash/*
 #    set_current_app_clean_strip_cd2 bash $prefix$ver 1
   fi
