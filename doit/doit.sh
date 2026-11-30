@@ -1037,16 +1037,16 @@ if [ "$package" == "fs" ] || [ "$package" == "binutils" ]; then
     IFS=" " read -r FMD5 FNAME << EOF
 $line
 EOF
-    echo processing $FNAME
+    echo processing2 $FNAME
     if [ -f $FNAME ]; then
       F2=$(md5sum $FNAME)
-    IFS=" " read -r F2MD5 FNAME2 << EOF
+      IFS=" " read -r F2MD5 FNAME2 << EOF
 $F2
 EOF
-        if [ "$FMD5" = "$F2MD5" ]; then
-              rm $FNAME
-              ln -s ../../bin/$FNAME $FNAME
-        fi
+      if [ "$FMD5" = "$F2MD5" ]; then
+        rm $FNAME
+        ln -s ../../bin/$FNAME $FNAME
+      fi
     fi
   done <<< $ALLSUM
   set_current_app_clean_strip_cd2 binutils $prefix$ver 1
