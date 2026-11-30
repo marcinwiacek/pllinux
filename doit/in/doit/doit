@@ -1,9 +1,9 @@
 #!/app/busybox/current/bin/sh
 # Part of PLLINUX. Creating binaries (from the source) inside PLLinux and installing them in the PLLinux partition.
 
-output_dir="/home/in";  # location of the package to be put
+output_dir="app";  # location of the package to be put
 download_dir="download"; # location of the downloaded source files
-in_dir="/app/doit/current/in";
+in_dir="/app/doit/current/in"; # you don't need to change it
 cpu_num=6; # how many CPU cores are used during compilation
 #dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -40,7 +40,7 @@ should_make() {
 
 # Download and unpack package
 # todo: checking checksum and package authentity
-download_unpack_source() {
+download_unpack_source_cd() {
   url=$1
   localfile=${url##*/}
   packagename=$2
@@ -52,7 +52,8 @@ download_unpack_source() {
     * ) localfile=${packagename}-${localfile}
   esac
 
-echo $download/$localfile
+  echo directory1 is $(pwd)
+
 
   if [ ! -f "$download_dir/$localfile" ]; then
     echo $url
@@ -77,7 +78,8 @@ echo $download/$localfile
                  cd $unpackeddir ;;
         *.lz )   tar --lzip -xvf $download_dir/$localfile
                  cd $unpackeddir ;;
-        * )      tar -xvf $download_dir/$localfile
+        * )      tar -xvf $curdir/$download_dir/$localfile
+        ls
                  cd $unpackeddir
       esac
     else
@@ -186,19 +188,24 @@ set_current_app_clean_strip_cd2() {
   cd $curdir
 }
 
-PARAMS=""
-for APP_NAME in $(/app/busybox/current/bin/ls /app); do
-  for APP_VER in $(/app/busybox/current/bin/ls /app/$APP_NAME); do
-    PARAMS=" $PARAMS  --ro-bind /app/$APP_NAME/$APP_VER /app/$APP_NAME/$APP_VER "
-  done
-done
+mkdir $out
+mkdir $output_dir
 
 run_in_sandbox() {
+  outout=$curdir/$output_dir
+
+  PARAMS=""
+  for APP_NAME in $(/app/busybox/current/bin/ls /app); do
+    for APP_VER in $(/app/busybox/current/bin/ls /app/$APP_NAME); do
+      PARAMS=" $PARAMS  --ro-bind /app/$APP_NAME/$APP_VER /app/$APP_NAME/$APP_VER "
+    done
+  done
+
   curdir=$(pwd)
   /app/bubblewrap/current/bin/bwrap \
     --tmpfs app \
     $PARAMS \
-    --bind $1 $2 \
+    --bind $outout $1 \
     --ro-bind /bin bin \
     --bind /dev dev \
     --ro-bind /etc etc \
@@ -209,19 +216,17 @@ run_in_sandbox() {
     --bind /tmp tmp \
     --bind $(pwd) $(pwd) \
     --chdir $(pwd) -- \
-    /app/busybox/current/bin/sh -c "$3"
+    /app/busybox/current/bin/sh -c "$2"
 }
 
 # --------------------------------- basic - console env and basic tools -------------------------------------
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash" ]; then
   ver="5.3";
   if should_make bash $ver; then
-#    download_unpack_source https://ftp.gnu.org/gnu/bash/bash-$ver.tar.gz bash bash-$ver 1
-#    ./configure --prefix=/app/bash/$prefix$ver
-#    make all -j$cpu_num
-#    create_app_in_tmp_and_link_it2 bash $prefix$ver
-    cd bash-5.3
-    run_in_sandbox /home/app /app/bash/$prefix$ver "make install"
+    download_unpack_source_cd https://ftp.gnu.org/gnu/bash/bash-$ver.tar.gz bash bash-$ver 1
+    ./configure --prefix=/app/bash/$prefix$ver
+    make all -j$cpu_num
+    run_in_sandbox /app/bash/$prefix$ver "make install"
 #    chmod a-x $output_dir/bash/$prefix$ver/lib/bash/*
 #    set_current_app_clean_strip_cd2 bash $prefix$ver 1
   fi
