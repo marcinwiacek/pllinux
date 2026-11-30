@@ -296,10 +296,10 @@ Remember, that some actions for 1s in VirtualBox in QEMU need sometimes even 10 
 
 Technology Preview contains 4 users:
 
-1.root (password root) - access to everything including X11 available on console 11 (**win** command) and Wayland session (**os2** command), configuration or installation to disk is done with configurator (**pllinux**)
-2.user (password user) - sandbox with access to X11
-3.user2 (password user2) - sandbox with access to Wayland
-4.user3 (password user3) - user without sandboxing
+1. root (password root) - access to everything including X11 available on console 11 (**win** command) and Wayland session (**os2** command), configuration or installation to disk is done with configurator (**pllinux**)
+2. user (password user) - sandbox with access to X11
+3. user2 (password user2) - sandbox with access to Wayland
+4. user3 (password user3) - user without sandboxing
 
 ![Alt text](docfiles/2026/nov_tp_x11_1.png)
 

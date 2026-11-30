@@ -53,7 +53,7 @@ Currently in early alpha. Some things are done and many still todo:
  * [Milestone 12 - software compiling, graphic drivers and SDL/framebuffer support, creating packages - let's optimalize it](file_yn_milestone12.md)
  * [Milestone 14 - Wayland or X11? Improving old ideas, /bin/sh hell](file_ym_milestone14.md)
  * [Milestone 15 - one step back, two forward](file_yl_milestone15.md)
- * [Techology Preview Release notes](file_yk_tp_release_notes.md)
+ * [Technology Preview Release notes](file_yk_tp_release_notes.md)
  * Milestone 16 - dbus? AppArmor? SeLinux? more packages, matrioszka (compiling PLLinux from PLLinux) and reliable offline builds from host (with docker?),
 checking signatures, etc.
  * Milestone 17 - installation with Secure Boot, firmware and CPU microcode, CVE database, etc.
