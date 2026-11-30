@@ -189,6 +189,16 @@ set_current_app_clean_strip_cd2() {
 mkdir $output
 mkdir $download
 
+PARAMS=""
+for APP_NAME in $(/app/busybox/current/bin/ls /app); do
+#  PARAMS=" $PARAMS  --dir /app/$APP_NAME "
+  for APP_VER in $(/app/busybox/current/bin/ls /app/$APP_NAME); do
+    PARAMS=" $PARAMS  --bind /app/$APP_NAME/$APP_VER /app/$APP_NAME/$APP_VER "
+  done
+done
+
+echo "$PARAMS"
+
 run_in_sandbox() {
   curdir=$(pwd)
   /app/bubblewrap/current/bin/bwrap \
@@ -197,24 +207,19 @@ run_in_sandbox() {
     --bind /tmp tmp \
     --bind $curdir $curdir \
     --dev dev \
-    --bind /app/busybox/current app/busybox/current \
-    --bind /app/make/current app/make/current \
-    --bind /app/bash/current app/bash/current \
-    --tmpfs $2 \
-    --symlink $1 $2 \
-    --setenv PATH $PATH \
-    --chdir $curdir \
-    /app/busybox/current/bin/sh $3
+    $PARAMS \
+    --bind $1 $2 \
+    /app/busybox/current/bin/ls $3
 }
 
 # --------------------------------- basic - console env and basic tools -------------------------------------
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash" ]; then
   ver="5.3";
   if should_make bash $ver; then
-#    download_unpack_source https://ftp.gnu.org/gnu/bash/bash-$ver.tar.gz bash bash-$ver 1
-#    ./configure --prefix=/app/bash/$prefix$ver
-#    make all -j$cpu_num
-#    create_app_in_tmp_and_link_it2 bash $prefix$ver
+    download_unpack_source https://ftp.gnu.org/gnu/bash/bash-$ver.tar.gz bash bash-$ver 1
+    ./configure --prefix=/app/bash/$prefix$ver
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 bash $prefix$ver
     run_in_sandbox $(pwd)/app /app/bash/$prefix$ver "make install"
 #    run_in_sandbox $output_dir/bash/$prefix$ver /app/bash/$prefix$ver "make install"
 #    chmod a-x $output_dir/bash/$prefix$ver/lib/bash/*
