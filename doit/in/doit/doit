@@ -213,8 +213,8 @@ run_in_sandbox() {
     --bind /proc proc \
     --bind /run run \
     --bind /sys sys \
-    --bind /tmp/doit/bash/bash-5.3 /tmp/doit/bash/bash-5.3 \
-    --chdir /tmp/doit/bash/bash-5.3 -- \
+    --bind $3 $3 \
+    --chdir $3 -- \
     /app/busybox/current/bin/sh -c "$2"
 #    --bind /tmp tmp \
 #    --bind $(pwd) $(pwd) \
@@ -229,6 +229,18 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash"
 #    ./configure --prefix=/app/bash/$prefix$ver
 #    make all -j$cpu_num
     run_in_sandbox /app/bash/$prefix$ver "make install"
+#    chmod a-x $output_dir/bash/$prefix$ver/lib/bash/*
+#    set_current_app_clean_strip_cd2 bash $prefix$ver 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "busybox" ]; then
+  ver="1.38.0";
+  if should_make busybox $ver; then
+    download_unpack_source_cd https://ftp.gnu.org/gnu/bash/busybox-$ver.tar.bz2 busybox busybox-$ver 1
+#    ./configure --prefix=/app/busybox/$prefix$ver
+    make menuconfig
+    make all -j$cpu_num
+    run_in_sandbox /app/busybox/$prefix$ver "make install" /tmp/doit/busybox/busybox-$ver
 #    chmod a-x $output_dir/bash/$prefix$ver/lib/bash/*
 #    set_current_app_clean_strip_cd2 bash $prefix$ver 1
   fi
