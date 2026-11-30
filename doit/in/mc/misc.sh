@@ -38,8 +38,10 @@ do_view_action() {
             NEW_PATH=${FNAME2%/*}
             if [ "$NEW_PATH" != "$FNAME2" ]; then
               cd $NEW_PATH
+              FNAME=${FNAME2##*/}
+            else
+              FNAME=$FNAME2
             fi
-            FNAME=$FNAME2
           else
             break
           fi

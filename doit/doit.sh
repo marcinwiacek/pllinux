@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="pipewire"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="binutils"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -1029,6 +1029,26 @@ if [ "$package" == "fs" ] || [ "$package" == "binutils" ]; then
 #  chmod a-x /app/binutils/$prefix$ver/lib/gprofng/*.so
 #  chmod a-x /app/binutils/$prefix$ver/lib/gprofng/*.la
   remove_duplicates_cd /app/binutils/$prefix$ver/bin
+  # I don't know, why we have two dirs with the same files
+  cd /app/binutils/$prefix$ver/bin
+  ALLSUM=$(md5sum *)
+  cd /app/binutils/$prefix$ver/x86_64-pc-linux-gnu/bin
+  while read -r line; do
+    IFS=" " read -r FMD5 FNAME << EOF
+$line
+EOF
+    echo processing $FNAME
+    if [ -f $FNAME ]; then
+      F2=$(md5sum $FNAME)
+    IFS=" " read -r F2MD5 FNAME2 << EOF
+$F2
+EOF
+        if [ "$FMD5" = "$F2MD5" ]; then
+              rm $FNAME
+              ln -s ../../bin/$FNAME $FNAME
+        fi
+    fi
+  done <<< $ALLSUM
   set_current_app_clean_strip_cd2 binutils $prefix$ver 1
 fi
 if [ "$package" == "fs" ] || [ "$package" == "grep" ]; then
