@@ -5,81 +5,75 @@ if [ "$1" = "" ]; then
   exit
 fi
 
-# Midnight Commander
-if [ "$1" = "-P" ]  && [ "$2" = "cat" ] && [ "$3" != "" ]; then
-echo $1 $2 $3 >> /tmp/mc
-  case $3 in
-    *.xz) xz -dc $3 | nroff -E -c -Tlatin1 -mandoc 2> /dev/null ;;
-    *.gz) gunzip -c $3 | nroff -E -c -Tlatin1 -mandoc 2> /dev/null ;;
-    *) # search for redirection in file. It's ".so filename" string in the first line
-       read -r line2 < "$3"
-       case $line2 in
-          *.so\ man*)
-            IFS=" " read -r HEAD FILENAME << EOF
+prepare_man_page() {
+  case $1 in
+    *.xz) RESULT=$(xz -dc $1 | nroff -E -c -Tlatin1 -mandoc 2> /dev/null) ;;
+    *.gz) RESULT=$(gunzip -c $1 | nroff -E -c -Tlatin1 -mandoc 2> /dev/null) ;;
+    *)    # search for redirection in file. It's ".so filename" string in the first line
+          read -r line2 < "$1"
+          case $line2 in
+            *.so\ man*)
+              IFS=" " read -r HEAD FILENAME << EOF
 $line2
 EOF
-           if [ -e "${3%/*}/../$FILENAME" ]; then
-             cat ${3%/*}/../$FILENAME | nroff -E -c -Tlatin1 -mandoc 2> /dev/null
-             exit
-           fi
-       esac
-       cat $3 | nroff -E -c -Tlatin1 -mandoc 2> /dev/null
+              if [ -e "${1%/*}/../$FILENAME" ]; then
+                RESULT=$(cat ${1%/*}/../$FILENAME | nroff -E -c -Tlatin1 -mandoc 2> /dev/null)
+              else
+                RESULT=""
+              fi ;;
+            *) # redirection not found. Try to render file normally.
+               RESULT=$(cat $1 | nroff -E -c -Tlatin1 -mandoc 2> /dev/null)
+          esac
   esac
+}
+
+# Midnight Commander
+if [ "$1" = "-P" ] && [ "$2" = "cat" ] && [ "$3" != "" ]; then
+  prepare_man_page $3
+  echo -e "$RESULT"
   exit
 fi
 
-# We don't use MANPATH environment variable
-FOUND_PATH=""
+sectionMan=0
+IFSORIG=$IFS
+PATHPATH=""
+# We don't use MANPATH environment variable yet
 for APP_NAME in $(/app/busybox/current/bin/ls /app); do
+  IFS=":"
   if [ -e "/app/${APP_NAME}/current/readme.md" ]; then
-    sectionMan=0
     while read -r line; do
       if [ "$line" = "**Man**" ]; then
         sectionMan=1
       elif [ "$sectionMan" = 1 ]; then
-        IFS=":"
         for folder in $line; do
-          if [ -d "/app/${APP_NAME}/current/$folder" ]; then
-            lsls=$(ls "/app/${APP_NAME}/current/$folder" | grep $1)
-            if [ "$lsls" != "" ]; then
-              if [ "$FOUND_PATH" != "" ]; then
-                FOUND_PATH="$FOUND_PATH "
-              fi
-              FOUND_PATH="$FOUND_PATH$lsls"
-            fi
             # we can probably assume, that last character in folder name is also number
+            # we don't need for anymore: for nr in 1 2 3 4 5 6 7 8 9; do
             nr=${folder: -1}
-            # for nr in 1 2 3 4 5 6 7 8 9; do
-            if [ -e "/app/${APP_NAME}/current/$folder/$1.$nr" ]; then
-                # search for redirection in file. It's ".so filename" string in the first line
-                read -r line2 < "/app/${APP_NAME}/current/$folder/$1.$nr"
-                case $line2 in
-                  *.so\ man*)
-                    IFS=" " read -r HEAD FILENAME << EOF
-$line2
-EOF
-                    if [ -e "/app/${APP_NAME}/current/$folder/../$FILENAME" ]; then
-                      cat /app/${APP_NAME}/current/$folder/../$FILENAME | nroff -E -c -Tlatin1 -mandoc 2> /dev/null | less -R -M -s
-                      exit
-                    fi
-                esac
-                cat /app/${APP_NAME}/current/$folder/$1.$nr | nroff -E -c -Tlatin1 -mandoc 2> /dev/null | less -R -M -s
+            for fname in /app/${APP_NAME}/current/$folder/$1.$nr \
+                         /app/${APP_NAME}/current/$folder/$1.$nr.xz \
+                         /app/${APP_NAME}/current/$folder/$1.$nr.gz; do
+              if [ -e "$fname" ]; then
+                prepare_man_page "$fname"
+                echo -e "$RESULT" 2> /dev/null | less -R -M -s
                 exit
-            elif [ -e "/app/${APP_NAME}/current/$folder/$1.$nr.gz" ]; then
-                gunzip -c "/app/${APP_NAME}/current/$folder/$1.$nr.gz" | nroff -E -c -Tlatin1 -mandoc 2> /dev/null | less -R -M -s
-                exit
-            elif [ -e "/app/${APP_NAME}/current/$folder/$1.$nr.xz" ]; then
-                xz -dc "/app/${APP_NAME}/current/$folder/$1.$nr.xz" | nroff -E -c -Tlatin1 -mandoc 2> /dev/null | less -R -M -s
-                exit
-            fi
-            # done
-          fi
+              fi
+            done
+            PATHPATH="/app/${APP_NAME}/current/$folder:$PATHPATH"
         done
+        sectionMan=0
         break
       fi
     done < /app/${APP_NAME}/current/readme.md
   fi
 done
-echo "$1 not found. Some other pages with this string"
-echo
+
+FOUND_PATH=""
+
+for folder in $PATHPATH; do
+  if [ -d "$folder" ]; then
+    FOUND_PATH="$FOUND_PATH$(ls $folder | grep "$1") "
+  fi
+done
+
+echo "$1 not found. Some other pages with this string:"
 echo "$FOUND_PATH"

@@ -8,7 +8,6 @@ fi
 
 export PATH=/app/busybox/current/bin:/app/busybox/current/sbin
 
-
 #enable when want to see more from dynamic loader code
 #export LD_PLLINUX_DEBUG=1
 
@@ -94,7 +93,7 @@ fi
 
 # just permissions - need to setup it after pllinux (it can load graphic card modules)
 # in near future it should be reviewed
-/app/busybox/current/bin/chmod a+rw /dev/null
+/app/busybox/current/bin/chmod a+rwx /dev/null
 /app/busybox/current/bin/chmod a+rw /dev/input/*
 /app/busybox/current/bin/chmod a+rw /dev/tty*
 /app/busybox/current/bin/chmod a+rw /dev/fb0
@@ -104,4 +103,5 @@ fi
 /app/busybox/current/bin/chmod a+rwx /dev/dri/renderD128
 
 #when something crash, let's dump it into /tmp with process ID and exec name
-/app/busybox/current/sbin/sysctl kernel.core_pattern=/tmp/core.%e.%p
+#with kernel 6... not found
+/app/busybox/current/sbin/sysctl kernel.core_pattern=/tmp/core.%e.%p | true
