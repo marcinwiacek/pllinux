@@ -50,7 +50,8 @@ echo ':perl2:M::#!/usr/local/bin/perl::/app/perl/current/bin/perl:' > register
 
 #now starts few boring mounts
 #/app/util-linux/current/bin/mount tmpfs -t tmpfs -o rw,noatime,nosuid,noexec,mode=1777 /tmp
-/app/util-linux/current/bin/mount tmpfs -t tmpfs -o rw,noatime,nosuid,noexec,nodev /tmp
+#/app/util-linux/current/bin/mount tmpfs -t tmpfs -o rw,noatime,nosuid,noexec,nodev /tmp
+/app/util-linux/current/bin/mount tmpfs -t tmpfs -o rw,noatime,nosuid,nodev /tmp
 /app/busybox/current/bin/chmod a+t /tmp
 
 mkdir /dev/pts
@@ -93,6 +94,9 @@ fi
 
 # just permissions - need to setup it after pllinux (it can load graphic card modules)
 # in near future it should be reviewed
+#/app/busybox/current/bin/chmod a+rwx /dev/null
+/app/busybox/current/bin/mknod -m a+rwx /dev/null c 1 3
+/app/busybox/current/bin/chown root:root /dev/null
 /app/busybox/current/bin/chmod a+rwx /dev/null
 /app/busybox/current/bin/chmod a+rw /dev/input/*
 /app/busybox/current/bin/chmod a+rw /dev/tty*
