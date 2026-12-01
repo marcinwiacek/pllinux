@@ -70,7 +70,7 @@ banks or telecommunication providers) and various gaps in current builds are con
 
 **Important dates**
 
-  * 1 Dec 2026 - first packages preparation inside system available (bash, pciutils)
+  * 1 Dec 2026 - first packages preparation inside system (bash, pciutils)
   * 29 Nov 2026 - first public ISO released
   * 27 Nov 2026 - first compiling bigger app inside system
   * 25 Nov 2026 - finalizing readme.md files from all packages
