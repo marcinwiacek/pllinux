@@ -540,6 +540,36 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "flex"
 #    create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
   fi
 fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "ninja" ]; then
+  ver="1.13.2";
+  if should_make ninja $ver; then
+    download_unpack_source https://github.com/ninja-build/ninja/archive/refs/tags/v$ver.tar.gz ninja ninja-$ver 1
+    ./configure.py
+#    ./autogen.sh
+#    ./configure --prefix=/app/flex/$prefix$ver --disable-static
+#    make all -j$cpu_num
+#    create_app_in_tmp_and_link_it2 flex $prefix$ver
+#    make install
+#    mv /app/flex/$prefix$ver/share/doc/flex/COPYING /app/flex/$prefix$ver
+#    set_current_app_clean_strip_cd2 flex $prefix$ver 1
+#    create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "meson" ]; then
+  ver="1.12.1";
+  if should_make meson $ver; then
+    download_unpack_source https://github.com/mesonbuild/meson/archive/refs/tags/$ver.tar.gz meson meson-$ver 1
+#    ./configure.py
+#    ./autogen.sh
+#    ./configure --prefix=/app/flex/$prefix$ver --disable-static
+#    make all -j$cpu_num
+#    create_app_in_tmp_and_link_it2 flex $prefix$ver
+#    make install
+#    mv /app/flex/$prefix$ver/share/doc/flex/COPYING /app/flex/$prefix$ver
+#    set_current_app_clean_strip_cd2 flex $prefix$ver 1
+#    create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
+  fi
+fi
 #--------------------------------- basic - basic -----------------------------
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "kernel" ]; then
   ver="6.18.60";
