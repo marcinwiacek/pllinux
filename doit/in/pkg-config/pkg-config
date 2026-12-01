@@ -1,0 +1,25 @@
+#!/app/busybox/current/bin/sh
+
+FOUND_PATH=""
+for APP_NAME in $(/app/busybox/current/bin/ls /app); do
+  if [ -d "/app/${APP_NAME}/current/lib/pkgconfig" ]; then
+    FOUND_PATH="/app/${APP_NAME}/current/lib/pkgconfig:$FOUND_PATH"
+  elif [ -e "/app/${APP_NAME}/current/readme.md" ]; then
+    sectionPkg=0
+    while read -r line; do
+      if [ "$line" = "**pkgconfig**" ]; then
+        sectionPkg=1
+      elif [ "$sectionPkg" = 1 ]; then
+        IFS=":"
+        for folder in $line; do
+          if [ -d "/app/${APP_NAME}/current/$folder" ]; then
+            FOUND_PATH="/app/${APP_NAME}/current/$folder:$FOUND_PATH"
+          fi
+        done
+        break
+      fi
+    done < /app/${APP_NAME}/current/readme.md
+  fi
+done
+
+PKG_CONFIG_PATH=$FOUND_PATH /app/pkg-config/current/bin/pkg-config $@
