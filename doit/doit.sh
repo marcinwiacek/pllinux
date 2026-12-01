@@ -1525,6 +1525,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "gcc" 
     mkdir /app/gcclib/$prefix$ver/lib
     mv /app/gcc/current/lib/lib* /app/gcclib/$prefix$ver/lib
     set_current_app_clean_strip_cd gcc $prefix$ver 1
+    cd /app/gcc/current
+    ln -s gcc cc
     set_current_app_clean_strip_cd gcclib $prefix$ver 1
   fi
 fi
