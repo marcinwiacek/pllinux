@@ -1,0 +1,3 @@
+#!/app/busybox/current/bin/sh
+
+/app/glibc/current/sbin/ldconfig -C /tmp/ldso.cache -f /tmp/ldso.conf $@
