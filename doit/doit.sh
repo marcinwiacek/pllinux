@@ -514,62 +514,6 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "groff
     set_current_app_clean_strip_cd groff $prefix$ver 1
   fi
 fi
-if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bison" ]; then
-  ver="3.8";
-  if should_make bison $ver; then
-    download_unpack_source https://ftp.gnu.org/gnu/bison/bison-$ver.tar.xz bison bison-$ver 1
-    ./configure --prefix=/app/bison/$prefix$ver --disable-static
-    make all -j$cpu_num
-    create_app_in_tmp_and_link_it2 bison $prefix$ver
-    make install
-    set_current_app_clean_strip_cd2 bison $prefix$ver 1
-#    create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
-  fi
-fi
-if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "flex" ]; then
-  ver="2.7.14";
-  if should_make flex $ver; then
-    download_unpack_source https://github.com/westes/flex/archive/refs/tags/v$ver.tar.gz flex flex-$ver 1
-    ./autogen.sh
-    ./configure --prefix=/app/flex/$prefix$ver --disable-static
-    make all -j$cpu_num
-    create_app_in_tmp_and_link_it2 flex $prefix$ver
-    make install
-    mv /app/flex/$prefix$ver/share/doc/flex/COPYING /app/flex/$prefix$ver
-    set_current_app_clean_strip_cd2 flex $prefix$ver 1
-#    create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
-  fi
-fi
-if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "ninja" ]; then
-  ver="1.13.2";
-  if should_make ninja $ver; then
-    download_unpack_source https://github.com/ninja-build/ninja/archive/refs/tags/v$ver.tar.gz ninja ninja-$ver 1
-    ./configure.py
-#    ./autogen.sh
-#    ./configure --prefix=/app/flex/$prefix$ver --disable-static
-#    make all -j$cpu_num
-#    create_app_in_tmp_and_link_it2 flex $prefix$ver
-#    make install
-#    mv /app/flex/$prefix$ver/share/doc/flex/COPYING /app/flex/$prefix$ver
-#    set_current_app_clean_strip_cd2 flex $prefix$ver 1
-#    create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
-  fi
-fi
-if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "meson" ]; then
-  ver="1.12.1";
-  if should_make meson $ver; then
-    download_unpack_source https://github.com/mesonbuild/meson/archive/refs/tags/$ver.tar.gz meson meson-$ver 1
-#    ./configure.py
-#    ./autogen.sh
-#    ./configure --prefix=/app/flex/$prefix$ver --disable-static
-#    make all -j$cpu_num
-#    create_app_in_tmp_and_link_it2 flex $prefix$ver
-#    make install
-#    mv /app/flex/$prefix$ver/share/doc/flex/COPYING /app/flex/$prefix$ver
-#    set_current_app_clean_strip_cd2 flex $prefix$ver 1
-#    create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
-  fi
-fi
 #--------------------------------- basic - basic -----------------------------
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "kernel" ]; then
   ver="6.18.60";
@@ -1132,18 +1076,6 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "less"
     make all -j$cpu_num
     make install
     set_current_app_clean_strip_cd less $prefix$ver 1
-  fi
-fi
-if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pkg-config" ]; then
-  ver="0.29.2";
-  if should_make pkg-config $ver; then
-    download_unpack_source https://pkgconfig.freedesktop.org/releases/pkg-config-$ver.tar.gz pkg-config pkg-config-$ver 1
-    ./configure --prefix=/app/pkg-config/$prefix$ver
-    make all -j$cpu_num
-    create_app_in_tmp_and_link_it2 pkg-config $prefix$ver
-    make install
-    remove_duplicates_cd /app/pkg-config/$prefix$ver/bin
-    set_current_app_clean_strip_cd2 pkg-config $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "dialog" ]; then
@@ -4204,6 +4136,74 @@ if [ "$package" == "fs" ] || [ "$package" == "lua" ]; then
   fi
 fi
 # ---------------------------- compiling and dev tools -------------------------------
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pkg-config" ]; then
+  ver="0.29.2";
+  if should_make pkg-config $ver; then
+    download_unpack_source https://pkgconfig.freedesktop.org/releases/pkg-config-$ver.tar.gz pkg-config pkg-config-$ver 1
+    ./configure --prefix=/app/pkg-config/$prefix$ver
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 pkg-config $prefix$ver
+    make install
+    remove_duplicates_cd /app/pkg-config/$prefix$ver/bin
+    set_current_app_clean_strip_cd2 pkg-config $prefix$ver 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bison" ]; then
+  ver="3.8";
+  if should_make bison $ver; then
+    download_unpack_source https://ftp.gnu.org/gnu/bison/bison-$ver.tar.xz bison bison-$ver 1
+    ./configure --prefix=/app/bison/$prefix$ver --disable-static
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 bison $prefix$ver
+    make install
+    set_current_app_clean_strip_cd2 bison $prefix$ver 1
+#    create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "flex" ]; then
+  ver="2.7.14";
+  if should_make flex $ver; then
+    download_unpack_source https://github.com/westes/flex/archive/refs/tags/v$ver.tar.gz flex flex-$ver 1
+    ./autogen.sh
+    ./configure --prefix=/app/flex/$prefix$ver --disable-static
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 flex $prefix$ver
+    make install
+    mv /app/flex/$prefix$ver/share/doc/flex/COPYING /app/flex/$prefix$ver
+    set_current_app_clean_strip_cd2 flex $prefix$ver 1
+#    create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "ninja" ]; then
+  ver="1.13.2";
+  if should_make ninja $ver; then
+    download_unpack_source https://github.com/ninja-build/ninja/archive/refs/tags/v$ver.tar.gz ninja ninja-$ver 1
+    ./configure.py
+#    ./autogen.sh
+#    ./configure --prefix=/app/flex/$prefix$ver --disable-static
+#    make all -j$cpu_num
+#    create_app_in_tmp_and_link_it2 flex $prefix$ver
+#    make install
+#    mv /app/flex/$prefix$ver/share/doc/flex/COPYING /app/flex/$prefix$ver
+#    set_current_app_clean_strip_cd2 flex $prefix$ver 1
+#    create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "meson" ]; then
+  ver="1.12.1";
+  if should_make meson $ver; then
+    download_unpack_source https://github.com/mesonbuild/meson/archive/refs/tags/$ver.tar.gz meson meson-$ver 1
+#    ./configure.py
+#    ./autogen.sh
+#    ./configure --prefix=/app/flex/$prefix$ver --disable-static
+#    make all -j$cpu_num
+#    create_app_in_tmp_and_link_it2 flex $prefix$ver
+#    make install
+#    mv /app/flex/$prefix$ver/share/doc/flex/COPYING /app/flex/$prefix$ver
+#    set_current_app_clean_strip_cd2 flex $prefix$ver 1
+#    create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
+  fi
+fi
 if [ "$package" == "fs" ] || [ "$package" == "make" ]; then
   ver="4.4.1";
   if should_make make $ver; then
