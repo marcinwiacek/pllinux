@@ -216,9 +216,6 @@ run_in_sandbox() {
     --bind $3 $3 \
     --chdir $3 -- \
     /app/busybox/current/bin/sh -c "$2"
-#    --bind /tmp tmp \
-#    --bind $(pwd) $(pwd) \
-#    --chdir $(pwd) -- \
 }
 
 # --------------------------------- basic - console env and basic tools -------------------------------------
@@ -291,6 +288,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "lm-se
     download_unpack_source_cd https://github.com/lm-sensors/lm-sensors/archive/refs/tags/V$ver.tar.gz lm-sensors lm-sensors-$ver 1
     make -j$cpu_num
 #    create_app_in_tmp_and_link_it2 lm-sensors $prefix$ver
+    run_in_sandbox /app/lm-sensors/$prefix$ver "make install PREFIX=/app/lm-sensors/$prefix$ver" /tmp/doit/lm-sensors/lm-sensors-$ver
 #    make install PREFIX=/app/lm-sensors/$prefix$ver
 #    rm /app/lm-sensors/$prefix$ver/lib/*.a
 #    set_current_app_clean_strip_cd2 lm-sensors $prefix$ver 1
@@ -303,6 +301,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pciut
     download_unpack_source_cd https://github.com/pciutils/pciutils/releases/download/v$ver/pciutils-$ver.tar.gz pciutils pciutils-$ver 1
     sed -i 's/HWDB=/HWDB=no/g' Makefile
     make PREFIX=/app/pciutils/current -j$cpu_num
+    run_in_sandbox /app/pciutils/current "make PREFIX=/app/pciutils/current install" /tmp/doit/pciutils/pciutils-$ver
 #    create_app_in_tmp_and_link_it pciutils $prefix$ver
 #    make PREFIX=/app/pciutils/current  install
 #    set_current_app_clean_strip_cd pciutils $prefix$ver 1
