@@ -8,7 +8,7 @@ Core part of PLLINUX. GNU C library with dynamic loader ld-linux-x86-64.so.2 mod
 LGPL2.1+
 
 **PATH**
-bin:sbin
+.:bin:sbin
 
 **Include**
 include

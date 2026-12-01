@@ -242,8 +242,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "busyb
 #    echo "**Deps**" >> /tmp/doit/readme.md
 #    echo "glibc current" >> /tmp/doit/readme.md
 #    echo >> /tmp/doit/readme.md
-    make defconfig
-#    make menuconfig
+#    make defconfig
+    make menuconfig
     make all -j$cpu_num
     run_in_sandbox /app/busybox/$prefix$ver "make install" /tmp/doit/busybox/busybox-$ver
 #    chmod a-x $output_dir/bash/$prefix$ver/lib/bash/*
@@ -300,11 +300,11 @@ fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pciutils" ]; then
   ver="3.15.0";
   if should_make pciutils $ver; then
-    download_unpack_source https://github.com/pciutils/pciutils/releases/download/v$ver/pciutils-$ver.tar.gz pciutils pciutils-$ver 1
+    download_unpack_source_cd https://github.com/pciutils/pciutils/releases/download/v$ver/pciutils-$ver.tar.gz pciutils pciutils-$ver 1
     sed -i 's/HWDB=/HWDB=no/g' Makefile
     make PREFIX=/app/pciutils/current -j$cpu_num
-    create_app_in_tmp_and_link_it pciutils $prefix$ver
-    make PREFIX=/app/pciutils/current  install
-    set_current_app_clean_strip_cd pciutils $prefix$ver 1
+#    create_app_in_tmp_and_link_it pciutils $prefix$ver
+#    make PREFIX=/app/pciutils/current  install
+#    set_current_app_clean_strip_cd pciutils $prefix$ver 1
   fi
 fi
