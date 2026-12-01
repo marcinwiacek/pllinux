@@ -53,5 +53,7 @@ IFS=$IFSORIG
 #echo $PARAMS2
 export LD_LIBRARY_PATH="$PARAMS3:$LD_LIBRARY_PATH"
 export LIBRARY_PATH="$PARAMS3:$LIBRARY_PATH"
+
 #echo $LIBRARY_PATH
-/app/gcc/current/bin/gcc $PARAMS1 $@
+#echo $PARAMS1
+/app/gcc/current/bin/gcc $@ $PARAMS1

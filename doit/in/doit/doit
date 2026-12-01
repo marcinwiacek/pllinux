@@ -242,7 +242,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "busyb
 #    echo "**Deps**" >> /tmp/doit/readme.md
 #    echo "glibc current" >> /tmp/doit/readme.md
 #    echo >> /tmp/doit/readme.md
-#    make defconfig
+    make defconfig
 #    make menuconfig
     make all -j$cpu_num
     run_in_sandbox /app/busybox/$prefix$ver "make install" /tmp/doit/busybox/busybox-$ver
