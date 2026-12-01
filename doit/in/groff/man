@@ -7,19 +7,24 @@ fi
 
 # Midnight Commander
 if [ "$1" = "-P" ]  && [ "$2" = "cat" ] && [ "$3" != "" ]; then
-  # search for redirection in file. It's ".so filename" string in the first line
-  read -r line2 < "$3"
-  case $line2 in
-    *.so\ man*)
-      IFS=" " read -r HEAD FILENAME << EOF
+echo $1 $2 $3 >> /tmp/mc
+  case $3 in
+    *.xz) xz -dc $3 | nroff -E -c -Tlatin1 -mandoc 2> /dev/null ;;
+    *.gz) gunzip -c $3 | nroff -E -c -Tlatin1 -mandoc 2> /dev/null ;;
+    *) # search for redirection in file. It's ".so filename" string in the first line
+       read -r line2 < "$3"
+       case $line2 in
+          *.so\ man*)
+            IFS=" " read -r HEAD FILENAME << EOF
 $line2
 EOF
-      if [ -e "${3%/*}/../$FILENAME" ]; then
-        cat ${3%/*}/../$FILENAME | nroff -E -c -Tlatin1 -mandoc 2> /dev/null
-        exit
-      fi
+           if [ -e "${3%/*}/../$FILENAME" ]; then
+             cat ${3%/*}/../$FILENAME | nroff -E -c -Tlatin1 -mandoc 2> /dev/null
+             exit
+           fi
+       esac
+       cat $3 | nroff -E -c -Tlatin1 -mandoc 2> /dev/null
   esac
-  cat $3 | nroff -E -c -Tlatin1 -mandoc 2> /dev/null
   exit
 fi
 
@@ -62,6 +67,9 @@ EOF
                 exit
             elif [ -e "/app/${APP_NAME}/current/$folder/$1.$nr.gz" ]; then
                 gunzip -c "/app/${APP_NAME}/current/$folder/$1.$nr.gz" | nroff -E -c -Tlatin1 -mandoc 2> /dev/null | less -R -M -s
+                exit
+            elif [ -e "/app/${APP_NAME}/current/$folder/$1.$nr.xz" ]; then
+                xz -dc "/app/${APP_NAME}/current/$folder/$1.$nr.xz" | nroff -E -c -Tlatin1 -mandoc 2> /dev/null | less -R -M -s
                 exit
             fi
             # done

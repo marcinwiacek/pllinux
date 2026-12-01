@@ -225,10 +225,10 @@ run_in_sandbox() {
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash" ]; then
   ver="5.3";
   if should_make bash $ver; then
-#    download_unpack_source_cd https://ftp.gnu.org/gnu/bash/bash-$ver.tar.gz bash bash-$ver 1
-#    ./configure --prefix=/app/bash/$prefix$ver
-#    make all -j$cpu_num
-    run_in_sandbox /app/bash/$prefix$ver "make install"
+    download_unpack_source_cd https://ftp.gnu.org/gnu/bash/bash-$ver.tar.gz bash bash-$ver 1
+    ./configure --prefix=/app/bash/$prefix$ver
+    make all -j$cpu_num
+    run_in_sandbox /app/bash/$prefix$ver "make install" /tmp/doit/bash/bash-$ver
 #    chmod a-x $output_dir/bash/$prefix$ver/lib/bash/*
 #    set_current_app_clean_strip_cd2 bash $prefix$ver 1
   fi
@@ -237,8 +237,13 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "busyb
   ver="1.38.0";
   if should_make busybox $ver; then
     download_unpack_source_cd https://ftp.gnu.org/gnu/bash/busybox-$ver.tar.bz2 busybox busybox-$ver 1
-#    ./configure --prefix=/app/busybox/$prefix$ver
-    make menuconfig
+    ./configure --prefix=/app/busybox/$prefix$ver
+#    echo > /tmp/doit/readme.md
+#    echo "**Deps**" >> /tmp/doit/readme.md
+#    echo "glibc current" >> /tmp/doit/readme.md
+#    echo >> /tmp/doit/readme.md
+#    make defconfig
+#    make menuconfig
     make all -j$cpu_num
     run_in_sandbox /app/busybox/$prefix$ver "make install" /tmp/doit/busybox/busybox-$ver
 #    chmod a-x $output_dir/bash/$prefix$ver/lib/bash/*

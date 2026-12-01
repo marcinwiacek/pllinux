@@ -2,13 +2,13 @@
 https://wiki.freedesktop.org/Software/pkg-config/ or https://gitlab.freedesktop.org/pkg-config/pkg-config or https://pkgconfig.freedesktop.org/releases/
 
 **Description**
-Tool for creating build flags for compiler/linker.
+Tool for getting build flags for compiler/linker from pc files.
 
 **License**
 GPL2+
 
 **PATH**
-bin
+.
 
 **Man**
 share/man/man1
