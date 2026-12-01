@@ -236,7 +236,7 @@ fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "busybox" ]; then
   ver="1.38.0";
   if should_make busybox $ver; then
-    download_unpack_source_cd https://ftp.gnu.org/gnu/bash/busybox-$ver.tar.bz2 busybox busybox-$ver 1
+    download_unpack_source_cd https://busybox.net/downloads/busybox-$ver.tar.bz2 busybox busybox-$ver 1
     ./configure --prefix=/app/busybox/$prefix$ver
 #    echo > /tmp/doit/readme.md
 #    echo "**Deps**" >> /tmp/doit/readme.md
@@ -248,5 +248,63 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "busyb
     run_in_sandbox /app/busybox/$prefix$ver "make install" /tmp/doit/busybox/busybox-$ver
 #    chmod a-x $output_dir/bash/$prefix$ver/lib/bash/*
 #    set_current_app_clean_strip_cd2 bash $prefix$ver 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "binutils" ]; then
+  ver="2.47";
+  download_unpack_source_cd https://sourceware.org/pub/binutils/releases/binutils-$ver.tar.xz binutils binutils-$ver 1
+  ./configure --prefix=/app/binutils/$prefix$ver --disable-static
+  make all -j$cpu_num
+#  create_app_in_tmp_and_link_it2 binutils $prefix$ver
+  run_in_sandbox /app/binutils/$prefix$ver "make install" /tmp/doit/binutils/binutils-$ver
+#  rm /app/binutils/$prefix$ver/lib/*.a
+#  rm /app/binutils/$prefix$ver/lib/*.la
+#  chmod a-x /app/binutils/$prefix$ver/lib/bfd-plugins/*.so
+#  chmod a-x /app/binutils/$prefix$ver/lib/gprofng/*.so
+#  chmod a-x /app/binutils/$prefix$ver/lib/gprofng/*.la
+#  remove_duplicates_cd /app/binutils/$prefix$ver/bin
+  # I don't know, why we have two dirs with the same files
+#  cd /app/binutils/$prefix$ver/bin
+#  ALLSUM=$(md5sum *)
+#  cd /app/binutils/$prefix$ver/x86_64-pc-linux-gnu/bin
+#  while read -r line; do
+#    IFS=" " read -r FMD5 FNAME << EOF
+#$line
+#EOF
+#    echo processing2 $FNAME
+#    if [ -f $FNAME ]; then
+#      F2=$(md5sum $FNAME)
+#      IFS=" " read -r F2MD5 FNAME2 << EOF
+#$F2
+#EOF
+#      if [ "$FMD5" = "$F2MD5" ]; then
+#        rm $FNAME
+#        ln -s ../../bin/$FNAME $FNAME
+#      fi
+#    fi
+#  done <<< $ALLSUM
+#  set_current_app_clean_strip_cd2 binutils $prefix$ver 1
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "lm-sensors" ]; then
+  ver="3-6-2";
+  if should_make lm-sensors $ver; then
+    download_unpack_source_cd https://github.com/lm-sensors/lm-sensors/archive/refs/tags/V$ver.tar.gz lm-sensors lm-sensors-$ver 1
+    make -j$cpu_num
+#    create_app_in_tmp_and_link_it2 lm-sensors $prefix$ver
+#    make install PREFIX=/app/lm-sensors/$prefix$ver
+#    rm /app/lm-sensors/$prefix$ver/lib/*.a
+#    set_current_app_clean_strip_cd2 lm-sensors $prefix$ver 1
+#    create_dev_package2 lm-sensors $prefix$ver include man/man3
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pciutils" ]; then
+  ver="3.15.0";
+  if should_make pciutils $ver; then
+    download_unpack_source https://github.com/pciutils/pciutils/releases/download/v$ver/pciutils-$ver.tar.gz pciutils pciutils-$ver 1
+    sed -i 's/HWDB=/HWDB=no/g' Makefile
+    make PREFIX=/app/pciutils/current -j$cpu_num
+    create_app_in_tmp_and_link_it pciutils $prefix$ver
+    make PREFIX=/app/pciutils/current  install
+    set_current_app_clean_strip_cd pciutils $prefix$ver 1
   fi
 fi
