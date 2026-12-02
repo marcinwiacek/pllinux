@@ -29,7 +29,8 @@ if [ "$processesall" = 1 ]; then
 else
   PARAMS="$PARAMS --unshare-all "
 fi
-PARAMS="$PARAMS --dev-bind /dev /dev "
+PARAMS="$PARAMS --dev-bind /dev dev "
+#PARAMS="$PARAMS --dev /dev/null "
 #PARAMS="$PARAMS --dev dev "
 #for DEV in $(/app/busybox/current/bin/ls /dev); do
 #  nvme*|fb0|log|mapper|dri|tty*|input)
@@ -77,7 +78,11 @@ do
     fi
   fi
 done
-deps="$deps:bubblewrap current"
+# fixme: what to do when we have all apps?
+#if [ "$allapp" = "" ]; then
+#else
+  deps="$deps:bubblewrap current"
+#fi
 while true; do
   complete=1
   IFS=":"
@@ -149,7 +154,7 @@ EOF
   done
   if [ "$complete" = 1 ]; then break; fi
 done
-if [ "$allapp" = "1" ]; then
+if [ "$1" = "1" ] || [ "$allapp" = "1" ]; then
   PARAMS="$PARAMS --ro-bind app app "
 else
   IFS=":"
