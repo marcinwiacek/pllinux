@@ -468,10 +468,12 @@ Note: Linux kernel started this way too.
 
 **What about sudo?**
 
-Currently user sessions are sandboxed and the main idea is, that user is making admin tasks from unsanboxed root session
+User sessions can be sandboxed and the main idea is, that user is making admin tasks from unsanboxed root session
 (and don't use increasing privileges). This can partially change in the future and will be reviewed many times after
 Technology Preview (note: some actions like giving password to encrypted partitions will be handled without need of giving
-admin password)
+admin password).
+
+When user is not sandboxed (you loose many profits then), we don't have this issue.
 
 **All PLLinux goals can be achieved by docker or virtualization**
 
@@ -516,7 +518,7 @@ Remember only one thing - forking many times gives more problems than merging ev
 
 AI will not disappear in many usages... if some products have good quality and correct license, why not to use them?
 
-It doesn't change one fact: brain needs continuous training to grow. If everything will be done by agents, human role will be slowly
+It doesn't change one fact: brain needs continuous training to grow. If everything will be done by agents, human role and potential will be slowly
 degradated (and no, please don't say, that we have today such situation like during industrial revolution or replacing horse by engine/car)
 
 # Schedule and future
