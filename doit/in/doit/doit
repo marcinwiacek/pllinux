@@ -216,7 +216,7 @@ mkdir $out
 mkdir $output_dir
 
 run_in_sandbox() {
-  outout=$curdir/$output_dir
+  tmpcurdir=$(pwd)
 
   PARAMS=""
   for APP_NAME in $(/app/busybox/current/bin/ls /app); do
@@ -225,11 +225,11 @@ run_in_sandbox() {
     done
   done
 
-  curdir=$(pwd)
+#  curdir=$(pwd)
   /app/bubblewrap/current/bin/bwrap \
     --tmpfs app \
     $PARAMS \
-    --bind $outout $1 \
+    --bind /tmp/installit /app/$1/$2 \
     --ro-bind /bin bin \
     --bind /dev dev \
     --ro-bind /etc etc \
@@ -237,10 +237,19 @@ run_in_sandbox() {
     --bind /proc proc \
     --bind /run run \
     --bind /sys sys \
-    --bind $3 $3 \
-    --chdir $3 -- \
-    /app/busybox/current/bin/sh -c "$2"
+    --bind $tmpcurdir $tmpcurdir \
+    --chdir $tmpcurdir -- \
+    /app/busybox/current/bin/sh -c "$3"
 }
+
+cleanup() {
+  mkdir $curdir/$output_dir/$1
+  mkdir $curdir/$output_dir/$1/$2
+  rsync -a /tmp/installit/ $curdir/$output_dir/$1/$2
+  rm -r -f /tmp/installit
+#  outout=$curdir/$output_dir/$1/$3
+}
+
 
 INFO=$(gcc PLLINUX)
 first=1
@@ -259,9 +268,11 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash"
   if should_make bash $ver; then
     download_unpack_source_cd https://ftp.gnu.org/gnu/bash/bash-$ver.tar.gz bash bash-$ver 1
     ./configure --prefix=/app/bash/$prefix$ver
+    mkdir /tmp/installit
     make all -j$cpu_num
-    run_in_sandbox /app/bash/$prefix$ver "make install" /tmp/doit/bash/bash-$ver
+    run_in_sandbox bash $prefix$ver "make install"
 #    chmod a-x $output_dir/bash/$prefix$ver/lib/bash/*
+    cleanup bash $prefix$ver
 #    set_current_app_clean_strip_cd2 bash $prefix$ver 1
   fi
 fi
@@ -270,16 +281,20 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "busyb
   if should_make busybox $ver; then
     download_unpack_source_cd https://busybox.net/downloads/busybox-$ver.tar.bz2 busybox busybox-$ver 1
     ./configure --prefix=/app/busybox/$prefix$ver
+    make defconfig
+    mkdir /tmp/installit
+
 #    echo > /tmp/doit/readme.md
 #    echo "**Deps**" >> /tmp/doit/readme.md
-#    echo "glibc current" >> /tmp/doit/readme.md
+#    echo "ncurses current" >> /tmp/doit/readme.md
 #    echo >> /tmp/doit/readme.md
-#    make defconfig
-    make menuconfig
+#    needs ln -s /app/ncurses /tmp/doit/ncurses
+#    make menuconfig
     make all -j$cpu_num
-    run_in_sandbox /app/busybox/$prefix$ver "make install" /tmp/doit/busybox/busybox-$ver
+    run_in_sandbox busybox $prefix$ver "make install"
 #    chmod a-x $output_dir/bash/$prefix$ver/lib/bash/*
 #    set_current_app_clean_strip_cd2 bash $prefix$ver 1
+    cleanup busybox $prefix$ver
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "binutils" ]; then
@@ -347,8 +362,10 @@ if [ "$package" == "fs" ] || [ "$package" == "nano" ]; then
   if should_make nano $ver; then
     download_unpack_source_cd https://www.nano-editor.org/dist/v9/nano-$ver.tar.xz nano nano-$ver 1
     ./configure --prefix=/app/nano/current
+    mkdir /tmp/installit
     make -j$cpu_num
-    run_in_sandbox /app/nano/$prefix$ver "make install" /tmp/doit/nano/nano-$ver
+    run_in_sandbox nano $prefix$ver "make install"
+    cleanup nano $prefix$ver
 #    create_app nano $prefix$ver
 #    set_current_app nano $prefix$ver 1
 #    make install

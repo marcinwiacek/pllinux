@@ -29,7 +29,7 @@ if [ "$processesall" = 1 ]; then
 else
   PARAMS="$PARAMS --unshare-all "
 fi
-PARAMS="$PARAMS --dev-bind /dev dev "
+PARAMS="$PARAMS --dev-bind /dev /dev "
 #PARAMS="$PARAMS --dev /dev/null "
 #PARAMS="$PARAMS --dev dev "
 #for DEV in $(/app/busybox/current/bin/ls /dev); do
@@ -44,6 +44,7 @@ PARAMS="$PARAMS --bind /bin bin "
 PARAMS="$PARAMS --bind /home/$USER home "
 PARAMS="$PARAMS --ro-bind /etc/localtime /etc/localtime "
 PARAMS="$PARAMS --ro-bind /etc/x11 /etc/x11 "
+PARAMS="$PARAMS --ro-bind /etc/group /etc/group "
 PARAMS="$PARAMS --ro-bind /etc/wayland /etc/wayland "
 PARAMS="$PARAMS --ro-bind /etc/glibc /etc/glibc "
 PARAMS="$PARAMS --ro-bind /etc/vulkan /etc/vulkan "

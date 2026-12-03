@@ -5,8 +5,9 @@ if [ -d "/mnt/x" ]; then
   DIR="/mnt/x/"
 fi
 
-if [ "$PLLINUX_LIBRARY_PATH" = "" ]; then
   IFSORIG=$IFS
+
+if [ "$PLLINUX_LIBRARY_PATH" = "" ]; then
 
   PARAMS1=""
   PARAMS3=""
@@ -21,21 +22,23 @@ if [ "$PLLINUX_LIBRARY_PATH" = "" ]; then
           IFS=":"
           for folder in $line; do
 #          if [ -d "${DIR}app/${APP_NAME}/current/$folder" ]; then
-            PARAMS1=" $PARAMS1 -I/app/${APP_NAME}/current/$folder "
+            PARAMS1="$PARAMS1-I/app/${APP_NAME}/current/$folder "
+#            PARAMS1="$PARAMS1-isystem/app/${APP_NAME}/current/$folder "
 #          fi
           done
-          sectionInclude=0
           break
         fi
       done < ${DIR}app/${APP_NAME}/current/readme.md
     fi
-#  if [ "$sectionInclude" = 0 ] && [ -d "${DIR}app/${APP_NAME}/current/include" ]; then
-    PARAMS1=" $PARAMS1 -I/app/${APP_NAME}/current/include  "
- # fi
-#  if [ -d "${DIR}app/${APP_NAME}/current/lib" ]; then
-#    PARAMS2=" -L/app/${APP_NAME}/current/lib $PARAMS2 "
-    PARAMS3="/app/${APP_NAME}/current/lib:$PARAMS3"
-#  fi
+    if [ "$sectionInclude" = 0 ] && [ -d "${DIR}app/${APP_NAME}/current/include" ]; then
+      PARAMS1="$PARAMS1-I/app/${APP_NAME}/current/include "
+#      PARAMS1="$PARAMS1-isystem/app/${APP_NAME}/current/include "
+    fi
+    sectionInclude=0
+    if [ -d "${DIR}app/${APP_NAME}/current/lib" ]; then
+#     PARAMS2=" -L/app/${APP_NAME}/current/lib $PARAMS2 "
+      PARAMS3="/app/${APP_NAME}/current/lib:$PARAMS3"
+    fi
   done
 
   if [ $1 = "PLLINUX" ]; then
@@ -44,11 +47,21 @@ if [ "$PLLINUX_LIBRARY_PATH" = "" ]; then
     exit
   fi
 else
-  PARAMS1="$PLLINUX_LIBRARY_PATH"
-  PARAMS3="$PLLINUX_INCLUDE"
+  PARAMS1=$PLLINUX_LIBRARY_PATH
+  PARAMS3=$PLLINUX_INCLUDE
 fi
+
+  IFS=$IFSORIG
+
+#echo include $PARAMS1 >> /tmp/inc
+#echo lib $PARAMS3 >> /tmp/lib
 
 export LD_LIBRARY_PATH="$PARAMS3:$LD_LIBRARY_PATH"
 export LIBRARY_PATH="$PARAMS3:$LIBRARY_PATH"
 
+#echo $@ $PARAMS1 >> /tmp/g
+
 /app/gcc/current/bin/gcc $@ $PARAMS1
+
+#-v gives a lot of verbose info
+
