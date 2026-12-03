@@ -137,9 +137,8 @@ set_current_app_clean_strip_cd2() {
   fi
 
   if [ -d "$pathtoapp/lib" ]; then
-    chmod a-x $pathtoapp/lib/*.so* 2> /dev/null
-    chmod a-x $pathtoapp/lib/*.la* 2> /dev/null
-    chmod a-x $pathtoapp/lib/*.a 2> /dev/null
+    find $pathtoapp/lib* \
+        -type f -exec bash -c 'chmod a-x "{}" 2> /dev/null ' \;
   fi
 
   if [ "$stripapp" = "1" ]; then
@@ -188,6 +187,31 @@ set_current_app_clean_strip_cd2() {
   cd $curdir
 }
 
+
+remove_duplicates_cd() {
+  cd $1
+  ALLSUM=$(md5sum *)
+  while read -r line; do
+    IFS=" " read -r FMD5 FNAME << EOF
+$line
+EOF
+    echo processing $FNAME
+    if [ ! -L $FNAME ]; then
+      while read -r line2; do
+        IFS=" " read -r F2MD5 FNAME2 << EOF
+$line2
+EOF
+        if [ ! -L $FNAME2 ] && [ "$FNAME" != "$FNAME2" ] && [ "$FMD5" = "$F2MD5" ]; then
+              chmod a+w $FNAME2
+              rm $FNAME2
+              ln -s $FNAME $FNAME2
+        fi
+      done <<< $ALLSUM
+    fi
+  done <<< $ALLSUM
+  cd $curdir
+}
+
 mkdir $out
 mkdir $output_dir
 
@@ -217,6 +241,17 @@ run_in_sandbox() {
     --chdir $3 -- \
     /app/busybox/current/bin/sh -c "$2"
 }
+
+INFO=$(gcc PLLINUX)
+first=1
+while read -r line; do
+  if [ $first = 1 ]; then
+    export PLLINUX_LIBRARY_PATH="$line"
+    first=0
+  else
+    export PLLINUX_INCLUDE="$line"
+  fi
+done <<< $INFO
 
 # --------------------------------- basic - console env and basic tools -------------------------------------
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash" ]; then
@@ -305,5 +340,36 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pciut
 #    create_app_in_tmp_and_link_it pciutils $prefix$ver
 #    make PREFIX=/app/pciutils/current  install
 #    set_current_app_clean_strip_cd pciutils $prefix$ver 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "nano" ]; then
+  ver="9.2";
+  if should_make nano $ver; then
+    download_unpack_source_cd https://www.nano-editor.org/dist/v9/nano-$ver.tar.xz nano nano-$ver 1
+    ./configure --prefix=/app/nano/current
+    make -j$cpu_num
+    run_in_sandbox /app/nano/$prefix$ver "make install" /tmp/doit/nano/nano-$ver
+#    create_app nano $prefix$ver
+#    set_current_app nano $prefix$ver 1
+#    make install
+#    set_current_app_clean_strip_cd nano $prefix$ver 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "util-linux" ]; then
+  ver1="2.42";
+  ver="2.42.4";
+  if should_make util-linux $ver; then
+    download_unpack_source https://www.kernel.org/pub/linux/utils/util-linux/v$ver1/util-linux-$ver.tar.xz util-linux util-linux-$ver 1
+    #without --disable-makeinstall... tries to remove files from /usr/share... doesn't respect --prefix
+    #without --disable-bash-compiletion similar story
+    ./configure --prefix=/app/util-linux/$prefix$ver --without-systemd --disable-lsfd --disable-enosys \
+        --disable-bash-completion --disable-makeinstall-chown  --disable-makeinstall-setuid  --disable-makeinstall-tty-setgid --disable-static
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 util-linux $prefix$ver
+    make install
+#    chmod a-x /app/util-linux/$prefix$ver/lib/security/*
+#    chmod a-x /app/util-linux/$prefix$ver/lib/python3.13/site-packages/libmount/*
+    set_current_app_clean_strip_cd2 util-linux $prefix$ver 1
+    create_dev_package2 util-linux $prefix$ver include lib/pkgconfig share/man/man3
   fi
 fi
