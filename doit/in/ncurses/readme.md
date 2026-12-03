@@ -13,5 +13,8 @@ bin
 **Man**
 share/man/man1:share/man/man3:share/man/man5:share/man/man7
 
+**Include**
+include:include/ncurses:include/ncursesw
+
 **Deps**
 glibc current
