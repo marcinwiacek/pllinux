@@ -13,6 +13,8 @@ if [ ! -d "/log" ]; then
   return
 fi
 
+#echo shell name $2
+
 # green [time] user:folder $
 # OR
 # green [time] user:folder amber git branch name $
@@ -173,6 +175,7 @@ EOF
     fi
   done
 fi
+if [ $2 != "" ]; then shell=$2; fi
 PARAMS="$PARAMS --setenv TZ Europe/Warsaw "
 PARAMS="$PARAMS --setenv PATH $path "
 PARAMS="$PARAMS --setenv SHELL $shell "
@@ -198,6 +201,7 @@ if [ "$LAST" = "" ]; then
 fi
 
 if [ "$1" = "1" ]; then
+  if [ $2 != "" ]; then shell=$2; fi
   export TZ=Europe/Warsaw
   export PATH=$path
   export SHELL=$shell

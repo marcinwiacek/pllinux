@@ -552,7 +552,8 @@ set_existing_user() {
            --menu "Set user $1" 0 0 6 2 "App language (todo)" \
                    3 "Background scheduled tasks setup by this user (crond)" \
                    5 "Keyboard and font (setfont, loadkeys)" \
-                   6 "Password (passwd)" )
+                   6 "Password (passwd)" \
+                   8 "Shell" )
     else
       get_value_from_conf_file "$1_CLASSIC" ""
       if [ "$CONF_FILE_VALUE" != "" ]; then
@@ -561,7 +562,8 @@ set_existing_user() {
                    3 "Background scheduled tasks setup by this user (crond)" \
                    5 "Keyboard and font (setfont, loadkeys)" \
                    6 "Password (passwd)" \
-                   7 "Change user to sandboxed" )
+                   7 "Change user to sandboxed" \
+                   8 "Shell" )
       else
         cmd=$(dialog --stdout --backtitle "PLLinux\set users\\$1" --cancel-label "Back" \
            --menu "Set user $1" 0 0 7 1 "Apps available to the user" \
@@ -570,7 +572,8 @@ set_existing_user() {
                    4 "Features" \
                    5 "Keyboard and font (setfont, loadkeys)" \
                    6 "Password (passwd)" \
-                   7 "Change user to classic (without sandboxing, with sudo)" )
+                   7 "Change user to classic (without sandboxing, with sudo)" \
+                   8 "Shell" )
       fi
     fi
     if [ $? == 0 ]; then
@@ -589,6 +592,57 @@ set_existing_user() {
               change_value_in_conf_file "$1_CLASSIC" ""
            else
               change_value_in_conf_file "$1_CLASSIC" "1"
+           fi ;;
+        8) unlimited=0;
+           if [ "$1" = "root" ]; then
+             unlimited=1;
+           else
+             get_value_from_conf_file "$1_CLASSIC" ""
+             if [ "$CONF_FILE_VALUE" != "" ]; then unlimited=1; fi
+           fi
+           if [ $unlimited = 1 ]; then
+             APP_LIST=""
+             for APP_NAME in $(ls ${DIR}app); do
+               for APP_VERSION in $(ls ${DIR}app/${APP_NAME}); do
+                 if [ $APP_VERSION = "current" ]; then
+                   APP_LIST="$APP_LIST$APP_NAME $APP_VERSION:"
+                 fi
+               done
+             done
+           else 
+             get_value_from_conf_file "$1_APPS" ""
+             APP_LIST="$CONF_FILE_VALUE"
+           fi
+           list=""
+           listnr=1
+           COMMANDVAL=""
+           IFS=":"
+           for APP_INFO in $APP_LIST; do
+             IFS=" " read -r APP_NAME APP_VERSION << EOF
+$APP_INFO
+EOF
+             find_value_from_readme "${DIR}app/${APP_NAME}/${APP_VERSION}" "SHELL"
+             if [ "$valueFromReadme" != "" ]; then
+               list="$list $listnr /app/${APP_NAME}/${APP_VERSION}/$valueFromReadme"
+               COMMANDVAL="${COMMANDVAL}/app/${APP_NAME}/${APP_VERSION}/$valueFromReadme\n"
+               listnr=$(($listnr+1))
+             fi
+           done
+           IFS=$IFSORIG
+               COMMANDVAL=$(echo -e $COMMANDVAL)
+
+#             --default-item $DEFAULT_NUM \
+           cmd=$(dialog --stdout --backtitle "PLLinux\set shell for user $1" --cancel-label "Back" \
+             --menu "Selected timezone. Please select new value" 0 0 10 $list)
+           if [ $? == 0 ]; then
+             listnr=1
+             while read -r line; do
+               if [ "$listnr" = "$cmd" ]; then
+                 change_value_in_conf_file "$1_SHELL" "$line"
+                 break
+               fi
+               listnr=$(($listnr+1))
+             done <<< "$COMMANDVAL"
            fi
       esac
     else
