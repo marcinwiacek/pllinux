@@ -36,8 +36,8 @@ that it's located inside /app)
 After few days problems normally happen, because:
 
 1. some dev tool app is not available or
-2. because poor written software expects something in /usr or /bin or other known location
-3. there are used tools, which need external libs (and there must good solution for this found)
+2. because poor written software expects something in /usr or /bin or other known location or
+3. there are used tools, which need external libs currently blocked by dynamic loader as part of security (there must good solution for this found)
 
 There are some standards, for example:
 
