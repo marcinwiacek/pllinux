@@ -1,64 +1,56 @@
 #!/app/busybox/current/bin/sh
 # Part of PLLINUX. Creating binaries (from the source) inside PLLinux and installing them in the PLLinux partition.
 
-output_dir="app";  # location of the package to be put
-download_dir="download"; # location of the downloaded source files
-in_dir="/app/doit/current/in"; # you don't need to change it
-cpu_num=6; # how many CPU cores are used during compilation
-#dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
-use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
 package="$1"; 
 if [ "$1" = "" ]; then
   echo First param must package name.
   return
 fi
 
-# options below shouldn't be probably changed
 curdir=$(pwd)
 case $curdir in
-  /app/*)
-    echo Cannot run from /app.
-    return
+  /app/*) echo Cannot run from /app.
+          return
 esac
+
+output_dir="$curdir/app";        # location of the package to be put
+download_dir="$curdir/download"; # location of the downloaded source files
+in_dir="/app/doit/current/in";   # location of some input files for packages
+work_dir="/tmp/doit"             # place where the whole processing is done. The best in tmpfs.
+cpu_num=6;                       # how many CPU cores are used during compilation
+
 prefix="$(date +"%y%m%d")_" # prefix for packages versions in /app in new system
-out="/tmp/doit"
 
 IFSORIG=$IFS
 
-# Check if makes sense to build the whole package
-should_make() {
-  packagename=$1
-  packagever=$2
+# PLLinux specific. Take list of lib and include and cache it.
+INFO=$(gcc PLLINUX)
+first=1
+while read -r line; do
+  if [ $first = 1 ]; then
+    export PLLINUX_LIBRARY_PATH="$line"
+    first=0
+  else
+    export PLLINUX_INCLUDE="$line"
+  fi
+done <<< $INFO
 
-#  if [ $dont_process_the_same_ver == "1" ]; then
-#    if [ ! -d "out/$packagename" ]; then
-#      return 0; // true
-#    fi
-#    dirlist=$(ls "$output/app/$packagename")
-#    for singledir in $dirlist; do
-#      if [ "${singledir:7}" == "$packagever" ]; then return 1; fi
-#    done
-#    return 0; //true
-#  fi
+# Check if makes sense to build the whole package. For now always yes.
+should_make() {
   return 0; //true
 }
 
 # Download and unpack package
 # todo: checking checksum and package authentity
-download_unpack_source_cd() {
+download_unpack_source() {
   url=$1
   localfile=${url##*/}
-  packagename=$2
-  unpackeddir=$3
-  canbetmp=$4
+  unpackeddir=$2
 
   case $localfile in
     *$packagename* ) ;;
     * ) localfile=${packagename}-${localfile}
   esac
-
-  echo directory1 is $(pwd)
-
 
   if [ ! -f "$download_dir/$localfile" ]; then
     echo $url
@@ -70,38 +62,22 @@ download_unpack_source_cd() {
     fi
   fi
 
-  echo directory1 is $(pwd)
-  if [ "$canbetmp" = "1" ]; then
-    if [ ! -d "$out/$packagename/$unpackeddir" ]; then
-      mkdir $out/$packagename || true
-      cd $out/$packagename
+  tmp_work_dir="$work_dir/$packagename/$unpackeddir"
+  if [ ! -d "$tmp_work_dir" ]; then
+      mkdir $work_dir || true
+      mkdir $work_dir/$packagename || true
+      cd $work_dir/$packagename
       case $localfile in
         ccadb* ) cp $download_dir/$localfile $out/$packagename/ccadb ;;
         *.rpm* ) install_host_deps "rpm"
                  rpm2cpio $download_dir/$localfile | cpio -idmv ;;
-        *.zip* ) unzip $download_dir/$localfile -d .
-                 cd $unpackeddir ;;
-        *.lz )   tar --lzip -xvf $download_dir/$localfile
-                 cd $unpackeddir ;;
-        * )      tar -xvf $curdir/$download_dir/$localfile
-        ls
-                 cd $unpackeddir
+        *.zip* ) unzip $download_dir/$localfile -d . ;;
+        *.lz )   tar --lzip -xvf $download_dir/$localfile ;;
+        * )      tar -xvf $download_dir/$localfile
       esac
-    else
-      cd $out/$packagename/$unpackeddir
-    fi
-  else
-    if [ ! -d "out/$packagename/$unpackeddir" ]; then
-      mkdir out/$packagename || true
-      cd out/$packagename
-      tar -xvf $curdir/download/$localfile
-      cd $unpackeddir
-    else
-      cd out/$packagename/$unpackeddir
-    fi
   fi
 
-  echo directory2 is $(pwd)
+  # find day of last modification in source tree root
   TODAY_DATE="$(date +%Y%m%d)"
   IFS=" "
   while read -r LATEST_FILE; do
@@ -113,85 +89,11 @@ download_unpack_source_cd() {
     fi
   done <<< "$(ls -t)"
   IFS=$IFSORIG
+
+  tmp_install_dir="$work_dir/installit"
+  rm -r $tmp_install_dir
+  mkdir $tmp_install_dir
 }
-
-create_app_in_tmp_and_link_it2() {
-  packagename=$1
-  version=$2
-
-  rm -r -f /tmp/installit2 2> /dev/null
-  mkdir /tmp/installit2
-  rm -r -f $output/app/$packagename/$version 2> /dev/null
-  [ -d $output/app/$packagename ] || mkdir $output/app/$packagename
-  ln -s /tmp/installit2 $output/app/$packagename/$version
-}
-
-set_current_app_clean_strip_cd2() {
-  if [ $? != 0 ]; then
-    return
-  fi
-
-  packagename=$1
-  version=$2
-  stripapp=$3
-
-  if [ -d "/tmp/installit2" ]; then
-    pathtoapp="/tmp/installit2"
-  else
-    pathtoapp="$output/app/$packagename/$version"
-  fi
-
-  if [ -d "$pathtoapp/lib" ]; then
-    find $pathtoapp/lib* \
-        -type f -exec bash -c 'chmod a-x "{}" 2> /dev/null ' \;
-  fi
-
-  if [ "$stripapp" = "1" ]; then
-    #strip binaries and libraries (remove debug symbols). Exclude *.o, *.a or (for Grub) lib directory
-    case $packagename in
-    *grub*) find $pathtoapp* \
-        -not -name 'lib' \
-        -type d -exec bash -c 'cd "{}" && strip * 2> /dev/null ' \; ;;
-    *) find $pathtoapp* \
-        -not -name '*.o' \
-        -not -name '*.a' \
-        -type f -exec bash -c 'strip "{}" 2> /dev/null ' \; 
-    esac
-  fi
-
-  if [ -f "$curdir/in/$packagename/readme.md" ]; then
-    cp $curdir/in/$packagename/readme.md $pathtoapp
-    echo "" >> $pathtoapp/readme.md
-  else
-    rm $pathtoapp/readme.md 2> /dev/null
-  fi
-  echo "**Last**" >> $pathtoapp/readme.md
-  echo "$LATEST_FILE_UPDATE" >> $pathtoapp/readme.md
-
-  if [ -d "/tmp/installit2" ]; then
-#    [ -d $output/app/$packagename ] || mkdir $output/app/$packagename
-#    if [ -d $output/app/$packagename/$version ]; then 
-    rm $output/app/$packagename/$version 2> /dev/null
-    mkdir $output/app/$packagename/$version || true
-  fi
-
-  #set "current" directory to the new installed app
-  cd $output/app/$packagename
-  if [ -d "current" ]; then rm -r current; fi
-  ln -s $version current
-
-  if [ -d "/tmp/installit2" ]; then
-    rsync -a /tmp/installit2/ $output/app/$packagename/$version
-    rm -r -f /tmp/installit2
-  fi
-
-  if [ "$use_tmpfs" = "1" ]; then
-    rm -r -f $out
-  fi
-
-  cd $curdir
-}
-
 
 remove_duplicates_cd() {
   cd $1
@@ -207,22 +109,17 @@ EOF
 $line2
 EOF
         if [ ! -L $FNAME2 ] && [ "$FNAME" != "$FNAME2" ] && [ "$FMD5" = "$F2MD5" ]; then
-              chmod a+w $FNAME2
-              rm $FNAME2
-              ln -s $FNAME $FNAME2
+          chmod a+w $FNAME2
+          rm $FNAME2
+          ln -s $FNAME $FNAME2
         fi
       done <<< $ALLSUM
     fi
   done <<< $ALLSUM
-  cd $curdir
+  cd $tmp_work_dir
 }
 
-mkdir $out
-mkdir $output_dir
-
 run_in_sandbox() {
-  tmpcurdir=$(pwd)
-
   PARAMS=""
   for APP_NAME in $(/app/busybox/current/bin/ls /app); do
     for APP_VER in $(/app/busybox/current/bin/ls /app/$APP_NAME); do
@@ -230,124 +127,135 @@ run_in_sandbox() {
     done
   done
 
-#  curdir=$(pwd)
   /app/bubblewrap/current/bin/bwrap \
     --tmpfs app \
     $PARAMS \
-    --bind /tmp/installit /app/$1/$2 \
+    --bind $tmp_install_dir /app/$packagename/$packagever \
     --ro-bind /bin bin \
     --dev-bind /dev /dev \
     --ro-bind /etc etc \
     --ro-bind /lib64 lib64 \
-    --bind /proc proc \
-    --bind /run run \
-    --bind /sys sys \
-    --bind $tmpcurdir $tmpcurdir \
-    --chdir $tmpcurdir -- \
-    /app/busybox/current/bin/sh -c "$3"
+    --ro-bind /proc proc \
+    --ro-bind /run run \
+    --ro-bind /sys sys \
+    --bind $tmp_work_dir $tmp_work_dir \
+    --chdir $tmp_work_dir -- \
+    /app/busybox/current/bin/sh -c "$1"
 }
 
-cleanup() {
-  mkdir $curdir/$output_dir/$1
-  mkdir $curdir/$output_dir/$1/$2
-  rsync -a /tmp/installit/ $curdir/$output_dir/$1/$2
-  rm -r -f /tmp/installit
-#  outout=$curdir/$output_dir/$1/$3
-}
-
-
-INFO=$(gcc PLLINUX)
-first=1
-while read -r line; do
-  if [ $first = 1 ]; then
-    export PLLINUX_LIBRARY_PATH="$line"
-    first=0
-  else
-    export PLLINUX_INCLUDE="$line"
+clean_strip_cd() {
+  if [ $? != 0 ]; then
+    return
   fi
-done <<< $INFO
+
+  stripapp=$1
+
+  if [ -d "$tmp_install_dir/lib" ]; then
+    find $tmp_install_dir/lib* \
+        -type f -exec bash -c 'chmod a-x "{}" 2> /dev/null ' \;
+  fi
+
+  if [ "$stripapp" = "1" ]; then
+    # strip binaries and libraries (remove debug symbols). Exclude *.o, *.a or (for Grub) lib directory
+    case $packagename in
+    *grub*) find $tmp_install_dir* \
+        -not -name 'lib' \
+        -type d -exec bash -c 'cd "{}" && strip * 2> /dev/null ' \; ;;
+    *) find $tmp_install_dir* \
+        -not -name '*.o' \
+        -not -name '*.a' \
+        -type f -exec bash -c 'strip "{}" 2> /dev/null ' \; 
+    esac
+  fi
+
+  # copy readme.md from in and add last update date
+  if [ -f "$in_dir/$packagename/readme.md" ]; then
+    cp $in_dir/$packagename/readme.md $tmp_install_dir
+    echo "" >> $tmp_install_dir/readme.md
+  else
+    rm $tmp_install_dir/readme.md 2> /dev/null
+  fi
+  echo "**Last**" >> $tmp_install_dir/readme.md
+  echo "$LATEST_FILE_UPDATE" >> $tmp_install_dir/readme.md
+
+  # copy from temp installation directory to destination
+  mkdir $output_dir
+  mkdir $output_dir/$packagename
+  mkdir $output_dir/$packagename/$packagever
+  rsync -a $tmp_install_dir/ $output_dir/$packagename/$packagever
+  rm -r -f $tmp_install_dir
+
+  rm -r -f $tmp_work_dir
+}
 
 # --------------------------------- basic - console env and basic tools -------------------------------------
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash" ]; then
   ver="5.3";
-  if should_make bash $ver; then
-    download_unpack_source_cd https://ftp.gnu.org/gnu/bash/bash-$ver.tar.gz bash bash-$ver 1
-    ./configure --prefix=/app/bash/$prefix$ver
-    mkdir /tmp/installit
-    make all -j$cpu_num
-    run_in_sandbox bash $prefix$ver "make install"
-#    chmod a-x $output_dir/bash/$prefix$ver/lib/bash/*
-    cleanup bash $prefix$ver
-#    set_current_app_clean_strip_cd2 bash $prefix$ver 1
+  packagename="bash"
+  packagever="$prefix$ver"
+  if should_make; then
+    download_unpack_source https://ftp.gnu.org/gnu/bash/bash-$ver.tar.gz bash-$ver
+    run_in_sandbox "./configure --prefix=/app/$packagename/$packagever"
+    run_in_sandbox "make all -j$cpu_num"
+    run_in_sandbox "make install"
+    clean_strip 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "busybox" ]; then
   ver="1.38.0";
   if should_make busybox $ver; then
-    download_unpack_source_cd https://busybox.net/downloads/busybox-$ver.tar.bz2 busybox busybox-$ver 1
-    ./configure --prefix=/app/busybox/$prefix$ver
-    make defconfig
-    mkdir /tmp/installit
-
+    download_unpack_source_cd https://busybox.net/downloads/busybox-$ver.tar.bz2 busybox busybox-$ver
+    run_in_sandbox busybox $prefix$ver "./configure --prefix=/app/busybox/$prefix$ver"
+    run_in_sandbox busybox $prefix$ver "make defconfig"
 #    echo > /tmp/doit/readme.md
 #    echo "**Deps**" >> /tmp/doit/readme.md
 #    echo "ncurses current" >> /tmp/doit/readme.md
 #    echo >> /tmp/doit/readme.md
 #    needs ln -s /app/ncurses /tmp/doit/ncurses
 #    make menuconfig
-    make all -j$cpu_num
+    run_in_sandbox busybox $prefix$ver "make all -j$cpu_num"
     run_in_sandbox busybox $prefix$ver "make install"
-#    chmod a-x $output_dir/bash/$prefix$ver/lib/bash/*
-#    set_current_app_clean_strip_cd2 bash $prefix$ver 1
-    cleanup busybox $prefix$ver
+    clean_strip_cd busybox $prefix$ver
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "binutils" ]; then
   ver="2.47";
-  download_unpack_source_cd https://sourceware.org/pub/binutils/releases/binutils-$ver.tar.xz binutils binutils-$ver 1
-  ./configure --prefix=/app/binutils/$prefix$ver --disable-static
-  make all -j$cpu_num
-#  create_app_in_tmp_and_link_it2 binutils $prefix$ver
-  run_in_sandbox /app/binutils/$prefix$ver "make install" /tmp/doit/binutils/binutils-$ver
-#  rm /app/binutils/$prefix$ver/lib/*.a
-#  rm /app/binutils/$prefix$ver/lib/*.la
-#  chmod a-x /app/binutils/$prefix$ver/lib/bfd-plugins/*.so
-#  chmod a-x /app/binutils/$prefix$ver/lib/gprofng/*.so
-#  chmod a-x /app/binutils/$prefix$ver/lib/gprofng/*.la
-#  remove_duplicates_cd /app/binutils/$prefix$ver/bin
+  download_unpack_source_cd https://sourceware.org/pub/binutils/releases/binutils-$ver.tar.xz binutils binutils-$ver
+  run_in_sandbox binutils $prefix$ver "./configure --prefix=/app/binutils/$prefix$ver --disable-static"
+  run_in_sandbox binutils $prefix$ver "make all -j$cpu_num"
+  run_in_sandbox binutils $prefix$ver "make install"
+  rm $tmp_install_dir/lib/*.a
+  rm $tmp_install_dir/lib/*.la
+  remove_duplicates_cd $tmp_install_dir/bin
   # I don't know, why we have two dirs with the same files
-#  cd /app/binutils/$prefix$ver/bin
-#  ALLSUM=$(md5sum *)
-#  cd /app/binutils/$prefix$ver/x86_64-pc-linux-gnu/bin
-#  while read -r line; do
-#    IFS=" " read -r FMD5 FNAME << EOF
-#$line
-#EOF
-#    echo processing2 $FNAME
-#    if [ -f $FNAME ]; then
-#      F2=$(md5sum $FNAME)
-#      IFS=" " read -r F2MD5 FNAME2 << EOF
-#$F2
-#EOF
-#      if [ "$FMD5" = "$F2MD5" ]; then
-#        rm $FNAME
-#        ln -s ../../bin/$FNAME $FNAME
-#      fi
-#    fi
-#  done <<< $ALLSUM
-#  set_current_app_clean_strip_cd2 binutils $prefix$ver 1
+  cd $tmp_install_dir/bin
+  ALLSUM=$(md5sum *)
+  cd $tmp_install_dir/x86_64-pc-linux-gnu/bin
+  while read -r line; do
+    IFS=" " read -r FMD5 FNAME << EOF
+$line
+EOF
+    if [ -f $FNAME ]; then
+      F2=$(md5sum $FNAME)
+      IFS=" " read -r F2MD5 FNAME2 << EOF
+$F2
+EOF
+      if [ "$FMD5" = "$F2MD5" ]; then
+        rm $FNAME
+        ln -s ../../bin/$FNAME $FNAME
+      fi
+    fi
+  done <<< $ALLSUM
+  clean_strip_cd binutils $prefix$ver
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "lm-sensors" ]; then
   ver="3-6-2";
   if should_make lm-sensors $ver; then
-    download_unpack_source_cd https://github.com/lm-sensors/lm-sensors/archive/refs/tags/V$ver.tar.gz lm-sensors lm-sensors-$ver 1
-    make -j$cpu_num
-#    create_app_in_tmp_and_link_it2 lm-sensors $prefix$ver
-    run_in_sandbox /app/lm-sensors/$prefix$ver "make install PREFIX=/app/lm-sensors/$prefix$ver" /tmp/doit/lm-sensors/lm-sensors-$ver
-#    make install PREFIX=/app/lm-sensors/$prefix$ver
-#    rm /app/lm-sensors/$prefix$ver/lib/*.a
-#    set_current_app_clean_strip_cd2 lm-sensors $prefix$ver 1
-#    create_dev_package2 lm-sensors $prefix$ver include man/man3
+    download_unpack_source_cd https://github.com/lm-sensors/lm-sensors/archive/refs/tags/V$ver.tar.gz lm-sensors lm-sensors-$ver
+    run_in_sandbox lm-sensors $prefix$ver "make -j$cpu_num"
+    run_in_sandbox lm-sensors $prefix$ver "make install PREFIX=/app/lm-sensors/$prefix$ver"
+    rm $tmp_install_dir/lib/*.a
+    clean_strip_cd lm-sensors $prefix$ver
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pciutils" ]; then
