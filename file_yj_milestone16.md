@@ -1,6 +1,54 @@
 [Prev page](file_yk_tp_release_notes.md) [Next page]
 
-# Milestone
+# Milestone 16
+
+# Let's start real development
+
+doit.sh in the Debian helped a lot in creating all packages and it's still updated, but... how to implement the same things inside PLLinux
+and make it working for users without write access to /app?
+
+Let's compare:
+
+![Alt text](docfiles/2026/dec_doit_host.png)
+
+![Alt text](docfiles/2026/dec_doit_pllinux.png)
+
+Host version had few iterations for many packages and initially just created directory inside /app and started all configuration and compilation commands inside folder in disk.
+Later it was replaced with using tmpfs, making link from folder in /app to the tmpfs and "installing" files there, preparing all updates and after all copying final version
+on the real disk.
+
+In the working system user normally cannot write anything to /app... but all configuration files expect, that this is target folder. This is unfortunate situation and here
+again helps bwrap:
+
+![Alt text](docfiles/2026/dec_doit_pllinux_bwrap.png)
+
+Normal flow works this way:
+
+1. (if necessary) we download file to the "download" folder - it happens in the end after having the whole file in the tmpfs and broken downloads are ignored
+2. unpack installation file from "download" folder to the tmpfs (tmp_work_dir in the script)
+3. (if necessary) make source code updates
+4. run in sandbox configuration, compilation and installation commands (installation is done into tmpfs into folder specified by tmp_install_dir and commands "think",
+that it's located inside /app)
+5. (if necessary) make package cleanups
+6. "install" things from the tmpfs to the folder pointed by user (it doesn't go to real /app)
+7. make cleanups
+
+After few days problems normally happen, because:
+
+1. some dev tool app is not available or 
+2. because poor written software expects something in /usr or /bin or other known location
+3. there are used tools, which need external libs (and there must good solution for this found)
+
+There are some standards:
+
+1. GCC and make
+2. cmake
+3. ninja
+4. meson
+
+etc.
+
+They all must be correctly supported.
 
 # Sound
 

@@ -54,14 +54,15 @@ Currently in early alpha. Some things are done and many still todo:
  * [Milestone 14 - Wayland or X11? Improving old ideas, /bin/sh hell](file_ym_milestone14.md)
  * [Milestone 15 - one step back, two forward](file_yl_milestone15.md)
  * [Technology Preview Release notes](file_yk_tp_release_notes.md)
- * Milestone 16 - dbus? AppArmor? SeLinux? more packages, matrioszka (compiling PLLinux from PLLinux) and reliable offline builds from host (with docker?),
+ * [Milestone 16 - let's start real development](file_yj_milestone16.md)
+ * Milestone 17 - dbus? AppArmor? SeLinux? more packages, matrioszka (compiling PLLinux from PLLinux) and reliable offline builds from host (with docker?),
 checking signatures, etc.
- * Milestone 17 - installation with Secure Boot, firmware and CPU microcode, CVE database, etc.
- * Milestone 18 - packages with optional config (for example installing some localization only or removing a files),
+ * Milestone 18 - installation with Secure Boot, firmware and CPU microcode, CVE database, etc.
+ * Milestone 19 - packages with optional config (for example installing some localization only or removing a files),
 impossible things (like deleting to trash or firewall per process), quotas, managed installation, SMART logging, schedule "older than", etc.
- * Milestone 19 - predictable network devices names, limiting CPU, RAM, bandwidth with user sessions, BASH completion, etc.
- * Milestone 20 - graphic apps, etc.
- * Milestone 21 - big party?
+ * Milestone 20 - predictable network devices names, limiting CPU, RAM, bandwidth with user sessions, BASH completion, etc.
+ * Milestone 21 - graphic apps, etc.
+ * Milestone 22 - big party?
 
 This can change without earlier notice.
 
