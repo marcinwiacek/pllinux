@@ -308,3 +308,41 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "util-
     clean_strip 1
   fi
 fi
+if [ "$package" == "fs" ] || [ "$package" == "libssh2" ]; then
+  ver="1.11.1";
+  packagename="libssh2"
+  packagever="$prefix$ver"
+  if should_make libssh2 $ver; then
+    download_unpack_source https://github.com/libssh2/libssh2/archive/refs/tags/libssh2-$ver.tar.gz libssh2-libssh2-$ver
+#      -D CMAKE_PREFIX_PATH="/app/libssh2/current" \
+#      -DCURL_USE_GNUTLS=on -DCURL_USE_OPENSSL=on -DCURL_LIBCURL_VERSIONED_SYMBOLS=on -DBUILD_SHARED_LIBS=on \
+    cd $tmp_work_dir
+    run_in_sandbox "OPENSSL_ROOT_DIR=/app/openssl/current \
+      cmake -DCMAKE_BUILD_TYPE:STRING=Release  -B build -DCMAKE_INSTALL_PREFIX:PATH=/app/libssh2/$prefix$ver"
+    run_in_sandbox "cmake --build build  --config Release --target all -j$cpu_num"
+    run_in_sandbox "cmake --install build"
+    clean_strip 1
+#    mv /app/libssh2/$prefix$ver/share/doc/libssh2/COPYING /app/libssh2/$prefix$ver
+#    rm /app/libssh2/$prefix$ver/lib/*.a
+#    set_current_app_clean_strip_cd2 libssh2 $prefix$ver 1
+#    create_dev_package2 libssh2 $prefix$ver include lib/pkgconfig lib/cmake share/man
+#    ln -s /app/libssh2/$prefix$ver/COPYING /app/libssh2-dev/$prefix$ver/COPYING
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libdisplay-info" ]; then
+#  ver="0.4.0";
+  ver="0.2.0";
+  packagename="libdisplay-info"
+  packagever="$prefix$ver"
+  if should_make libdisplay-info $ver; then
+    download_unpack_source https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/$ver/downloads/libdisplay-info-$ver.tar.xz \
+          libdisplay-info-$ver
+    cd $tmp_work_dir
+    meson setup -Dprefix=/app/libdisplay-info/$prefix$ver --libdir=lib _build
+    meson compile -C _build
+#    create_app_in_tmp_and_link_it2 libdisplay-info $prefix$ver
+#    meson install -C _build
+#    set_current_app_clean_strip_cd2 libdisplay-info $prefix$ver 1
+#    create_dev_package2 libdisplay-info $prefix$ver include lib/pkgconfig
+  fi
+fi
