@@ -35,20 +35,25 @@ that it's located inside /app)
 
 After few days problems normally happen, because:
 
-1. some dev tool app is not available or 
+1. some dev tool app is not available or
 2. because poor written software expects something in /usr or /bin or other known location
 3. there are used tools, which need external libs (and there must good solution for this found)
 
-There are some standards:
+There are some standards, for example:
 
-1. GCC and make
-2. cmake
-3. ninja
-4. meson
+1. GCC
+2. make
+3. cmake
+4. ninja
+5. meson
 
 etc.
 
-They all must be correctly supported.
+They all must be correctly supported. Add into it some bugs and there is a lot of fun, for example:
+
+![Alt text](docfiles/2026/nov_bug.jpg)
+
+(if you don't see: after setting moduledir in "legal" way, first path character is somehow lost in action)
 
 # Sound
 
