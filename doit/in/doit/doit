@@ -15,6 +15,11 @@ fi
 
 # options below shouldn't be probably changed
 curdir=$(pwd)
+case $curdir in
+  /app/*)
+    echo Cannot run from /app.
+    return
+esac
 prefix="$(date +"%y%m%d")_" # prefix for packages versions in /app in new system
 out="/tmp/doit"
 
@@ -231,7 +236,7 @@ run_in_sandbox() {
     $PARAMS \
     --bind /tmp/installit /app/$1/$2 \
     --ro-bind /bin bin \
-    --bind /dev dev \
+    --dev-bind /dev /dev \
     --ro-bind /etc etc \
     --ro-bind /lib64 lib64 \
     --bind /proc proc \
@@ -361,7 +366,7 @@ if [ "$package" == "fs" ] || [ "$package" == "nano" ]; then
   ver="9.2";
   if should_make nano $ver; then
     download_unpack_source_cd https://www.nano-editor.org/dist/v9/nano-$ver.tar.xz nano nano-$ver 1
-    ./configure --prefix=/app/nano/current
+    ./configure --prefix=/app/nano/$prefix$ver
     mkdir /tmp/installit
     make -j$cpu_num
     run_in_sandbox nano $prefix$ver "make install"

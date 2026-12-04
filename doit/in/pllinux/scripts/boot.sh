@@ -99,6 +99,7 @@ fi
 /app/busybox/current/bin/chown root:root /dev/null
 /app/busybox/current/bin/chmod a+rw /dev/null
 /app/busybox/current/bin/chmod a+rw /dev/zero
+/app/busybox/current/bin/chmod a+rw /dev/full
 /app/busybox/current/bin/chmod a+rw /dev/input/*
 /app/busybox/current/bin/chmod a+rw /dev/tty*
 /app/busybox/current/bin/chmod a+rw /dev/fb0
