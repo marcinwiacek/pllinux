@@ -1,5 +1,5 @@
 #!/app/busybox/current/bin/sh
-# Part of PLLINUX. Creating binaries (from the source) inside PLLinux and installing them in the PLLinux partition.
+# Part of PLLINUX. Creating binaries (from the source) inside PLLinux.
 
 package="$1"; 
 if [ "$1" = "" ]; then
@@ -10,7 +10,10 @@ fi
 curdir=$(pwd)
 case $curdir in
   /app/*) echo Cannot run from /app.
-          return
+          return ;;
+  /home*) ;;
+  *) echo Should be run from /home.
+     return
 esac
 
 output_dir="$curdir/app";        # location of the package to be put
@@ -95,7 +98,7 @@ download_unpack_source() {
   mkdir $tmp_install_dir
 }
 
-remove_duplicates_cd() {
+remove_duplicates() {
   cd $1
   ALLSUM=$(md5sum *)
   while read -r line; do
@@ -116,7 +119,6 @@ EOF
       done <<< $ALLSUM
     fi
   done <<< $ALLSUM
-  cd $tmp_work_dir
 }
 
 run_in_sandbox() {
@@ -143,7 +145,7 @@ run_in_sandbox() {
     /app/busybox/current/bin/sh -c "$1"
 }
 
-clean_strip_cd() {
+clean_strip() {
   if [ $? != 0 ]; then
     return
   fi
@@ -202,28 +204,32 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash"
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "busybox" ]; then
+  packagename="busybox"
+  packagever="$prefix$ver"
   ver="1.38.0";
   if should_make busybox $ver; then
-    download_unpack_source_cd https://busybox.net/downloads/busybox-$ver.tar.bz2 busybox busybox-$ver
-    run_in_sandbox busybox $prefix$ver "./configure --prefix=/app/busybox/$prefix$ver"
-    run_in_sandbox busybox $prefix$ver "make defconfig"
+    download_unpack_source https://busybox.net/downloads/busybox-$ver.tar.bz2 busybox-$ver
+    run_in_sandbox "./configure --prefix=/app/$packagename/$packagever"
+    run_in_sandbox "make defconfig"
 #    echo > /tmp/doit/readme.md
 #    echo "**Deps**" >> /tmp/doit/readme.md
 #    echo "ncurses current" >> /tmp/doit/readme.md
 #    echo >> /tmp/doit/readme.md
 #    needs ln -s /app/ncurses /tmp/doit/ncurses
 #    make menuconfig
-    run_in_sandbox busybox $prefix$ver "make all -j$cpu_num"
-    run_in_sandbox busybox $prefix$ver "make install"
-    clean_strip_cd busybox $prefix$ver
+    run_in_sandbox "make all -j$cpu_num"
+    run_in_sandbox "make install"
+    clean_strip 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "binutils" ]; then
+  packagename="binutils"
+  packagever="$prefix$ver"
   ver="2.47";
-  download_unpack_source_cd https://sourceware.org/pub/binutils/releases/binutils-$ver.tar.xz binutils binutils-$ver
-  run_in_sandbox binutils $prefix$ver "./configure --prefix=/app/binutils/$prefix$ver --disable-static"
-  run_in_sandbox binutils $prefix$ver "make all -j$cpu_num"
-  run_in_sandbox binutils $prefix$ver "make install"
+  download_unpack_source https://sourceware.org/pub/binutils/releases/binutils-$ver.tar.xz binutils-$ver
+  run_in_sandbox "./configure --prefix=/app/$packagename/$packagever --disable-static"
+  run_in_sandbox "make all -j$cpu_num"
+  run_in_sandbox "make install"
   rm $tmp_install_dir/lib/*.a
   rm $tmp_install_dir/lib/*.la
   remove_duplicates_cd $tmp_install_dir/bin
@@ -246,60 +252,59 @@ EOF
       fi
     fi
   done <<< $ALLSUM
-  clean_strip_cd binutils $prefix$ver
+  clean_strip 1
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "lm-sensors" ]; then
   ver="3-6-2";
-  if should_make lm-sensors $ver; then
-    download_unpack_source_cd https://github.com/lm-sensors/lm-sensors/archive/refs/tags/V$ver.tar.gz lm-sensors lm-sensors-$ver
-    run_in_sandbox lm-sensors $prefix$ver "make -j$cpu_num"
-    run_in_sandbox lm-sensors $prefix$ver "make install PREFIX=/app/lm-sensors/$prefix$ver"
+  packagename="lm-sensors"
+  packagever="$prefix$ver"
+  if should_make; then
+    download_unpack_source https://github.com/lm-sensors/lm-sensors/archive/refs/tags/V$ver.tar.gz lm-sensors-$ver
+    run_in_sandbox "make -j$cpu_num"
+    run_in_sandbox "make install PREFIX=/app/$packagename/$packagever"
     rm $tmp_install_dir/lib/*.a
-    clean_strip_cd lm-sensors $prefix$ver
+    clean_strip 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pciutils" ]; then
+  packagename="pciutils"
+  packagever="current"
   ver="3.15.0";
-  if should_make pciutils $ver; then
-    download_unpack_source_cd https://github.com/pciutils/pciutils/releases/download/v$ver/pciutils-$ver.tar.gz pciutils pciutils-$ver 1
-    sed -i 's/HWDB=/HWDB=no/g' Makefile
-    make PREFIX=/app/pciutils/current -j$cpu_num
-    run_in_sandbox /app/pciutils/current "make PREFIX=/app/pciutils/current install" /tmp/doit/pciutils/pciutils-$ver
-#    create_app_in_tmp_and_link_it pciutils $prefix$ver
-#    make PREFIX=/app/pciutils/current  install
-#    set_current_app_clean_strip_cd pciutils $prefix$ver 1
+  if should_make; then
+    download_unpack_source https://github.com/pciutils/pciutils/releases/download/v$ver/pciutils-$ver.tar.gz pciutils-$ver
+    run_in_sandbox "sed -i 's/HWDB=/HWDB=no/g' Makefile"
+    run_in_sandbox "make PREFIX=/app/$packagename/$packagever -j$cpu_num"
+    run_in_sandbox "make PREFIX=/app/$packagename/$packagever install"
+    packagever="$prefix$ver"
+    clean_strip 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "nano" ]; then
   ver="9.2";
-  if should_make nano $ver; then
-    download_unpack_source_cd https://www.nano-editor.org/dist/v9/nano-$ver.tar.xz nano nano-$ver 1
-    ./configure --prefix=/app/nano/$prefix$ver
-    mkdir /tmp/installit
-    make -j$cpu_num
-    run_in_sandbox nano $prefix$ver "make install"
-    cleanup nano $prefix$ver
-#    create_app nano $prefix$ver
-#    set_current_app nano $prefix$ver 1
-#    make install
-#    set_current_app_clean_strip_cd nano $prefix$ver 1
+  packagename="nano"
+  packagever="$prefix$ver"
+  if should_make; then
+    download_unpack_source https://www.nano-editor.org/dist/v9/nano-$ver.tar.xz nano-$ver
+    run_in_sandbox "./configure --prefix=/app/$packagename/$packagever"
+    run_in_sandbox "make -j$cpu_num"
+    run_in_sandbox "make install"
+    clean_strip 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "util-linux" ]; then
-  ver1="2.42";
+  ver="2.42";
   ver="2.42.4";
-  if should_make util-linux $ver; then
-    download_unpack_source https://www.kernel.org/pub/linux/utils/util-linux/v$ver1/util-linux-$ver.tar.xz util-linux util-linux-$ver 1
+  packagename="util-linux"
+  packagever="$prefix$ver"
+  if should_make util-linux $prefix$ver; then
+    download_unpack_source https://www.kernel.org/pub/linux/utils/util-linux/v$ver1/util-linux-$ver.tar.xz util-linux-$ver
     #without --disable-makeinstall... tries to remove files from /usr/share... doesn't respect --prefix
-    #without --disable-bash-compiletion similar story
-    ./configure --prefix=/app/util-linux/$prefix$ver --without-systemd --disable-lsfd --disable-enosys \
-        --disable-bash-completion --disable-makeinstall-chown  --disable-makeinstall-setuid  --disable-makeinstall-tty-setgid --disable-static
-    make all -j$cpu_num
-    create_app_in_tmp_and_link_it2 util-linux $prefix$ver
-    make install
-#    chmod a-x /app/util-linux/$prefix$ver/lib/security/*
-#    chmod a-x /app/util-linux/$prefix$ver/lib/python3.13/site-packages/libmount/*
-    set_current_app_clean_strip_cd2 util-linux $prefix$ver 1
-    create_dev_package2 util-linux $prefix$ver include lib/pkgconfig share/man/man3
+    #without --disable-bash-completion similar story
+    run_in_sandbox "./configure --prefix=/app/$packagename/$packagever --without-systemd --disable-lsfd --disable-enosys \
+        --disable-bash-completion --disable-makeinstall-chown  --disable-makeinstall-setuid  --disable-makeinstall-tty-setgid \
+        --disable-static"
+    run_in_sandbox "make all -j$cpu_num"
+    run_in_sandbox "make install"
+    clean_strip 1
   fi
 fi
