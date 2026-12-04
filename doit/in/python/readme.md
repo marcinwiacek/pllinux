@@ -12,3 +12,6 @@ bin
 
 **Man**
 share/man/man1
+
+**Deps**
+zlib current

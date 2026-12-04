@@ -6,7 +6,7 @@ while read -r line; do
 $line
 EOF
   case $BIN_NAME in
-  /usr/bin/env*) /app/busybox/current/bin/env $BIN_PARAM $1
+  /usr/bin/env*) /app/busybox/current/bin/env $BIN_PARAM $@
   esac
   break
 done < $1

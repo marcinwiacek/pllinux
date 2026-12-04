@@ -81,11 +81,13 @@ do
     fi
   fi
 done
-# fixme: what to do when we have all apps?
-#if [ "$allapp" = "" ]; then
-#else
+if [ "$allapp" = "1" ] || [ "$1" = "1" ]; then
+  for APP_NAME in $(/app/busybox/current/bin/ls /app); do
+    deps="$deps$APP_NAME current:"
+  done
+else
   deps="$deps:bubblewrap current"
-#fi
+fi
 while true; do
   complete=1
   IFS=":"
