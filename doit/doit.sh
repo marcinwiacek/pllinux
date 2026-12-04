@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="util-linux"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="sudo"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -977,6 +977,24 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "util-
 #    chmod a-x /app/util-linux/$prefix$ver/lib/python3.13/site-packages/libmount/*
     set_current_app_clean_strip_cd2 util-linux $prefix$ver 1
     create_dev_package2 util-linux $prefix$ver include lib/pkgconfig share/man/man3
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "sudo" ]; then
+  ver="1.9.17p2";
+  if should_make sudo $ver; then
+    download_unpack_source https://github.com/sudo-project/sudo/archive/refs/tags/v1.9.17p2.tar.gz sudo sudo-$ver 1
+    ./configure --prefix=/app/sudo/$prefix$ver --disable-rpath --without-selinux -without-pam-login --without-pam
+
+#--without-systemd --disable-lsfd --disable-enosys \
+#        --disable-bash-completion --disable-makeinstall-chown  --disable-makeinstall-setuid  --disable-makeinstall-tty-setgid --disable-static \
+#        --disable-rpath --without-selinux
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 sudo $prefix$ver
+    make install
+#    chmod a-x /app/util-linux/$prefix$ver/lib/security/*
+#    chmod a-x /app/util-linux/$prefix$ver/lib/python3.13/site-packages/libmount/*
+    set_current_app_clean_strip_cd2 sudo $prefix$ver 1
+#    create_dev_package2 util-linux $prefix$ver include lib/pkgconfig share/man/man3
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "kmod" ]; then
