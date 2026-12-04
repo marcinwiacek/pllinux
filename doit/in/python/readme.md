@@ -5,6 +5,7 @@ https://www.python.org/
 Programming language.
 
 **License**
+Python Software Foundation License (PSFL) - BSD-style, permissive license compatible with GPL
 
 **PATH**
 bin
