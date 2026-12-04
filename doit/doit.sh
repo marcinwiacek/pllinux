@@ -984,15 +984,9 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "sudo"
   if should_make sudo $ver; then
     download_unpack_source https://github.com/sudo-project/sudo/archive/refs/tags/v1.9.17p2.tar.gz sudo sudo-$ver 1
     ./configure --prefix=/app/sudo/$prefix$ver --disable-rpath --without-selinux -without-pam-login --without-pam
-
-#--without-systemd --disable-lsfd --disable-enosys \
-#        --disable-bash-completion --disable-makeinstall-chown  --disable-makeinstall-setuid  --disable-makeinstall-tty-setgid --disable-static \
-#        --disable-rpath --without-selinux
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 sudo $prefix$ver
     make install
-#    chmod a-x /app/util-linux/$prefix$ver/lib/security/*
-#    chmod a-x /app/util-linux/$prefix$ver/lib/python3.13/site-packages/libmount/*
     set_current_app_clean_strip_cd2 sudo $prefix$ver 1
 #    create_dev_package2 util-linux $prefix$ver include lib/pkgconfig share/man/man3
   fi
