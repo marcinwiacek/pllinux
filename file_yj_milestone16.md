@@ -55,6 +55,8 @@ They all must be correctly supported. Add into it some bugs and there is a lot o
 
 (if you don't see: after setting moduledir in "legal" way, first path character is somehow lost in action)
 
+But challenges are connected also with performance - how to force gcc and other tools to caching all settings?
+
 # Sound
 
 # CPU microcode
