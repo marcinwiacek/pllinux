@@ -9,9 +9,9 @@ and make it working for users without write access to /app?
 
 Let's compare:
 
-![Alt text](docfiles/2026/dec_doit_host.png)
+![Alt text](docfiles/2026/dec_doit_host.jpg)
 
-![Alt text](docfiles/2026/dec_doit_pllinux.png)
+![Alt text](docfiles/2026/dec_doit_pllinux.jpg)
 
 Host version had few iterations for many packages and initially just created directory inside /app and started all configuration and compilation commands inside folder in disk.
 Later it was replaced with using tmpfs, making link from folder in /app to the tmpfs and "installing" files there, preparing all updates and after all copying final version
@@ -20,7 +20,7 @@ on the real disk.
 In the working system user normally cannot write anything to /app... but all configuration files expect, that this is target folder. This is unfortunate situation and here
 again helps bwrap:
 
-![Alt text](docfiles/2026/dec_doit_pllinux_bwrap.png)
+![Alt text](docfiles/2026/dec_doit_pllinux_bwrap.jpg)
 
 Normal flow works this way:
 
