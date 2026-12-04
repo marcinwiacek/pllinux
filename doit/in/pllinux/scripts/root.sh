@@ -98,6 +98,7 @@ export PS1="\e[31m[\t] root:\w\$(if [ -f "/app/git/current/bin/git" ] && /app/gi
 #  return
 #fi
 
+cd /home/root
 /app/bash/current/bin/bash $@
 #bash
 #sh

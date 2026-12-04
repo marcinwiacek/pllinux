@@ -213,7 +213,9 @@ if [ "$1" = "1" ]; then
   export LANG=$(/app/pllinux/current/pllinux LANG)
   export LANGUAGE=$(/app/pllinux/current/pllinux LANG)
   export HOME=/home/$USER/app
+  cd /home/$USER
   $LAST
 else
+  PARAMS="$PARAMS --chdir /home/$USER "
   /app/bubblewrap/current/bin/bwrap $PARAMS
 fi
