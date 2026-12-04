@@ -1,5 +1,6 @@
-LIBXML2
+LIBXML2_2.4.30
 {
   global: *;
+
   local: *;
 };
