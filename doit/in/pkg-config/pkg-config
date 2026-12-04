@@ -22,4 +22,4 @@ for APP_NAME in $(/app/busybox/current/bin/ls /app); do
   fi
 done
 
-PKG_CONFIG_PATH=$FOUND_PATH /app/pkg-config/current/bin/pkg-config $@
+PKG_CONFIG_PATH=$FOUND_PATH:$PKG_CONFIG_PATH /app/pkg-config/current/bin/pkg-config $@

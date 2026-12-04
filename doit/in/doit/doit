@@ -80,7 +80,7 @@ download_unpack_source() {
       esac
   fi
 
-  # find day of last modification in source tree root
+  # find modification day for latest file in main folder for source tree
   TODAY_DATE="$(date +%Y%m%d)"
   IFS=" "
   while read -r LATEST_FILE; do
@@ -330,7 +330,6 @@ if [ "$package" == "fs" ] || [ "$package" == "libssh2" ]; then
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libdisplay-info" ]; then
-#  ver="0.4.0";
   ver="0.2.0";
   packagename="libdisplay-info"
   packagever="$prefix$ver"
@@ -338,11 +337,10 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libdi
     download_unpack_source https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/$ver/downloads/libdisplay-info-$ver.tar.xz \
           libdisplay-info-$ver
     cd $tmp_work_dir
-    meson setup -Dprefix=/app/libdisplay-info/$prefix$ver --libdir=lib _build
-    meson compile -C _build
-#    create_app_in_tmp_and_link_it2 libdisplay-info $prefix$ver
-#    meson install -C _build
-#    set_current_app_clean_strip_cd2 libdisplay-info $prefix$ver 1
-#    create_dev_package2 libdisplay-info $prefix$ver include lib/pkgconfig
+    run_in_sandbox "PKG_CONFIG_PATH=/app/hwdata/current/share/pkgconfig \
+      meson setup -Dprefix=/app/$packagename/$packagever --libdir=lib _build"
+    run_in_sandbox "meson compile -C _build"
+    run_in_sandbox "meson install -C _build"
+    clean_strip 1
   fi
 fi
