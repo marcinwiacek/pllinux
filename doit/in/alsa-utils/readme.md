@@ -12,3 +12,7 @@ bin:sbin
 
 **Man**
 share/man/man1:share/man/man7:share/man/man8
+
+**Deps**
+ncursesw current
+ncurses current

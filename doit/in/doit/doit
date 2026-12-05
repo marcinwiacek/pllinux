@@ -356,7 +356,7 @@ if [ "$package" == "fs" ] || [ "$package" == "libssh2" ]; then
     download_unpack_source https://github.com/libssh2/libssh2/archive/refs/tags/libssh2-$ver.tar.gz libssh2-libssh2-$ver
 #      -D CMAKE_PREFIX_PATH="/app/libssh2/current" \
 #      -DCURL_USE_GNUTLS=on -DCURL_USE_OPENSSL=on -DCURL_LIBCURL_VERSIONED_SYMBOLS=on -DBUILD_SHARED_LIBS=on \
-    cd $tmp_work_dir
+#    cd $tmp_work_dir
     run_in_sandbox "OPENSSL_ROOT_DIR=/app/openssl/current \
       cmake -DCMAKE_BUILD_TYPE:STRING=Release  -B build -DCMAKE_INSTALL_PREFIX:PATH=/app/libssh2/$prefix$ver"
     run_in_sandbox "cmake --build build  --config Release --target all -j$cpu_num"
@@ -377,11 +377,36 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libdi
   if should_make libdisplay-info $ver; then
     download_unpack_source https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/$ver/downloads/libdisplay-info-$ver.tar.xz \
           libdisplay-info-$ver
-    cd $tmp_work_dir
+#    cd $tmp_work_dir
     run_in_sandbox "PKG_CONFIG_PATH=/app/hwdata/current/share/pkgconfig \
       meson setup -Dprefix=/app/$packagename/$packagever --libdir=lib _build"
     run_in_sandbox "meson compile -C _build"
     run_in_sandbox "meson install -C _build"
+    clean_strip 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "coreutils" ]; then
+  ver="9.12";
+  packagename="coreutils"
+  packagever="$prefix$ver"
+  if should_make coreutils $ver; then
+    download_unpack_source https://ftp.gnu.org/gnu/coreutils/coreutils-$ver.tar.xz coreutils-$ver
+    run_in_sandbox "./configure --prefix=/app/coreutils/$prefix$ver"
+    run_in_sandbox "make all -j$cpu_num"
+    run_in_sandbox "make install"
+    chmod a-x $tmp_install_dir/libexec/coreutils/*.so
+    clean_strip 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "cryptsetup" ]; then
+  ver="2.8.8";
+  packagename="cryptsetup"
+  packagever="$prefix$ver"
+  if should_make cryptsetup $ver; then
+    download_unpack_source https://cdn.kernel.org/pub/linux/utils/cryptsetup/v2.8/cryptsetup-$ver.tar.xz cryptsetup-$ver
+    run_in_sandbox "./configure --prefix=/app/cryptsetup/$prefix$ver"
+    run_in_sandbox "make -j$cpu_num"
+    run_in_sandbox "make install"
     clean_strip 1
   fi
 fi

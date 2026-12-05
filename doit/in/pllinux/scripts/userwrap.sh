@@ -194,7 +194,6 @@ do
 done
 PARAMS="$PARAMS --setenv HOME /home/app "
 if [ ! -d /home/$USER/app ]; then /app/busybox/current/bin/mkdir /home/$USER/app; fi
-PARAMS="$PARAMS -- $LAST"
 #echo "$PARAMS"
 cd /
 IFS=" "
@@ -216,6 +215,7 @@ if [ "$1" = "1" ]; then
   cd /home/$USER
   $LAST
 else
-  PARAMS="$PARAMS --chdir /home/$USER "
+  PARAMS="$PARAMS --chdir /home "
+  PARAMS="$PARAMS -- $LAST"
   /app/bubblewrap/current/bin/bwrap $PARAMS
 fi
