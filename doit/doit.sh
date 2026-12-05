@@ -732,10 +732,13 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "doit"
   rsync -a $curdir/in /app/doit/$prefix$ver/host
   cp $curdir/doit.sh /app/doit/$prefix$ver/host
   chmod a-x /app/doit/$prefix$ver/host/doit.sh
-  ln -s /app/doit/$prefix$ver/host/in/doit/doit /app/doit/$prefix$ver/doit
+  mv /app/doit/$prefix$ver/host/in/doit/doit /app/doit/$prefix$ver/doit
+  ln -s /app/doit/$prefix$ver/doit /app/doit/$prefix$ver/host/in/doit/doit
   LATEST_FILE_UPDATE="$(date -r /app/doit/$prefix$ver/host/in/doit/doit +%Y%m%d)"
 #  chmod a+x /app/doit/$prefix$ver/doit
   set_current_app_clean_strip_cd doit $prefix$ver 0
+  rm /app/doit/$prefix$ver/host/in/doit/readme.md
+  ln -s /app/doit/$prefix$ver/readme.md /app/doit/$prefix$ver/host/in/doit/readme.md
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "glibc" ]; then
   # GNU C Library, not glib (gtk, gnome)
