@@ -140,9 +140,27 @@ run_in_sandbox() {
     --ro-bind /proc proc \
     --ro-bind /run run \
     --ro-bind /sys sys \
+    --symlink /app/file/current/bin/file /usr/bin/file \
     --bind $tmp_work_dir $tmp_work_dir \
     --chdir $tmp_work_dir -- \
     /app/busybox/current/bin/sh -c "$1"
+}
+
+find_app_man() {
+  local DIR=$1
+  local SECTION=$2
+  RETVAL=""
+  if [ -e "$DIR/readme.md" ]; then
+     sectionDeps=0
+     while read -r line; do
+       if [ "$line" = "**$SECTION**" ]; then
+         sectionDeps=1
+       elif [ "$sectionDeps" = 1 ]; then
+           RETVAL=$line
+           break
+       fi
+     done < $DIR/readme.md
+  fi
 }
 
 clean_strip() {
@@ -153,7 +171,7 @@ clean_strip() {
   stripapp=$1
 
   if [ -d "$tmp_install_dir/lib" ]; then
-    find $tmp_install_dir/lib* \
+    find $tmp_install_dir/lib/* \
         -type f -exec bash -c 'chmod a-x "{}" 2> /dev/null ' \;
   fi
 
@@ -179,6 +197,15 @@ clean_strip() {
   fi
   echo "**Last**" >> $tmp_install_dir/readme.md
   echo "$LATEST_FILE_UPDATE" >> $tmp_install_dir/readme.md
+
+  # compress man files
+  find_app_man $pathtoapp "Man"
+  IFS=":"
+  for DIRDIR in $RETVAL; do
+      find $pathtoapp/$DIRDIR* -type f -exec bash -c 'echo man {} && xz {}' \;
+      find $pathtoapp/$DIRDIR* -type l -exec bash -c 'echo man link {} && ABC=$(readlink {}) && rm {} && ln -s $ABC.xz {}.xz' \;
+  done
+  IFS=$IFSORIG
 
   # copy from temp installation directory to destination
   mkdir $output_dir
@@ -232,7 +259,7 @@ if [ "$package" == "fs" ] || [ "$package" == "binutils" ]; then
   run_in_sandbox "make install"
   rm $tmp_install_dir/lib/*.a
   rm $tmp_install_dir/lib/*.la
-  remove_duplicates_cd $tmp_install_dir/bin
+  remove_duplicates $tmp_install_dir/bin
   # I don't know, why we have two dirs with the same files
   cd $tmp_install_dir/bin
   ALLSUM=$(md5sum *)
@@ -252,7 +279,7 @@ EOF
       fi
     fi
   done <<< $ALLSUM
-  clean_strip 1
+#  clean_strip 1
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "lm-sensors" ]; then
   ver="3-6-2";
