@@ -12,3 +12,11 @@ share/man/man1
 
 **PATH_First**
 bin
+
+**Deps**
+gmp current
+libselinux current
+pcre2 current
+gcclib current
+openssl current
+libcap current
