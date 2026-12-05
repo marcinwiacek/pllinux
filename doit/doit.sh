@@ -1064,8 +1064,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "sudo"
     --ro-bind /proc proc \
     --ro-bind /run run \
     --ro-bind /sys sys \
-    --chdir /tmp/doit/sudo/sudo-$ver \
-    /usr/bin/sh -c "make install"
+    --chdir /tmp/doit/sudo/sudo-$ver -- \
+    make install
 
     set_current_app_clean_strip_cd2 sudo $prefix$ver 1
 #    create_dev_package2 util-linux $prefix$ver include lib/pkgconfig share/man/man3
