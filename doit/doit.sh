@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="cryptsetup"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="bubblewrap"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -153,17 +153,6 @@ create_app_in_tmp_and_link_it() {
   ln -s /tmp/installit $output/app/$packagename/current
 }
 
-compress_man_files() {
-  packagename2=$1
-  version2=$2
-    for par in $3 $4 $5 $6 $7 $8; do
-      if [ "$par" != "" ]; then
-        find /app/$packagename2/$version2/$par* \
-          -type f -exec bash -c 'echo {} && xz "{}" ' \;
-      fi
-    done
-}
-
 set_current_app_clean_strip_cd() {
   if [ $? != 0 ]; then
     return
@@ -284,6 +273,14 @@ set_current_app_clean_strip_cd2() {
   fi
   echo "**Last**" >> $pathtoapp/readme.md
   echo "$LATEST_FILE_UPDATE" >> $pathtoapp/readme.md
+
+  find_app_man $pathtoapp "Man"
+  IFS=":"
+  for DIRDIR in $RETVAL; do
+      find $pathtoapp/$DIRDIR* -type f -exec bash -c 'echo man {} && xz {}' \;
+      find $pathtoapp/$DIRDIR* -type l -exec bash -c 'echo man link {} && ABC=$(readlink {}) && rm {} && ln -s $ABC.xz {}.xz' \;
+  done
+  IFS=$IFSORIG
 
   if [ -d "/tmp/installit2" ]; then
 #    [ -d $output/app/$packagename ] || mkdir $output/app/$packagename
@@ -441,6 +438,23 @@ find_app_deps() {
   fi
 }
 
+find_app_man() {
+  local DIR=$1
+  local SECTION=$2
+  RETVAL=""
+  if [ -e "$DIR/readme.md" ]; then
+     sectionDeps=0
+     while read -r line; do
+       if [ "$line" = "**$SECTION**" ]; then
+         sectionDeps=1
+       elif [ "$sectionDeps" = 1 ]; then
+           RETVAL=$line
+           break
+       fi
+     done < $DIR/readme.md
+  fi
+}
+
 if [ ! -d "$output" ]; then
   echo "output folder $output does not exist."
   exit
@@ -587,20 +601,20 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bubbl
     meson compile -C _build
     sed -i 's/ LINK_ARGS = -Wl,--as-needed -Wl,--no-undefined \/usr\/lib\/x86_64-linux-gnu\/libcap.so/ LINK_ARGS = -Wl,--as-needed -Wl,--no-undefined -static \/usr\/lib\/x86_64-linux-gnu\/libcap.a/g' _build/build.ninja
     meson compile -C _build
-    create_app bubblewrap $prefix$ver
-    mkdir $output/app/bubblewrap/$prefix$ver/bin
-    cp _build/bwrap $output/app/bubblewrap/$prefix$ver/bin
+    create_app_in_tmp_and_link_it2 bubblewrap $prefix$ver
+    mkdir /app/bubblewrap/$prefix$ver/bin
+    cp _build/bwrap /app/bubblewrap/$prefix$ver/bin
 #    cp $curdir/in/bubblewrap/0.11.2/diff $output/app/bubblewrap/$prefix$ver
 #    cp $curdir/in/bubblewrap/0.11.2/diff2 $output/app/bubblewrap/$prefix$ver
-    cp $curdir/in/bubblewrap/0.13.1/diff $output/app/bubblewrap/$prefix$ver
-    mkdir $output/app/bubblewrap/$prefix$ver/man1
-    cp _build/bwrap.1 $output/app/bubblewrap/$prefix$ver/man1
-    mkdir $output/app/bubblewrap/$prefix$ver/completion
-    mkdir $output/app/bubblewrap/$prefix$ver/completion/bash
-    cp completions/bash/bwrap $output/app/bubblewrap/$prefix$ver/completion/bash
-    mkdir $output/app/bubblewrap/$prefix$ver/completion/zsh
-    cp completions/zsh/_bwrap $output/app/bubblewrap/$prefix$ver/completion/zsh
-    set_current_app_clean_strip_cd bubblewrap $prefix$ver 1
+    cp $curdir/in/bubblewrap/0.13.1/diff /app/bubblewrap/$prefix$ver
+    mkdir /app/bubblewrap/$prefix$ver/man1
+    cp _build/bwrap.1 /app/bubblewrap/$prefix$ver/man1
+    mkdir /app/bubblewrap/$prefix$ver/completion
+    mkdir /app/bubblewrap/$prefix$ver/completion/bash
+    cp completions/bash/bwrap /app/bubblewrap/$prefix$ver/completion/bash
+    mkdir /app/bubblewrap/$prefix$ver/completion/zsh
+    cp completions/zsh/_bwrap /app/bubblewrap/$prefix$ver/completion/zsh
+    set_current_app_clean_strip_cd2 bubblewrap $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "dinit" ]; then
@@ -750,7 +764,6 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "tzdb"
     make TOPDIR="/app/tzdb/current" install
     rm -r /app/tzdb/current/usr/lib
     cp LICENSE $output/app/tzdb/$prefix$ver
-    compress_man_files tzdb $prefix$ver usr/share/man
     set_current_app_clean_strip_cd tzdb $prefix$ver 1
   fi
 fi
@@ -1269,7 +1282,6 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "crypt
     make install
 #    chmod a-x /app/cryptsetup/$prefix$ver/lib/cryptsetup/*.la
 #    chmod a-x /app/cryptsetup/$prefix$ver/lib/cryptsetup/*.so
-    compress_man_files cryptsetup $prefix$ver share/man
     set_current_app_clean_strip_cd2 cryptsetup $prefix$ver 1
     create_dev_package2 cryptsetup $prefix$ver include lib/pkgconfig
   fi
