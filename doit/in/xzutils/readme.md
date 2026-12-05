@@ -10,5 +10,5 @@ Different (see COPYING file)
 **Man**
 share/man/man1
 
-**PATH**
+**PATH_First**
 bin

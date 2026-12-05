@@ -129,6 +129,7 @@ run_in_sandbox() {
     done
   done
 
+  #/lib/cpp is buggy?
   /app/bubblewrap/current/bin/bwrap \
     --tmpfs app \
     $PARAMS \
@@ -140,7 +141,10 @@ run_in_sandbox() {
     --ro-bind /proc proc \
     --ro-bind /run run \
     --ro-bind /sys sys \
-    --ro-bin /app/file/current/bin/file /usr/bin/file \
+    --ro-bind /app/file/current/bin/file /usr/bin/file \
+    --ro-bind /app/glibc/current/ldconfig /sbin/ldconfig \
+    --ro-bind /app/m4/current/bin/m4 /usr/bin/m4 \
+    --ro-bind /app/gcc/current/bin/cpp /lib/cpp \
     --bind $tmp_work_dir $tmp_work_dir \
     --chdir $tmp_work_dir -- \
     /app/busybox/current/bin/sh -c "$1"
@@ -199,12 +203,12 @@ clean_strip() {
   echo "$LATEST_FILE_UPDATE" >> $tmp_install_dir/readme.md
 
   # compress man files
-  find_app_man $pathtoapp "Man"
+  find_app_man $tmp_install_dir "Man"
   IFS=":"
   for DIRDIR in $RETVAL; do
-      find $pathtoapp/$DIRDIR* -type f -not -name '*.xz' -not -name '*.gz' -exec bash -c \
+      find $tmp_install_dir/$DIRDIR* -type f -not -name '*.xz' -not -name '*.gz' -exec bash -c \
         'echo man {} && xz {}' \;
-      find $pathtoapp/$DIRDIR* -type l -not -name '*.xz' -not -name '*.gz' -exec bash -c \
+      find $tmp_install_dir/$DIRDIR* -type l -not -name '*.xz' -not -name '*.gz' -exec bash -c \
         'echo man link {} && ABC=$(readlink {}) && rm {} && ln -s $ABC.xz {}.xz' \;
   done
   IFS=$IFSORIG
@@ -220,6 +224,7 @@ clean_strip() {
 }
 
 # --------------------------------- basic - console env and basic tools -------------------------------------
+#OK
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash" ]; then
   ver="5.3";
   packagename="bash"
@@ -232,6 +237,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash"
     clean_strip 1
   fi
 fi
+# still issues
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "busybox" ]; then
   packagename="busybox"
   packagever="$prefix$ver"
@@ -251,6 +257,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "busyb
     clean_strip 1
   fi
 fi
+# still issues
 if [ "$package" == "fs" ] || [ "$package" == "binutils" ]; then
   packagename="binutils"
   packagever="$prefix$ver"
@@ -283,6 +290,7 @@ EOF
   done <<< $ALLSUM
 #  clean_strip 1
 fi
+# still issues
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "lm-sensors" ]; then
   ver="3-6-2";
   packagename="lm-sensors"
@@ -295,6 +303,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "lm-se
     clean_strip 1
   fi
 fi
+#OK
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pciutils" ]; then
   packagename="pciutils"
   packagever="current"
@@ -308,6 +317,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pciut
     clean_strip 1
   fi
 fi
+#OK
 if [ "$package" == "fs" ] || [ "$package" == "nano" ]; then
   ver="9.2";
   packagename="nano"
@@ -320,6 +330,7 @@ if [ "$package" == "fs" ] || [ "$package" == "nano" ]; then
     clean_strip 1
   fi
 fi
+#issues
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "util-linux" ]; then
   ver="2.42";
   ver="2.42.4";
@@ -337,6 +348,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "util-
     clean_strip 1
   fi
 fi
+#OK?
 if [ "$package" == "fs" ] || [ "$package" == "libssh2" ]; then
   ver="1.11.1";
   packagename="libssh2"
@@ -358,6 +370,7 @@ if [ "$package" == "fs" ] || [ "$package" == "libssh2" ]; then
 #    ln -s /app/libssh2/$prefix$ver/COPYING /app/libssh2-dev/$prefix$ver/COPYING
   fi
 fi
+#OK?
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libdisplay-info" ]; then
   ver="0.2.0";
   packagename="libdisplay-info"
