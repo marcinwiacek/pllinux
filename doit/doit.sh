@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="bubblewrap"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="libxml2"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -1596,18 +1596,20 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libxm
   ver="2.15.4";
   if should_make libxml2 $ver; then
     download_unpack_source https://gitlab.gnome.org/GNOME/libxml2/-/archive/v$ver/libxml2-v$ver.tar.bz2 libxml2 libxml2-v$ver 1
-#    meson setup -Dprefix=/app/libxml2/current --buildtype release _build -Dlibdir=lib -Dstrip=true -Dlegacy=enabled
+#    meson setup -Dprefix=/app/libxml2/current --buildtype release _build -Dlibdir=lib -Dstrip=false -Dlegacy=enabled -Ddebug=true -Dc_std=gnu23
 #    meson compile -C _build
-#    create_app libxml2 $prefix$ver
-#    set_current_app libxml2 $prefix$ver 1
 #    meson install -C _build
-#    set_current_app_clean_strip_cd libxml2 $prefix$ver 0 # no stripping
 
-    cp $curdir/in/libxml2/lib.vers .
-    ./autogen.sh --prefix=/app/libxml2/current  --exec-prefix=/app/libxml2/current \
-        LDFLAGS=-Wl,--version-script=lib.vers \
-        --libdir=/app/libxml2/current/lib #--with-icu --with-history --with-legacy #--enable-aix-soname=both
-    # no need for ./configure
+     #    this applies only one version
+     #    cp $curdir/in/libxml2/lib.vers .
+     #        LDFLAGS=-Wl,--version-script=lib.vers \
+     # no need for ./configure after this
+    ./autogen.sh --prefix=/app/libxml2/current  --exec-prefix=/app/libxml2/current --with-gnu-ld  \
+        --libdir=/app/libxml2/current/lib --with-legacy --enable-dependency-tracking --enable-aix-soname=both
+     #--with-icu --with-history --with-legacy
+
+#    cmake -DCMAKE_INSTALL_PREFIX=/app/libxml2/current -DCMAKE_BUILD_TYPE=Release .
+
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 libxml2 $prefix$ver
     #2 next lines added specially to handle installing to current
