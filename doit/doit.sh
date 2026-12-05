@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="doit"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="alsa-utils"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -864,7 +864,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash"
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libcap" ]; then
   ver="2.78";
-  if should_make coreutils $ver; then
+  if should_make libcap $ver; then
     download_unpack_source https://www.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-$ver.tar.xz libcap libcap-$ver 1
     make -j$cpu_num
     create_app_in_tmp_and_link_it2 libcap $prefix$ver
@@ -4005,7 +4005,8 @@ if [ "$package" == "fs" ] || [ "$package" == "alsa-utils" ]; then
     download_unpack_source https://www.alsa-project.org/files/pub/utils/alsa-utils-$ver.tar.bz2 alsa-utils alsa-utils-$ver 1
 #    autoconf
 #compilation error
-    ./configure --prefix=/app/alsa-utils/$prefix$ver
+    ./configure --prefix=/app/alsa-utils/$prefix$ver --exec-prefix=/app/alsa-utils/$prefix$ver --with-udev-rules-dir=/app/alsa-utils/$prefix$ver/udev \
+        --with-alsa-prefix=/app/alsa-lib/current/lib --with-alsa-inc-prefix=/app/alsa-lib/current/include
     create_app_in_tmp_and_link_it2 alsa-utils $prefix$ver
     make install
     set_current_app_clean_strip_cd2 alsa-utils $prefix$ver 1
