@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="alsa-utils"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="sdl"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -4006,7 +4006,7 @@ if [ "$package" == "fs" ] || [ "$package" == "crispy-doom" ]; then
   ver="7.2";
   if should_make crispy-doom $ver; then
     download_unpack_source https://github.com/fabiangreffrath/crispy-doom/archive/refs/tags/crispy-doom-7.2.tar.gz crispy-doom crispy-doom-crispy-doom-$ver 1
-PKG_CONFIG_PATH=/app/sdl/261015_2.32.10/lib/pkgconfig ./autogen.sh --disable-sdl2mixer  --disable-sdl2net
+PKG_CONFIG_PATH=/app/sdl/261123_2.32.10/lib/pkgconfig ./autogen.sh --disable-sdl2mixer  --disable-sdl2net
     ./configure --installprefix=/app/cripsy-doom/current --disable-sdl2mixer  --disable-sdl2net
     make -j$cpu_num
 #    PKG_CONFIG_PATH=/app/wayland/current/lib/pkgconfig  meson setup -Dprefix=/app/wayland-protocols/current --buildtype release _build
@@ -4039,6 +4039,10 @@ if [ "$package" == "fs" ] || [ "$package" == "sdl" ]; then
     make -j$cpu_num
     make install
     cd /app/sdl/current/installed-tests/SDL2
+    mv * ..
+    cd ..
+    rm -r SDL2
+    cd /app/sdl/current/include/SDL2
     mv * ..
     cd ..
     rm -r SDL2
