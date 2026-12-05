@@ -16,13 +16,12 @@ case $curdir in
      return
 esac
 
-output_dir="$curdir/app";        # location of the package to be put
-download_dir="$curdir/download"; # location of the downloaded source files
-in_dir="/app/doit/current/in";   # location of some input files for packages
-work_dir="/tmp/doit"             # place where the whole processing is done. The best in tmpfs.
-cpu_num=6;                       # how many CPU cores are used during compilation
-
-prefix="$(date +"%y%m%d")_" # prefix for packages versions in /app in new system
+output_dir="$curdir/app";           # location of the package to be put
+download_dir="$curdir/download";    # location of the downloaded source files
+in_dir="/app/doit/current/host/in"; # location of some input files for packages
+work_dir="/tmp/doit"                # place where the whole processing is done. The best in tmpfs.
+cpu_num=6;                          # how many CPU cores are used during compilation
+prefix="$(date +"%y%m%d")_"         # prefix for packages versions in /app in new system
 
 IFSORIG=$IFS
 
