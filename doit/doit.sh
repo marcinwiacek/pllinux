@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 15 Nov 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="libxml2"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="gcc"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -172,7 +172,7 @@ set_current_app_clean_strip_cd() {
 #    chmod a-x $pathtoapp/lib/*.so* 2> /dev/null
 #    chmod a-x $pathtoapp/lib/*.la* 2> /dev/null
 #    chmod a-x $pathtoapp/lib/*.a 2> /dev/null
-    find $pathtoapp/lib* \
+    find $pathtoapp/lib/* \
         -type f -exec bash -c 'chmod a-x "{}" 2> /dev/null ' \;
   fi
 
@@ -246,7 +246,7 @@ set_current_app_clean_strip_cd2() {
 #    chmod a-x $pathtoapp/lib/*.so* 2> /dev/null
 #    chmod a-x $pathtoapp/lib/*.la* 2> /dev/null
 #    chmod a-x $pathtoapp/lib/*.a 2> /dev/null
-    find $pathtoapp/lib* \
+    find $pathtoapp/lib/* \
         -type f -exec bash -c 'chmod a-x "{}" 2> /dev/null ' \;
   fi
 
@@ -1532,7 +1532,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pcre2
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "gcc" ]; then
 #  ver="14.2.0";
-  ver="16.2.0";
+#  ver="16.2.0";
+  ver="15.3.0";
   if should_make gcc $ver; then
     # compilation can be done in tmpfs (ca. 4,3 GB)
     download_unpack_source https://ftp.gnu.org/gnu/gcc/gcc-$ver/gcc-$ver.tar.xz gcc gcc-$ver 1
@@ -1552,6 +1553,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "gcc" 
     create_app gcclib $prefix$ver
     mkdir /app/gcclib/$prefix$ver/lib
     mv /app/gcc/current/lib/lib* /app/gcclib/$prefix$ver/lib
+    rm /app/gcclib/$prefix$ver/lib/*.a #fixme: maybe need to reconsider it
     set_current_app_clean_strip_cd gcc $prefix$ver 1
     cd /app/gcc/current
     ln -s gcc cc

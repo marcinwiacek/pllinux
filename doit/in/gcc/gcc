@@ -26,6 +26,7 @@ if [ "$PLLINUX_LIBRARY_PATH" = "" ]; then
 #            PARAMS1="$PARAMS1-isystem/app/${APP_NAME}/current/$folder "
 #          fi
           done
+  IFS=$IFSORIG
           break
         fi
       done < ${DIR}app/${APP_NAME}/current/readme.md
@@ -41,7 +42,7 @@ if [ "$PLLINUX_LIBRARY_PATH" = "" ]; then
     fi
   done
 
-  if [ $1 = "PLLINUX" ]; then
+  if [ "$1" = "PLLINUX" ]; then
     echo "$PARAMS1"
     echo "$PARAMS3"
     exit
@@ -51,7 +52,7 @@ else
   PARAMS3=$PLLINUX_INCLUDE
 fi
 
-  IFS=$IFSORIG
+IFS=$IFSORIG
 
 #echo include $PARAMS1 >> /tmp/inc
 #echo lib $PARAMS3 >> /tmp/lib
@@ -61,7 +62,7 @@ export LIBRARY_PATH="$PARAMS3:$LIBRARY_PATH"
 
 #echo $@ $PARAMS1 >> /tmp/g
 
-/app/gcc/current/bin/gcc $@ $PARAMS1
-
+#-Wl,--as-needed -Wl,--no-copy-dt-needed-entries -fPIE -fPIC -Wl,-z,noexecstack -O3 -D_FORTIFY_SOURCE=3 -fhardened
 #-v gives a lot of verbose info
 
+/app/gcc/current/bin/gcc -fPIE -fPIC -O3 -Oz $@ $PARAMS1
