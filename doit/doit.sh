@@ -277,8 +277,10 @@ set_current_app_clean_strip_cd2() {
   find_app_man $pathtoapp "Man"
   IFS=":"
   for DIRDIR in $RETVAL; do
-      find $pathtoapp/$DIRDIR* -type f -exec bash -c 'echo man {} && xz {}' \;
-      find $pathtoapp/$DIRDIR* -type l -exec bash -c 'echo man link {} && ABC=$(readlink {}) && rm {} && ln -s $ABC.xz {}.xz' \;
+      find $pathtoapp/$DIRDIR* -type f -not -name '*.xz' -not -name '*.gz' -exec bash -c \
+        'echo man {} && xz {}' \;
+      find $pathtoapp/$DIRDIR* -type l -not -name '*.xz' -not -name '*.gz' -exec bash -c \
+        'echo man link {} && ABC=$(readlink {}) && rm {} && ln -s $ABC.xz {}.xz' \;
   done
   IFS=$IFSORIG
 
@@ -850,6 +852,17 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash"
     set_current_app_clean_strip_cd2 bash $prefix$ver 1
   fi
 fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libcap" ]; then
+  ver="2.78";
+  if should_make coreutils $ver; then
+    download_unpack_source https://www.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-$ver.tar.xz libcap libcap-$ver 1
+    ./configure --prefix=/app/libcap/$prefix$ver
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 libcap $prefix$ver
+    make install
+    set_current_app_clean_strip_cd2 libcap $prefix$ver 1
+  fi
+fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "coreutils" ]; then
   ver="9.12";
   if should_make coreutils $ver; then
@@ -859,6 +872,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "coreu
     create_app_in_tmp_and_link_it2 coreutils $prefix$ver
     make install
     chmod a-x /app/coreutils/$prefix$ver/libexec/coreutils/*.so
+    remove_duplicates_cd /app/coreutils/$prefix$ver/bin
     set_current_app_clean_strip_cd2 coreutils $prefix$ver 1
   fi
 fi

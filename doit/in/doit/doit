@@ -140,7 +140,7 @@ run_in_sandbox() {
     --ro-bind /proc proc \
     --ro-bind /run run \
     --ro-bind /sys sys \
-    --symlink /app/file/current/bin/file /usr/bin/file \
+    --ro-bin /app/file/current/bin/file /usr/bin/file \
     --bind $tmp_work_dir $tmp_work_dir \
     --chdir $tmp_work_dir -- \
     /app/busybox/current/bin/sh -c "$1"
@@ -202,8 +202,10 @@ clean_strip() {
   find_app_man $pathtoapp "Man"
   IFS=":"
   for DIRDIR in $RETVAL; do
-      find $pathtoapp/$DIRDIR* -type f -exec bash -c 'echo man {} && xz {}' \;
-      find $pathtoapp/$DIRDIR* -type l -exec bash -c 'echo man link {} && ABC=$(readlink {}) && rm {} && ln -s $ABC.xz {}.xz' \;
+      find $pathtoapp/$DIRDIR* -type f -not -name '*.xz' -not -name '*.gz' -exec bash -c \
+        'echo man {} && xz {}' \;
+      find $pathtoapp/$DIRDIR* -type l -not -name '*.xz' -not -name '*.gz' -exec bash -c \
+        'echo man link {} && ABC=$(readlink {}) && rm {} && ln -s $ABC.xz {}.xz' \;
   done
   IFS=$IFSORIG
 
