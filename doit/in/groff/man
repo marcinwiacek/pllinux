@@ -68,12 +68,15 @@ for APP_NAME in $(/app/busybox/current/bin/ls /app); do
 done
 
 FOUND_PATH=""
-
 for folder in $PATHPATH; do
   if [ -d "$folder" ]; then
-    FOUND_PATH="$FOUND_PATH$(ls $folder | grep "$1") "
+    FOUND_PATH="${FOUND_PATH%% }$(ls $folder | grep "$1" | tr '\n' ' ') "
   fi
 done
 
-echo "$1 not found. Some other pages with this string:"
-echo "$FOUND_PATH"
+if [ $FOUND_PATH = " " ]; then
+  echo "$1 not found."
+else
+  echo "$1 not found. Some other pages with this string:"
+  echo "$FOUND_PATH"
+fi
