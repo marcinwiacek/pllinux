@@ -16,12 +16,12 @@ case $curdir in
      return
 esac
 
-output_dir="$curdir/app";           # location of the package to be put
-download_dir="$curdir/download";    # location of the downloaded source files
-in_dir="/app/doit/current/host/in"; # location of some input files for packages
-work_dir="/tmp/doit"                # place where the whole processing is done. The best in tmpfs.
-cpu_num=6;                          # how many CPU cores are used during compilation
-prefix="$(date +"%y%m%d")_"         # prefix for packages versions in /app in new system
+output_dir="$curdir/app";                     # location of the package to be put
+download_dir="$curdir/download";              # location of the downloaded source files
+in_file="/app/doit/current/host_doit.tar.xz"; # location of some input files for packages
+work_dir="/tmp/doit"                          # place where the whole processing is done. The best in tmpfs.
+cpu_num=6;                                    # how many CPU cores are used during compilation
+prefix="$(date +"%y%m%d")_"                    # prefix for packages versions in /app in new system
 
 IFSORIG=$IFS
 
@@ -78,6 +78,8 @@ download_unpack_source() {
         * )      tar -xvf $download_dir/$localfile
       esac
   fi
+
+  cd $tmp_work_dir
 
   # find modification day for latest file in main folder for source tree
   TODAY_DATE="$(date +%Y%m%d)"
@@ -191,9 +193,9 @@ clean_strip() {
     esac
   fi
 
-  # copy readme.md from in and add last update date
-  if [ -f "$in_dir/$packagename/readme.md" ]; then
-    cp $in_dir/$packagename/readme.md $tmp_install_dir
+  # copy readme.md from in_file and add last update date
+  if [ "$(tar tzJf $in_file | grep "in/$packagename/readme.md")" != "" ]; then
+    tar xfO $in_file in/$packagename/readme.md > $tmp_install_dir/readme.md
     echo "" >> $tmp_install_dir/readme.md
   else
     rm $tmp_install_dir/readme.md 2> /dev/null
