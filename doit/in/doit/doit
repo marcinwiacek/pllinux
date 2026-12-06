@@ -143,13 +143,17 @@ run_in_sandbox() {
     --ro-bind /proc proc \
     --ro-bind /run run \
     --ro-bind /sys sys \
-    --ro-bind /app/file/current/bin/file /usr/bin/file \
-    --ro-bind /app/glibc/current/ldconfig /sbin/ldconfig \
+    --ro-bind /app/file/current/file /usr/bin/file \
     --ro-bind /app/m4/current/bin/m4 /usr/bin/m4 \
+    --ro-bind /app/glibc/current/ldconfig /sbin/ldconfig \
     --ro-bind /app/gcc/current/cpp /lib/cpp \
     --bind $tmp_work_dir $tmp_work_dir \
     --chdir $tmp_work_dir -- \
     /app/busybox/current/bin/sh -c "$1"
+
+  if [ $? != 0 ]; then
+    exit
+  fi
 }
 
 find_app_man() {
@@ -170,10 +174,6 @@ find_app_man() {
 }
 
 clean_strip() {
-  if [ $? != 0 ]; then
-    return
-  fi
-
   stripapp=$1
 
   if [ -d "$tmp_install_dir/lib" ]; then

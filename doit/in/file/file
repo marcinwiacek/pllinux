@@ -1,0 +1,3 @@
+# need to load libraries - when it's substituted to /usr/bin/file, it's problematic
+/app/file/current/bin/file $@
+
