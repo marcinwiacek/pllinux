@@ -1,0 +1,73 @@
+#!/app/busybox/current/bin/sh
+
+DIR="/" # path with / in the end. In real system /
+if [ -d "/mnt/x" ]; then
+  DIR="/mnt/x/"
+fi
+
+  IFSORIG=$IFS
+
+#if [ "$PLLINUX_LIBRARY_PATH" = "" ]; then
+
+  PARAMS1=""
+  PARAMS3=""
+  PARAMS4=""
+
+  sectionInclude=0
+  for APP_NAME in $(${DIR}app/busybox/current/bin/ls ${DIR}app); do
+    if [ -e "${DIR}app/${APP_NAME}/current/readme.md" ]; then
+      while read -r line; do
+        if [ "$line" = "**Include**" ]; then
+          sectionInclude=1
+        elif [ "$sectionInclude" = 1 ]; then
+          IFS=":"
+          for folder in $line; do
+#          if [ -d "${DIR}app/${APP_NAME}/current/$folder" ]; then
+            PARAMS1="$PARAMS1-I/app/${APP_NAME}/current/$folder "
+            PARAMS4="/app/${APP_NAME}/current/$folder:$PARAMS4"
+#          fi
+          done
+  IFS=$IFSORIG
+          break
+        fi
+      done < ${DIR}app/${APP_NAME}/current/readme.md
+    fi
+    if [ "$sectionInclude" = 0 ] && [ -d "${DIR}app/${APP_NAME}/current/include" ]; then
+      PARAMS1="$PARAMS1-I/app/${APP_NAME}/current/include "
+      PARAMS4="/app/${APP_NAME}/current/include:$PARAMS4"
+#      PARAMS1="$PARAMS1-isystem/app/${APP_NAME}/current/include "
+    fi
+    sectionInclude=0
+    if [ -d "${DIR}app/${APP_NAME}/current/lib" ]; then
+#     PARAMS2=" -L/app/${APP_NAME}/current/lib $PARAMS2 "
+      PARAMS3="/app/${APP_NAME}/current/lib:$PARAMS3"
+    fi
+  done
+
+  if [ "$1" = "PLLINUX" ]; then
+    echo "$PARAMS1"
+    echo "$PARAMS3"
+    exit
+  fi
+#else
+#  PARAMS1=$PLLINUX_LIBRARY_PATH
+#  PARAMS3=$PLLINUX_INCLUDE
+#fi
+
+IFS=$IFSORIG
+
+#echo include $PARAMS1 >> /tmp/inc
+#echo lib $PARAMS3 >> /tmp/lib
+
+#export LD_LIBRARY_PATH="$PARAMS3:$LD_LIBRARY_PATH"
+#export LIBRARY_PATH="$PARAMS3:$LIBRARY_PATH"
+export CPATH="$PARAMS4:$CPATH"
+
+echo $PARAMS4 >> /tmp/x
+
+#echo $@ $PARAMS1 >> /tmp/g
+
+#-Wl,--as-needed -Wl,--no-copy-dt-needed-entries -fPIE -fPIC -Wl,-z,noexecstack -O3 -D_FORTIFY_SOURCE=3 -fhardened
+#-v gives a lot of verbose info
+
+/app/gcc/current/bin/cpp $@

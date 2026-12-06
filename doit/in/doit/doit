@@ -137,6 +137,7 @@ run_in_sandbox() {
     --bind $tmp_install_dir /app/$packagename/$packagever \
     --ro-bind /bin bin \
     --dev-bind /dev /dev \
+    --tmpfs lib \
     --ro-bind /etc etc \
     --ro-bind /lib64 lib64 \
     --ro-bind /proc proc \
@@ -145,7 +146,7 @@ run_in_sandbox() {
     --ro-bind /app/file/current/bin/file /usr/bin/file \
     --ro-bind /app/glibc/current/ldconfig /sbin/ldconfig \
     --ro-bind /app/m4/current/bin/m4 /usr/bin/m4 \
-    --ro-bind /app/gcc/current/bin/cpp /lib/cpp \
+    --ro-bind /app/gcc/current/cpp /lib/cpp \
     --bind $tmp_work_dir $tmp_work_dir \
     --chdir $tmp_work_dir -- \
     /app/busybox/current/bin/sh -c "$1"

@@ -557,6 +557,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "kerne
     for fileentry in .config arch/x86/boot/bzImage; do
       cp $fileentry /app/kernel/$prefix$ver
     done
+    xz /app/kernel/$prefix$ver/.config
     make headers_install INSTALL_HDR_PATH=/app/kernel/$prefix$ver -j$cpu_num
 #    make modules -j$cpu_num
 #    make vdso_install INSTALL_MOD_PATH=/tmp/x -j$cpu_num
