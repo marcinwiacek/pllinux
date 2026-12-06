@@ -7,6 +7,9 @@ Mechanism for providing communication among processes in one machine.
 **License**
 GPLv2+ or AFL 2.1
 
+**Services**
+dbus
+
 **PATH**
 bin
 
