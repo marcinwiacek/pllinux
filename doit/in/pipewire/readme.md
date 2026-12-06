@@ -6,3 +6,9 @@ Low-latency, graph-based processing engine for audio and video devices (handling
 
 **License**
 MIT
+
+**Deps**
+dbus current
+libselinux current
+pcre2 current
+gcclib current
