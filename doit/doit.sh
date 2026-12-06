@@ -1106,6 +1106,7 @@ if [ "$package" == "fs" ] || [ "$package" == "file" ]; then
     create_app_in_tmp_and_link_it2 file $prefix$ver
     make install
     cp COPYING /app/file/$prefix$ver
+    cp $curdir/in/file/file /app/file/$prefix$ver
     set_current_app_clean_strip_cd2 file $prefix$ver 1
     create_dev_package2 file $prefix$ver include lib/pkgconfig share/man/man3
     ln -s /app/file/$prefix$ver/COPYING /app/file-dev/$prefix$ver/COPYING
@@ -1617,7 +1618,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "gcc" 
     create_app gcclib $prefix$ver
     mkdir /app/gcclib/$prefix$ver/lib
     mv /app/gcc/current/lib/lib* /app/gcclib/$prefix$ver/lib
-    rm /app/gcclib/$prefix$ver/lib/*.a #fixme: maybe need to reconsider it
+#    rm /app/gcclib/$prefix$ver/lib/*.a #fixme: maybe need to reconsider it - update: needed for compiling binutils
     set_current_app_clean_strip_cd gcc $prefix$ver 1
     cd /app/gcc/current
     ln -s gcc cc
