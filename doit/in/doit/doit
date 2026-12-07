@@ -130,7 +130,6 @@ run_in_sandbox() {
     done
   done
 
-  #/lib/cpp is buggy?
   /app/bubblewrap/current/bin/bwrap \
     --tmpfs app \
     $PARAMS \
@@ -438,28 +437,26 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bubbl
 fi
 if [ "$package" == "fs" ] || [ "$package" == "autoconf" ]; then
   ver="2.73";
+  packagename="autoconf"
+  packagever="$prefix$ver"
   if should_make autoconf $ver; then
-    download_unpack_source https://ftp.gnu.org/gnu/autoconf/autoconf-2.73.tar.xz autoconf autoconf-$ver 1
-    mkdir $out/autoconf/autoconf-$ver-build
-    cd $out/autoconf/autoconf-$ver-build
-    ../autoconf-$ver/configure --prefix=$output/app/autoconf/$prefix$ver
-    make all -j$cpu_num
-    create_app autoconf $prefix$ver
-    make install
-    set_current_app_clean_strip_cd autoconf $prefix$ver 1
+    download_unpack_source https://ftp.gnu.org/gnu/autoconf/autoconf-2.73.tar.xz autoconf-$ver
+    run_in_sandbox "./configure --prefix=/app/autoconf/$prefix$ver"
+    run_in_sandbox "make all -j$cpu_num"
+    run_in_sandbox "make install"
+    clean_strip 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "automake" ]; then
   ver="1.18";
+  packagename="automake"
+  packagever="$prefix$ver"
   if should_make automake $ver; then
-    download_unpack_source https://ftp.gnu.org/gnu/automake/automake-$ver.tar.xz automake automake-$ver 1
-    mkdir $out/automake/automake-$ver-build
-    cd $out/automake/automake-$ver-build
-    ../automake-$ver/configure --prefix=$output/app/automake/$prefix$ver
-    make all -j$cpu_num
-    create_app automake $prefix$ver
-    make install
-    remove_duplicates_cd $output/app/automake/$prefix$ver/bin
-    set_current_app_clean_strip_cd automake $prefix$ver 1
+    download_unpack_source https://ftp.gnu.org/gnu/automake/automake-$ver.tar.xz automake-$ver
+    run_in_sandbox "./configure --prefix=/app/automake/$prefix$ver"
+    run_in_sandbox "make all -j$cpu_num"
+    run_in_sandbox "make install"
+#    remove_duplicates_cd $output/app/automake/$prefix$ver/bin
+    clean_strip 1
   fi
 fi
