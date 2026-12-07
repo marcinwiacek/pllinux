@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="libxslt"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="autoconf"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -4532,27 +4532,23 @@ if [ "$package" == "fs" ] || [ "$package" == "autoconf" ]; then
   ver="2.73";
   if should_make autoconf $ver; then
     download_unpack_source https://ftp.gnu.org/gnu/autoconf/autoconf-2.73.tar.xz autoconf autoconf-$ver 1
-    mkdir $out/autoconf/autoconf-$ver-build
-    cd $out/autoconf/autoconf-$ver-build
-    ../autoconf-$ver/configure --prefix=$output/app/autoconf/$prefix$ver
+    ./configure --prefix=/app/autoconf/$prefix$ver
     make all -j$cpu_num
-    create_app autoconf $prefix$ver
+    create_app_in_tmp_and_link_it2 autoconf $prefix$ver
     make install
-    set_current_app_clean_strip_cd autoconf $prefix$ver 1
+    set_current_app_clean_strip_cd2 autoconf $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "automake" ]; then
   ver="1.18";
   if should_make automake $ver; then
     download_unpack_source https://ftp.gnu.org/gnu/automake/automake-$ver.tar.xz automake automake-$ver 1
-    mkdir $out/automake/automake-$ver-build
-    cd $out/automake/automake-$ver-build
-    ../automake-$ver/configure --prefix=$output/app/automake/$prefix$ver
+    ./configure --prefix=/app/automake/$prefix$ver
     make all -j$cpu_num
-    create_app automake $prefix$ver
+    create_app_in_tmp_and_link_it2 automake $prefix$ver
     make install
-    remove_duplicates_cd $output/app/automake/$prefix$ver/bin
-    set_current_app_clean_strip_cd automake $prefix$ver 1
+    remove_duplicates_cd /app/automake/$prefix$ver/bin
+    set_current_app_clean_strip_cd2 automake $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "xorriso" ]; then
