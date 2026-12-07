@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="mpfr"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="bubblewrap"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -595,11 +595,9 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bubbl
   ver="0.11.2";
   ver="0.13.1";
   if should_make bubblewrap $ver; then
+    #note: 0.11.2 had to be patched to allow /mnt for working, 0.13.1 works with this by default
     install_host_deps "meson libcap-dev"
     download_unpack_source https://github.com/containers/bubblewrap/releases/download/v$ver/bubblewrap-$ver.tar.xz bubblewrap bubblewrap-$ver 1
-#    cp $curdir/in/bubblewrap/0.11.2/*.c $out/bubblewrap/bubblewrap-$ver
-#    cp $curdir/in/bubblewrap/0.13.1/*.c $out/bubblewrap/bubblewrap-$ver
-    patch < $curdir/in/bubblewrap/0.13.1/diff
     meson setup -Ddefault_library=static -Ddefault_both_libraries=static -Dselinux=disabled _build
     meson compile -C _build
     sed -i 's/ LINK_ARGS = -Wl,--as-needed -Wl,--no-undefined \/usr\/lib\/x86_64-linux-gnu\/libcap.so/ LINK_ARGS = -Wl,--as-needed -Wl,--no-undefined -static \/usr\/lib\/x86_64-linux-gnu\/libcap.a/g' _build/build.ninja
@@ -607,8 +605,6 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bubbl
     create_app_in_tmp_and_link_it2 bubblewrap $prefix$ver
     mkdir /app/bubblewrap/$prefix$ver/bin
     cp _build/bwrap /app/bubblewrap/$prefix$ver/bin
-#    cp $curdir/in/bubblewrap/0.11.2/diff $output/app/bubblewrap/$prefix$ver
-#    cp $curdir/in/bubblewrap/0.11.2/diff2 $output/app/bubblewrap/$prefix$ver
     cp $curdir/in/bubblewrap/0.13.1/diff /app/bubblewrap/$prefix$ver
     mkdir /app/bubblewrap/$prefix$ver/man1
     cp _build/bwrap.1 /app/bubblewrap/$prefix$ver/man1
