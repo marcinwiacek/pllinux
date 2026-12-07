@@ -413,3 +413,53 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "crypt
     clean_strip 1
   fi
 fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bubblewrap" ]; then
+  ver="0.13.1";
+  packagename="bubblewrap"
+  packagever="$prefix$ver"
+  if should_make bubblewrap $ver; then
+    #note: 0.11.2 had to be patched to allow /mnt for working, 0.13.1 works with this by default
+    install_host_deps "meson libcap-dev"
+    download_unpack_source https://github.com/containers/bubblewrap/releases/download/v$ver/bubblewrap-$ver.tar.xz bubblewrap-$ver
+    run_in_sandbox "meson setup -Ddefault_library=static -Ddefault_both_libraries=static -Dselinux=disabled _build"
+    sed -i 's/ LINK_ARGS = -Wl,--as-needed -Wl,--no-undefined \/usr\/lib\/x86_64-linux-gnu\/libcap.so/ LINK_ARGS = -Wl,--as-needed -Wl,--no-undefined -static \/usr\/lib\/x86_64-linux-gnu\/libcap.a/g' _build/build.ninja
+    run_in_sandbox "meson compile -C _build"
+    mkdir $tmp_install_dir/bin
+    cp _build/bwrap $tmp_install_dir/bin
+    mkdir $tmp_install_dir/man1
+    cp _build/bwrap.1 $tmp_install_dir/man1
+    mkdir $tmp_install_dir/completion
+    mkdir $tmp_install_dir/completion/bash
+    cp completions/bash/bwrap $tmp_install_dir/completion/bash
+    mkdir $tmp_install_dir/completion/zsh
+    cp completions/zsh/_bwrap $tmp_install_dir/completion/zsh
+    clean_strip 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "autoconf" ]; then
+  ver="2.73";
+  if should_make autoconf $ver; then
+    download_unpack_source https://ftp.gnu.org/gnu/autoconf/autoconf-2.73.tar.xz autoconf autoconf-$ver 1
+    mkdir $out/autoconf/autoconf-$ver-build
+    cd $out/autoconf/autoconf-$ver-build
+    ../autoconf-$ver/configure --prefix=$output/app/autoconf/$prefix$ver
+    make all -j$cpu_num
+    create_app autoconf $prefix$ver
+    make install
+    set_current_app_clean_strip_cd autoconf $prefix$ver 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "automake" ]; then
+  ver="1.18";
+  if should_make automake $ver; then
+    download_unpack_source https://ftp.gnu.org/gnu/automake/automake-$ver.tar.xz automake automake-$ver 1
+    mkdir $out/automake/automake-$ver-build
+    cd $out/automake/automake-$ver-build
+    ../automake-$ver/configure --prefix=$output/app/automake/$prefix$ver
+    make all -j$cpu_num
+    create_app automake $prefix$ver
+    make install
+    remove_duplicates_cd $output/app/automake/$prefix$ver/bin
+    set_current_app_clean_strip_cd automake $prefix$ver 1
+  fi
+fi
