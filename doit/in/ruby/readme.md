@@ -11,3 +11,9 @@ bin
 
 **Man**
 share/man/man1
+
+**Deps**
+zlib current
+gmp current
+libxcrypt current
+gcclib current

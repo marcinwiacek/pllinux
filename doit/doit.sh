@@ -4327,13 +4327,14 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "ascii
   ver="2.0.26";
   if should_make asciidoctor $ver; then
     download_unpack_source https://github.com/asciidoctor/asciidoctor/archive/refs/tags/v$ver.tar.gz asciidoctor asciidoctor-$ver 1
-return
-    ./configure --prefix=/app/asciidoctor/$prefix$ver
-    make all -j$cpu_num
-    create_app_in_tmp_and_link_it2 asciidoctor $prefix$ver
-    make install
-    remove_duplicates_cd /app/asciidoctor/$prefix$ver/bin
-    set_current_app_clean_strip_cd2 asciidoctor $prefix$ver 1
+
+    create_app asciidoctor $prefix$ver
+    set_current_app asciidoctor $prefix$ver 1
+    rsync -a bin/ /app/asciidoctor/$prefix$ver/bin
+    rsync -a lib/ /app/asciidoctor/$prefix$ver/lib
+    rsync -a man/ /app/asciidoctor/$prefix$ver/man
+
+    set_current_app_clean_strip_cd asciidoctor $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pkg-config" ]; then
