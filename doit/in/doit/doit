@@ -387,6 +387,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libdi
     clean_strip 1
   fi
 fi
+#issues
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "coreutils" ]; then
   ver="9.12";
   packagename="coreutils"
@@ -400,6 +401,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "coreu
     clean_strip 1
   fi
 fi
+#issues
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "cryptsetup" ]; then
   ver="2.8.8";
   packagename="cryptsetup"
@@ -412,6 +414,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "crypt
     clean_strip 1
   fi
 fi
+#issues
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bubblewrap" ]; then
   ver="0.13.1";
   packagename="bubblewrap"
@@ -435,6 +438,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bubbl
     clean_strip 1
   fi
 fi
+#ok?
 if [ "$package" == "fs" ] || [ "$package" == "autoconf" ]; then
   ver="2.73";
   packagename="autoconf"
@@ -447,6 +451,7 @@ if [ "$package" == "fs" ] || [ "$package" == "autoconf" ]; then
     clean_strip 1
   fi
 fi
+#ok?
 if [ "$package" == "fs" ] || [ "$package" == "automake" ]; then
   ver="1.18";
   packagename="automake"
@@ -456,7 +461,7 @@ if [ "$package" == "fs" ] || [ "$package" == "automake" ]; then
     run_in_sandbox "./configure --prefix=/app/automake/$prefix$ver"
     run_in_sandbox "make all -j$cpu_num"
     run_in_sandbox "make install"
-#    remove_duplicates_cd $output/app/automake/$prefix$ver/bin
+    remove_duplicates $tmp_install_dir/bin
     clean_strip 1
   fi
 fi
