@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="bubblewrap"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="libxslt"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -599,13 +599,11 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bubbl
     install_host_deps "meson libcap-dev"
     download_unpack_source https://github.com/containers/bubblewrap/releases/download/v$ver/bubblewrap-$ver.tar.xz bubblewrap bubblewrap-$ver 1
     meson setup -Ddefault_library=static -Ddefault_both_libraries=static -Dselinux=disabled _build
-    meson compile -C _build
     sed -i 's/ LINK_ARGS = -Wl,--as-needed -Wl,--no-undefined \/usr\/lib\/x86_64-linux-gnu\/libcap.so/ LINK_ARGS = -Wl,--as-needed -Wl,--no-undefined -static \/usr\/lib\/x86_64-linux-gnu\/libcap.a/g' _build/build.ninja
     meson compile -C _build
     create_app_in_tmp_and_link_it2 bubblewrap $prefix$ver
     mkdir /app/bubblewrap/$prefix$ver/bin
     cp _build/bwrap /app/bubblewrap/$prefix$ver/bin
-    cp $curdir/in/bubblewrap/0.13.1/diff /app/bubblewrap/$prefix$ver
     mkdir /app/bubblewrap/$prefix$ver/man1
     cp _build/bwrap.1 /app/bubblewrap/$prefix$ver/man1
     mkdir /app/bubblewrap/$prefix$ver/completion
@@ -1310,6 +1308,17 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "rsync
     set_current_app_clean_strip_cd rsync $prefix$ver 1
   fi
 fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bash-completion" ]; then
+  ver="2.19.0";
+  if should_make bash-completion $ver; then
+    download_unpack_source https://github.com/scop/bash-completion/releases/download/2.19.0/bash-completion-2.19.0.tar.xz bash-completion bash-completion-$ver 1
+    ./configure --prefix=$output/app/bash-completion/$prefix$ver
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 bash-completion $prefix$ver
+    make install
+    set_current_app_clean_strip_cd2 bash-completion $prefix$ver 1
+  fi
+fi
 # ----------------------------- basic - fs ----------------------------------------------------
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "e2fsprogs" ]; then
   ver="1.47.4";
@@ -1688,6 +1697,17 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "glib"
 #    echo "**Last**" >> /app/glib/current/readme.md
 #    echo "$LATEST_FILE_UPDATE" >> /app/glib/current/readme.md
     set_current_app_clean_strip_cd glib $prefix$ver 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libxslt" ]; then
+  ver="1.1.45";
+  if should_make libxslt $ver; then
+    download_unpack_source https://gitlab.gnome.org/GNOME/libxslt/-/archive/v1.1.45/libxslt-v1.1.45.tar.gz  libxslt libxslt-v$ver 1
+    PKG_CONFIG_PATH=/app/libxml2-dev/current/lib/pkgconfig ./autogen.sh --prefix=/app/libxslt/$prefix$ver  --exec-prefix=/app/libxslt/$prefix$ver
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 libxslt $prefix$ver
+    make install
+    set_current_app_clean_strip_cd2 libxslt $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libxml2" ]; then
