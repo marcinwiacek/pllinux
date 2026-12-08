@@ -1,4 +1,5 @@
 dbus-uuidgen > /etc/machine-id
 PIPEWIRE_RUNTIME_DIR=/app/pipewire/current \
-dbus-launch --exit-with-session \
-bin/pipewire-pulse
+strace bin/pipewire
+
+#dbus-launch --exit-with-session \
