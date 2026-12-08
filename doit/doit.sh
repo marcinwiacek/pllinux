@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="asciidoctor"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="libssh"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -277,9 +277,38 @@ set_current_app_clean_strip_cd2() {
   find_app_man $pathtoapp "Man"
   IFS=":"
   for DIRDIR in $RETVAL; do
-      find $pathtoapp/$DIRDIR* -type f -not -name '*.xz' -not -name '*.gz' -exec bash -c \
-        'echo man {} && xz {}' \;
-      find $pathtoapp/$DIRDIR* -type l -not -name '*.xz' -not -name '*.gz' -exec bash -c \
+      LIST=$(find /app/$packagename/$version/$DIRDIR* -type f -not -name '*.xz' -not -name '*.gz' -exec bash -c \
+        'echo {}' \;)
+      while read -r line; do
+         echo man $line
+         read -r line2 < $line
+         echo firstline "$line2"
+         case $line2 in
+           *.so\ *)
+              # redirection inside file will be replaced with symlink
+              IFS=" " read -r HEAD FILENAME << EOF
+$line2
+EOF
+              case $FILENAME in
+              man*)
+                echo searching for "${line%/*}/../$FILENAME" or "${line%/*}/../$FILENAME.xz"
+                if [ -e "${line%/*}/../$FILENAME" ] || [ -e "${line%/*}/../$FILENAME.xz" ]; then
+                  echo making link
+                  rm $line
+                  ln -s $(basename "${line%/*}/../$FILENAME.xz") $line.xz
+                fi ;;
+              *)
+                echo searching for "${line%/*}/$FILENAME" or "${line%/*}/$FILENAME.xz"
+                if [ -e "${line%/*}/$FILENAME" ] || [ -e "${line%/*}/$FILENAME.xz" ]; then
+                  echo making link
+                  rm $line
+                  ln -s $(basename ${line%/*}/$FILENAME.xz) $line.xz
+                fi
+              esac ;;
+           *) xz $line ;;
+         esac
+      done <<< "$LIST"
+      find /app/$packagename/$version/$DIRDIR* -type l -not -name '*.xz' -not -name '*.gz' -exec bash -c \
         'echo man link {} && ABC=$(readlink {}) && rm {} && ln -s $ABC.xz {}.xz' \;
   done
   IFS=$IFSORIG
@@ -1450,11 +1479,14 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "lvm2"
 #    ./configure --enable-static-link --disable-selinux --disable-shared --without-udev --without-systemd \
 #           --disable-udev_sync --disable-udev_rules --disable-udev-rule-exec-detection #--prefix=$output/app/lvm2/$prefix$ver --enable-pkgconfig
     make -j$cpu_num
-    create_app lvm2 $prefix$ver
-    make DESTDIR=$output/app/lvm2/$prefix$ver install
-    cd $output/app/lvm2/$prefix$ver/lib
+    create_app_in_tmp_and_link_it2 lvm2 $prefix$ver
+    make DESTDIR=/app/lvm2/$prefix$ver install
+    cd /app/lvm2/$prefix$ver/lib
     ln -s libdevmapper.so.1.02 libdevmapper.so.1.02.1 # cross fingers this version works
-    set_current_app_clean_strip_cd lvm2 $prefix$ver 1
+    ln -s libdevmapper.so.1.02 libdevmapper.so
+    mv /app/lvm2/$prefix$ver/usr/include /app/lvm2/$prefix$ver
+    rm -r -f /app/lvm2/$prefix$ver/usr/lib
+    set_current_app_clean_strip_cd2 lvm2 $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "smartmontools" ]; then
@@ -1859,12 +1891,16 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "json-
   ver="0.19-20260627";
   if should_make json-c $ver; then
     download_unpack_source https://github.com/json-c/json-c/archive/refs/tags/json-c-$ver.tar.gz json-c json-c-json-c-$ver 1
-    meson setup -Dprefix=$output/app/json-c/$prefix$ver --libdir lib --buildtype release _build
-    meson compile -C _build
+#    I don't see pc and cmake files with meson
+#    meson setup -Dprefix=$output/app/json-c/$prefix$ver --libdir lib --buildtype release _build
+#    meson compile -C _build
+#    meson install -C _build
+    cmake -DCMAKE_INSTALL_PREFIX=/app/json-c/$prefix$ver -DCMAKE_BUILD_TYPE=Release .
     create_app_in_tmp_and_link_it2 json-c $prefix$ver
-    meson install -C _build
+    cmake --build . --config Release --target install
+    rm /app/json-c/$prefix$ver/lib/*.a
     set_current_app_clean_strip_cd2 json-c $prefix$ver 1
-    create_dev_package2 json-c $prefix$ver include
+    create_dev_package2 json-c $prefix$ver include lib/pkgconfig lib/cmake
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libssh" ]; then
@@ -1873,10 +1909,9 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libss
     download_unpack_source https://git.libssh.org/projects/libssh.git/snapshot/stable-$ver.tar.gz libssh stable-$ver 1
     mkdir build
     cd build
-    create_app_in_tmp_and_link_it2 libssh $prefix$ver
     cmake -DCMAKE_INSTALL_PREFIX=/app/libssh/$prefix$ver -DCMAKE_BUILD_TYPE=Release ..
-    make -j$cpu_num
-    make install
+    create_app_in_tmp_and_link_it2 libssh $prefix$ver
+    cmake --build . --config Release --target install
     set_current_app_clean_strip_cd2 libssh $prefix$ver 1
     create_dev_package2 libssh $prefix$ver include lib/pkgconfig lib/cmake
   fi
@@ -2532,7 +2567,7 @@ fi
 #---------------------------------- mesa ------------------------------------------------
 if [ "$package" == "fs2" ] || [ "$package" == "fsmin2" ] || [ "$package" == "llvm" ]; then
   ver="19.1.7";   #we use this version because of dep from mesa. Maybe should be more investigated, if 23.* could be used
-  ver="23.1.4";
+#  ver="23.1.4";
   if should_make llvm $ver; then
     download_unpack_source https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-$ver.tar.gz llvm llvm-project-llvmorg-$ver 1
     cmake -S llvm -B _build -G Ninja \
@@ -2541,13 +2576,14 @@ if [ "$package" == "fs2" ] || [ "$package" == "fsmin2" ] || [ "$package" == "llv
        -DCLANG_DEFAULT_PIE_ON_LINUX=ON \
        -DLLVM_ENABLE_FFI=ON \
        -DCMAKE_BUILD_TYPE=MinSizeRel -DLLVM_TARGETS_TO_BUILD="X86;AMDGPU" \
-       -DCMAKE_INSTALL_PREFIX=/app/llvm/current \
+       -DCMAKE_INSTALL_PREFIX=/app/llvm/$prefix$ver \
        -DLLVM_BUILD_LLVM_DYLIB=ON -DLLVM_LINK_LLVM_DYLIB=ON \
        -DLLVM_ENABLE_PROJECTS=clang -DLLVM_ENABLE_RUNTIMES=compiler-rt
-    create_app llvm $prefix$ver
-    set_current_app llvm $prefix$ver 1
+    create_app_in_tmp_and_link_it2 llvm $prefix$ver
     ninja -C _build install
-    set_current_app_clean_strip_cd llvm $prefix$ver 1
+    rm /app/llvm/$prefix$ver/lib/*.a
+    remove_duplicates_cd /app/llvm/$prefix$ver/libexec
+    set_current_app_clean_strip_cd2 llvm $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "cbindgen" ]; then
@@ -4327,13 +4363,12 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "ascii
   ver="2.0.26";
   if should_make asciidoctor $ver; then
     download_unpack_source https://github.com/asciidoctor/asciidoctor/archive/refs/tags/v$ver.tar.gz asciidoctor asciidoctor-$ver 1
-
     create_app asciidoctor $prefix$ver
     set_current_app asciidoctor $prefix$ver 1
     rsync -a bin/ /app/asciidoctor/$prefix$ver/bin
     rsync -a lib/ /app/asciidoctor/$prefix$ver/lib
     rsync -a man/ /app/asciidoctor/$prefix$ver/man
-
+    rm /app/asciidoctor/$prefix$ver/man/*.adoc
     set_current_app_clean_strip_cd asciidoctor $prefix$ver 1
   fi
 fi
@@ -4432,6 +4467,8 @@ if [ "$package" == "fs" ] || [ "$package" == "cmake" ]; then
     make -j$cpu_num
     create_app_in_tmp_and_link_it cmake $prefix$ver
     make install
+#there are multiple licenses
+#    rm /app/cmake/current/doc/cmake-4.5/LICENSE.rst
     set_current_app_clean_strip_cd cmake $prefix$ver 1
   fi
 fi
@@ -4550,6 +4587,7 @@ if [ "$package" == "fs" ] || [ "$package" == "automake" ]; then
     create_app_in_tmp_and_link_it2 automake $prefix$ver
     make install
     remove_duplicates_cd /app/automake/$prefix$ver/bin
+    rm /app/automake/$prefix$ver/share/automake-$ver/COPYING
     set_current_app_clean_strip_cd2 automake $prefix$ver 1
   fi
 fi

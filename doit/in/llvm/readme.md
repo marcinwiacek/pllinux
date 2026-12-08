@@ -5,7 +5,13 @@ https://llvm.org/
 Collection of modular and reusable compiler and toolchain technologies.
 
 **License**
-Apache2.0 wiht some exceptions
+Apache2.0 with some exceptions
+
+**Man**
+share/man/man1
+
+**PATH**
+bin
 
 **Deps**
 gcclib current
