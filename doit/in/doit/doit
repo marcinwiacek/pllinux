@@ -401,14 +401,14 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "coreu
     clean_strip 1
   fi
 fi
-#issues
+#ok?
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "cryptsetup" ]; then
   ver="2.8.8";
   packagename="cryptsetup"
   packagever="$prefix$ver"
   if should_make cryptsetup $ver; then
     download_unpack_source https://cdn.kernel.org/pub/linux/utils/cryptsetup/v2.8/cryptsetup-$ver.tar.xz cryptsetup-$ver
-    run_in_sandbox "./configure --prefix=/app/cryptsetup/$prefix$ver"
+    run_in_sandbox "PKG_CONFIG_PATH=/app/json-c-dev/current/lib/pkgconfig ./configure --prefix=/app/cryptsetup/$prefix$ver"
     run_in_sandbox "make -j$cpu_num"
     run_in_sandbox "make install"
     clean_strip 1

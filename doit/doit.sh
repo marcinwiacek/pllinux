@@ -1909,7 +1909,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libss
     download_unpack_source https://git.libssh.org/projects/libssh.git/snapshot/stable-$ver.tar.gz libssh stable-$ver 1
     mkdir build
     cd build
-    cmake -DCMAKE_INSTALL_PREFIX=/app/libssh/$prefix$ver -DCMAKE_BUILD_TYPE=Release ..
+    cmake -DCMAKE_INSTALL_PREFIX=/app/libssh/$prefix$ver -DCMAKE_BUILD_TYPE=Release .. -DWITH_GSSAPI=OFF
     create_app_in_tmp_and_link_it2 libssh $prefix$ver
     cmake --build . --config Release --target install
     set_current_app_clean_strip_cd2 libssh $prefix$ver 1
