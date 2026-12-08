@@ -450,11 +450,16 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bubbl
   packagever="$prefix$ver"
   if should_make bubblewrap $ver; then
     #note: 0.11.2 had to be patched to allow /mnt for working, 0.13.1 works with this by default
-    install_host_deps "meson libcap-dev"
+#    install_host_deps "meson libcap-dev"
     download_unpack_source https://github.com/containers/bubblewrap/releases/download/v$ver/bubblewrap-$ver.tar.xz bubblewrap-$ver
-    run_in_sandbox "meson setup -Ddefault_library=static -Ddefault_both_libraries=static -Dselinux=disabled _build"
+    run_in_sandbox "PKG_CONFIG_PATH=/app/bash-completion/current/share/pkgconfig \
+       XML_CATALOG_FILES=/mnt/x/app/docbook-xsl/current/catalog.xml \
+       SGML_CATALOG_FILES=/mnt/x/app/docbook-xsl/current/catalog \
+       meson setup -Ddefault_library=static -Ddefault_both_libraries=static -Dselinux=disabled _build"
     sed -i 's/ LINK_ARGS = -Wl,--as-needed -Wl,--no-undefined \/usr\/lib\/x86_64-linux-gnu\/libcap.so/ LINK_ARGS = -Wl,--as-needed -Wl,--no-undefined -static \/usr\/lib\/x86_64-linux-gnu\/libcap.a/g' _build/build.ninja
     run_in_sandbox "meson compile -C _build"
+    cd $tmp_work_dir
+    ls
     mkdir $tmp_install_dir/bin
     cp _build/bwrap $tmp_install_dir/bin
     mkdir $tmp_install_dir/man1
@@ -464,6 +469,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bubbl
     cp completions/bash/bwrap $tmp_install_dir/completion/bash
     mkdir $tmp_install_dir/completion/zsh
     cp completions/zsh/_bwrap $tmp_install_dir/completion/zsh
+return
     clean_strip 1
   fi
 fi
