@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="libssh"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="libx11"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -192,6 +192,45 @@ set_current_app_clean_strip_cd() {
   fi
   echo "**Last**" >> $pathtoapp/readme.md
   echo "$LATEST_FILE_UPDATE" >> $pathtoapp/readme.md
+
+  find_app_man $pathtoapp "Man"
+  IFS=":"
+  for DIRDIR in $RETVAL; do
+      LIST=$(find $pathtoapp/$DIRDIR* -type f -not -name '*.xz' -not -name '*.gz' -exec bash -c \
+        'echo {}' \;)
+      while read -r line; do
+         echo man $line
+         read -r line2 < $line
+         echo firstline "$line2"
+         case $line2 in
+           *.so\ *)
+              # redirection inside file will be replaced with symlink
+              IFS=" " read -r HEAD FILENAME << EOF
+$line2
+EOF
+              case $FILENAME in
+              man*)
+                echo searching for "${line%/*}/../$FILENAME" or "${line%/*}/../$FILENAME.xz"
+                if [ -e "${line%/*}/../$FILENAME" ] || [ -e "${line%/*}/../$FILENAME.xz" ]; then
+                  echo making link
+                  rm $line
+                  ln -s $(basename "${line%/*}/../$FILENAME.xz") $line.xz
+                fi ;;
+              *)
+                echo searching for "${line%/*}/$FILENAME" or "${line%/*}/$FILENAME.xz"
+                if [ -e "${line%/*}/$FILENAME" ] || [ -e "${line%/*}/$FILENAME.xz" ]; then
+                  echo making link
+                  rm $line
+                  ln -s $(basename ${line%/*}/$FILENAME.xz) $line.xz
+                fi
+              esac ;;
+           *) xz $line ;;
+         esac
+      done <<< "$LIST"
+      find $pathtoapp/$DIRDIR* -type l -not -name '*.xz' -not -name '*.gz' -exec bash -c \
+        'echo man link {} && ABC=$(readlink {}) && rm {} && ln -s $ABC.xz {}.xz' \;
+  done
+  IFS=$IFSORIG
 
   if [ -d "/tmp/installit" ]; then
     [ -d $output/app/$packagename ] || mkdir $output/app/$packagename
