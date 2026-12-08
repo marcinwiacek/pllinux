@@ -12,3 +12,11 @@ dbus current
 libselinux current
 pcre2 current
 gcclib current
+glib current
+libffi current
+zlib current
+util-linux current
+alsa-lib current
+ncursesw current
+ncurses current
+readline current
