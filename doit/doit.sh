@@ -4948,6 +4948,7 @@ if [ "$package" == "fs" ] || [ "$package" == "pipewire" ]; then
     create_app_in_tmp_and_link_it pipewire $prefix$ver
     ninja -C build install
 #fixme symlink to libjack.so.0
+    cp $curdir/in/pipewire/mtw /app/pipewire/current
     set_current_app_clean_strip_cd pipewire $prefix$ver 1
   fi
 fi
