@@ -207,8 +207,37 @@ clean_strip() {
   find_app_man $tmp_install_dir "Man"
   IFS=":"
   for DIRDIR in $RETVAL; do
-      find $tmp_install_dir/$DIRDIR* -type f -not -name '*.xz' -not -name '*.gz' -exec bash -c \
-        'echo man {} && xz {}' \;
+      LIST=$(find $tmp_install_dir/$DIRDIR* -type f -not -name '*.xz' -not -name '*.gz' -exec bash -c \
+        'echo {}' \;)
+      while read -r line; do
+         echo man $line
+         read -r line2 < $line
+         echo firstline "$line2"
+         case $line2 in
+           *.so\ *)
+              # redirection inside file will be replaced with symlink
+              IFS=" " read -r HEAD FILENAME << EOF
+$line2
+EOF
+              case $FILENAME in
+              man*)
+                echo searching for "${line%/*}/../$FILENAME" or "${line%/*}/../$FILENAME.xz"
+                if [ -e "${line%/*}/../$FILENAME" ] || [ -e "${line%/*}/../$FILENAME.xz" ]; then
+                  echo making link
+                  rm $line
+                  ln -s $(basename "${line%/*}/../$FILENAME.xz") $line.xz
+                fi ;;
+              *)
+                echo searching for "${line%/*}/$FILENAME" or "${line%/*}/$FILENAME.xz"
+                if [ -e "${line%/*}/$FILENAME" ] || [ -e "${line%/*}/$FILENAME.xz" ]; then
+                  echo making link
+                  rm $line
+                  ln -s $(basename ${line%/*}/$FILENAME.xz) $line.xz
+                fi
+              esac ;;
+           *) xz $line ;;
+         esac
+      done <<< "$LIST"
       find $tmp_install_dir/$DIRDIR* -type l -not -name '*.xz' -not -name '*.gz' -exec bash -c \
         'echo man link {} && ABC=$(readlink {}) && rm {} && ln -s $ABC.xz {}.xz' \;
   done
