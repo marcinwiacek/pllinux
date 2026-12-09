@@ -4139,9 +4139,11 @@ if [ "$package" == "fs" ] || [ "$package" == "alsa-utils" ]; then
   ver="1.2.16";
   if should_make alsa-utils $ver; then
     download_unpack_source https://www.alsa-project.org/files/pub/utils/alsa-utils-$ver.tar.bz2 alsa-utils alsa-utils-$ver 1
-#compilation error
-    ./configure --prefix=/app/alsa-utils/$prefix$ver --exec-prefix=/app/alsa-utils/$prefix$ver --with-udev-rules-dir=/app/alsa-utils/$prefix$ver/udev \
-        --with-alsa-prefix=/app/alsa-plugins/current/lib #--with-alsa-inc-prefix=/app/alsa-lib/current/include
+    PKG_CONFIG_PATH=/app/alsa-lib/current/lib/pkgconfig \
+      ./configure --prefix=/app/alsa-utils/$prefix$ver --exec-prefix=/app/alsa-utils/$prefix$ver --with-udev-rules-dir=/app/alsa-utils/$prefix$ver/udev \
+         --with-alsa-prefix=/app/alsa-lib/current/lib --includedir=/app/alsa-lib/current/include \
+         --with-alsa-inc-prefix=/app/alsa-lib/current/include --enable-alsatopology
+    make all -j$cpu_num
     create_app_in_tmp_and_link_it2 alsa-utils $prefix$ver
     make install
     set_current_app_clean_strip_cd2 alsa-utils $prefix$ver 1
