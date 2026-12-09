@@ -1,0 +1,8 @@
+mkdir /run/alsa
+
+#dbus-uuidgen > /etc/machine-id
+#PIPEWIRE_RUNTIME_DIR=/app/pipewire/current \
+PULSE_RUNTIME_PATH=/run/alsa \
+/app/pipewire/current/bin/pipewire-pulse
+
+#dbus-launch --exit-with-session \
