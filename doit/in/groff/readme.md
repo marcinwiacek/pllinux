@@ -13,6 +13,9 @@ GPL2+
 **Man**
 share/man/man1:share/man/man5:share/man/man7
 
+**Current**
+yes
+
 **Deps**
 gcclib current
 glibc current
