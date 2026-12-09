@@ -11,7 +11,7 @@ GPL2.0 / LGPL 2.0
 bin:sbin
 
 **Man**
-share/man/man1:share/man/man5:share/man/man8
+share/man/man1:share/man/man3:share/man/man5:share/man/man8
 
 **Deps**
 glibc current

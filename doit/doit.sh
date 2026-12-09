@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="pipewire"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="e2fsprogs"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -597,16 +597,12 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "groff
   ver="1.24.1";
   if should_make groff $ver; then
     download_unpack_source https://ftp.gnu.org/gnu/groff/groff-$ver.tar.gz groff groff-$ver 1
-    ./configure --prefix=/app/groff/current
+    ./configure --prefix=/app/groff/$prefix$ver
     make all -j$cpu_num
-    create_app groff $prefix$ver
-    set_current_app groff $prefix$ver 1
+    create_app_in_tmp_and_link_it2 groff $prefix$ver
     make install
-    rsync -a $curdir/in/groff/ $output/app/groff/$prefix$ver
-    echo "" >> /app/groff/current/readme.md
-    echo "**Last**" >> /app/groff/current/readme.md
-    echo "$LATEST_FILE_UPDATE" >> /app/groff/current/readme.md
-    set_current_app_clean_strip_cd groff $prefix$ver 1
+    cp $curdir/in/groff/man /app/groff/$prefix$ver
+    set_current_app_clean_strip_cd2 groff $prefix$ver 1
   fi
 fi
 #--------------------------------- basic - basic -----------------------------
@@ -1412,16 +1408,13 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "e2fsp
   ver="1.47.4";
   if should_make bash $ver; then
     download_unpack_source https://git.kernel.org/pub/scm/fs/ext2/e2fsprogs.git/snapshot/e2fsprogs-$ver.tar.gz e2fsprogs e2fsprogs-$ver 1
-    ./configure LDFLAGS=-static --enable-symlink-install  --enable-relative-symlinks --prefix=/app/e2fsprogs/current
+    ./configure LDFLAGS=-static --enable-symlink-install  --enable-relative-symlinks --prefix=/app/e2fsprogs/$prefix$ver \
+       --with-crond-dir=/app/e2fsprogs/$prefix$ver/crond
     make all -j$cpu_num
-    create_app e2fsprogs $prefix$ver
-    set_current_app e2fsprogs $prefix$ver 1
+    create_app_in_tmp_and_link_it2 e2fsprogs $prefix$ver
     make install
-    cp $curdir/in/e2fsprogs/* $output/app/e2fsprogs/$prefix$ver
-    echo "" >> /app/e2fsprogs/current/readme.md
-    echo "**Last**" >> /app/e2fsprogs/current/readme.md
-    echo "$LATEST_FILE_UPDATE" >> /app/e2fsprogs/current/readme.md
-    set_current_app_clean_strip_cd e2fsprogs $prefix$ver 1
+    rm -f /app/e2fsprogs/$prefix$ver/lib/*.a
+    set_current_app_clean_strip_cd2 e2fsprogs $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "dosfstools" ]; then
@@ -1558,9 +1551,6 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "smart
     create_app smartmontools $prefix$ver
     set_current_app smartmontools $prefix$ver 1
     make install
-#    echo "" >> /app/smartmontools/current/readme.md
-#    echo "**Last**" >> /app/smartmontools/current/readme.md
-#    echo "$LATEST_FILE_UPDATE" >> /app/smartmontools/current/readme.md
     set_current_app_clean_strip_cd smartmontools $prefix$ver 1
   fi
 fi
@@ -1783,10 +1773,6 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "glib"
 #    chmod a-x $output/app/glib/$prefix$ver/lib/x86_64-linux-gnu/*so*
 #    rsync -a $output/app/glib/$prefix$ver/lib/x86_64-linux-gnu/* $output/app/glib/$prefix$ver/lib
 #    rm -r $output/app/glib/$prefix$ver/lib/x86_64-linux-gnu/
-#    rsync -a $curdir/in/glib/ $output/app/glib/$prefix$ver
-#    echo "" >> /app/glib/current/readme.md
-#    echo "**Last**" >> /app/glib/current/readme.md
-#    echo "$LATEST_FILE_UPDATE" >> /app/glib/current/readme.md
     set_current_app_clean_strip_cd glib $prefix$ver 1
   fi
 fi
@@ -4949,6 +4935,7 @@ if [ "$package" == "fs" ] || [ "$package" == "pipewire" ]; then
     ninja -C build install
 #fixme symlink to libjack.so.0
     cp $curdir/in/pipewire/mtw /app/pipewire/current
+return
     set_current_app_clean_strip_cd pipewire $prefix$ver 1
   fi
 fi
