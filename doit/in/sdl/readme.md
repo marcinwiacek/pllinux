@@ -53,3 +53,5 @@ dbus current
 pulseaudio current
 libsndfile current
 flac current
+alsa-lib current
+libvorbis current
