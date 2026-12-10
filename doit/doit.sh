@@ -4155,6 +4155,7 @@ if [ "$package" == "fs" ] || [ "$package" == "libsndfile" ]; then
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 libsndfile $prefix$ver
     make install
+    remove_duplicates_cd /app/libsndfile/$prefix$ver/share/man/man1
     set_current_app_clean_strip_cd2 libsndfile $prefix$ver 1
   fi
 fi
