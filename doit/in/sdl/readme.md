@@ -58,3 +58,4 @@ libvorbis current
 libsndio current
 opus current
 libogg current
+sndio current

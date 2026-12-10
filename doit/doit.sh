@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="libsndfile"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="sndio"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -1481,17 +1481,6 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libva
     meson install -C _build
     set_current_app_clean_strip_cd2 libva $prefix$ver 1
 #    create_dev_package2 cryptsetup $prefix$ver include lib/pkgconfig
-  fi
-fi
-if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "sndio" ]; then
-  ver="1.11.0";
-  if should_make sndio $ver; then
-    download_unpack_source https://sndio.org/sndio-$ver.tar.gz sndio sndio-$ver 1
-    ./configure --prefix=/app/sndio/$prefix$ver
-    make -j$cpu_num
-    create_app_in_tmp_and_link_it2 sndio $prefix$ver
-    make install
-    set_current_app_clean_strip_cd2 sndio $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libvdpau" ]; then
@@ -4166,9 +4155,6 @@ if [ "$package" == "fs" ] || [ "$package" == "pulseaudio" ]; then
 fi
 if [ "$package" == "fs" ] || [ "$package" == "libsndfile" ]; then
   ver="1.2.2";
-  ver="1.2.0";
-  ver="1.1.0";
-  ver="1.0.31";
   if should_make libsndfile $ver; then
     download_unpack_source https://github.com/libsndfile/libsndfile/archive/refs/tags/$ver.tar.gz libsndfile libsndfile-$ver 1
     autoreconf -vif
@@ -4225,6 +4211,18 @@ if [ "$package" == "fs" ] || [ "$package" == "libogg" ]; then
     make install
     rm /app/libogg/$prefix$ver/lib/*.a
     set_current_app_clean_strip_cd2 libogg $prefix$ver 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "sndio" ]; then
+  ver="1.11.0";
+  ver="1.10.0"; #used by sdl
+  if should_make sndio $ver; then
+    download_unpack_source https://sndio.org/sndio-$ver.tar.gz sndio sndio-$ver 1
+    ./configure --prefix=/app/sndio/$prefix$ver
+    make -j$cpu_num
+    create_app_in_tmp_and_link_it2 sndio $prefix$ver
+    make install
+    set_current_app_clean_strip_cd2 sndio $prefix$ver 1
   fi
 fi
 #---------------------------------- graphic stuff ---------------------------------------
