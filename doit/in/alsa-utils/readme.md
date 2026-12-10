@@ -17,3 +17,4 @@ share/man/man1:share/man/man7:share/man/man8
 ncursesw current
 ncurses current
 alsa-lib current
+gcclib current

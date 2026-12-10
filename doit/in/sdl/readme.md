@@ -55,3 +55,6 @@ libsndfile current
 flac current
 alsa-lib current
 libvorbis current
+libsndio current
+opus current
+libogg current
