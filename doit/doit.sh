@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="flac"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="libvorbis"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -4168,6 +4168,18 @@ if [ "$package" == "fs" ] || [ "$package" == "flac" ]; then
     create_app_in_tmp_and_link_it2 flac $prefix$ver
     cmake --install build --prefix /app/flac/$prefix$ver
     set_current_app_clean_strip_cd2 flac $prefix$ver 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "libvorbis" ]; then
+  ver="1.3.7";
+  if should_make libvorbis $ver; then
+    download_unpack_source https://github.com/xiph/vorbis/releases/download/v1.3.7/libvorbis-1.3.7.tar.xz libvorbis libvorbis-$ver 1
+    ./configure --prefix=/app/libvorbis/$prefix$ver
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 libvorbis $prefix$ver
+    make install
+    rm /app/libvorbis/$prefix$ver/lib/*.a
+    set_current_app_clean_strip_cd2 libvorbis $prefix$ver 1
   fi
 fi
 #---------------------------------- graphic stuff ---------------------------------------
