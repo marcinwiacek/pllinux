@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="alsa-utils"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="pulseaudio"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -4903,6 +4903,21 @@ if [ "$package" == "fs" ] || [ "$package" == "pipewire" ]; then
 #fixme symlink to libjack.so.0
     cp $curdir/in/pipewire/* /app/pipewire/current
     set_current_app_clean_strip_cd pipewire $prefix$ver 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "pulseaudio" ]; then
+  ver="17.0";
+  if should_make pulseaudio $ver; then
+#libsndfile-dev
+#libtdb-dev
+#doxygen
+    download_unpack_source https://freedesktop.org/software/pulseaudio/releases/pulseaudio-17.0.tar.xz  pulseaudio  pulseaudio-$ver 1
+    meson setup -Dprefix=/app/pulseaudio/$prefix$ver --buildtype release build -Dbashcompletiondir=/app/pulseaudio/$prefix$ver/completion/bash \
+      -Dudevrulesdir=/app/pulseaudio/$prefix$ver/udev -Dzshcompletiondir=/app/pulseaudio/$prefix$ver/completion/zsh
+    ninja -C build
+    create_app_in_tmp_and_link_it2 pulseaudio $prefix$ver
+    ninja -C build install
+    set_current_app_clean_strip_cd2 pulseaudio $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "yyjson" ]; then
