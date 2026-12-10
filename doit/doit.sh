@@ -4913,7 +4913,8 @@ if [ "$package" == "fs" ] || [ "$package" == "pulseaudio" ]; then
 #doxygen
     download_unpack_source https://freedesktop.org/software/pulseaudio/releases/pulseaudio-17.0.tar.xz  pulseaudio  pulseaudio-$ver 1
     meson setup -Dprefix=/app/pulseaudio/$prefix$ver --buildtype release build -Dbashcompletiondir=/app/pulseaudio/$prefix$ver/completion/bash \
-      -Dudevrulesdir=/app/pulseaudio/$prefix$ver/udev -Dzshcompletiondir=/app/pulseaudio/$prefix$ver/completion/zsh
+      -Dudevrulesdir=/app/pulseaudio/$prefix$ver/udev -Dzshcompletiondir=/app/pulseaudio/$prefix$ver/completion/zsh \
+      -Dlibdir=lib
     ninja -C build
     create_app_in_tmp_and_link_it2 pulseaudio $prefix$ver
     ninja -C build install
