@@ -49,3 +49,7 @@ libva current
 bzip2 current
 libvdpau current
 pipewire current
+dbus current
+pulseaudio current
+libsndfile current
+flac current

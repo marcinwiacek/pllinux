@@ -4163,7 +4163,7 @@ if [ "$package" == "fs" ] || [ "$package" == "flac" ]; then
   ver="1.5.0";
   if should_make flac $ver; then
     download_unpack_source https://github.com/xiph/flac/releases/download/1.5.0/flac-1.5.0.tar.xz flac flac-$ver 1
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
     cmake --build build
     create_app_in_tmp_and_link_it2 flac $prefix$ver
     cmake --install build --prefix /app/flac/$prefix$ver
