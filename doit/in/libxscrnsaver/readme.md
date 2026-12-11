@@ -6,3 +6,6 @@ X11 Screen Saver extension client library.
 
 **License**
 MIT
+
+**Man**
+share/man/man3

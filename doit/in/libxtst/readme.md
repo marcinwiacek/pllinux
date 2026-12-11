@@ -6,3 +6,6 @@ Xlib-based library for XTEST & RECORD extensions.
 
 **License**
 See COPYING
+
+**Man**
+share/man/man3

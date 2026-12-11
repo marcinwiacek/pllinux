@@ -6,3 +6,6 @@ Xlib-based library for the XFree86-VidMode X extension.
 
 **License**
 MIT
+
+**Man**
+share/man/man3

@@ -10,5 +10,8 @@ MIT
 **Deps**
 zlib current
 
+**PATH**
+bin
+
 **Current**
 yes

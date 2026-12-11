@@ -7,6 +7,12 @@ X Pixmap (XPM) image file format library.
 **License**
 See COPYING
 
+**PATH**
+bin
+
+**Man**
+share/man/man1:share/man/man3
+
 **Deps**
 libxt current
 libxext current

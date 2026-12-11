@@ -6,3 +6,6 @@ LibX11-based library for the X Resize, Rotate and Reflection extension.
 
 **License**
 MIT
+
+**Man**
+share/man/man3
