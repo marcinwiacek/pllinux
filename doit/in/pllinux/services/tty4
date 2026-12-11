@@ -1,0 +1,10 @@
+# terminal 4
+
+type = process
+command = /app/busybox/current/bin/busybox getty -l /app/busybox/current/bin/login 115200 tty4
+restart = true
+termsignal = HUP
+smooth-recovery = true
+log-type = buffer
+
+after = syslogd

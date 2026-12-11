@@ -14,6 +14,10 @@ recovery
 tty1
 tty2
 tty3
+tty4
+tty5
+tty6
+tty7
 crond
 syslogd
 

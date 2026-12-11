@@ -2,3 +2,8 @@ root:x:0:
 user:x:1000:
 user2:x:1001:
 user3:x:1002:
+pllinuxhost:x:10000:
+messagebus:x:1003:
+audio:x:1004:
+pulse:x:1005:
+pulse-access:x:1006:

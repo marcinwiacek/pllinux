@@ -43,7 +43,8 @@ echo ':env:M::#!/usr/bin/env::/app/pllinux/current/scripts/shebang.sh:' > regist
 echo ':sh:M::#!/bin/sh::/app/busybox/current/bin/sh:' > register
 echo ':sh2:M::#! /bin/sh::/app/busybox/current/bin/sh:' > register # in MC binary, but don't enable, because strange things happen
 echo ':perl1:M::#!/usr/bin/perl::/app/perl/current/bin/perl:' > register
-echo ':perl2:M::#!/usr/local/bin/perl::/app/perl/current/bin/perl:' > register
+echo ':perl2:M::#! /usr/bin/perl::/app/perl/current/bin/perl:' > register
+echo ':perl3:M::#!/usr/local/bin/perl::/app/perl/current/bin/perl:' > register
 
 # allow propagating /mnt mount into bwrap sandboxes
 /app/util-linux/current/bin/mount --make-shared /mnt
