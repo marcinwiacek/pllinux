@@ -7,6 +7,12 @@ HEIF and AVIF file format decoder and encoder.
 **License**
 library - LGPL3, the sample applications and the Go and C++ wrappers - MIT.
 
+**PATH**
+bin
+
+**Man**
+share/man/man1
+
 **Deps**
 libtiff current
 libjpeg-turbo current
