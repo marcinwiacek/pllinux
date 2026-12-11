@@ -10,6 +10,12 @@ See COPYING
 **Current**
 yes
 
+**PATH**
+bin
+
+**Man**
+share/man/man1
+
 **Deps**
 libudev-zero current
 libevdev current
