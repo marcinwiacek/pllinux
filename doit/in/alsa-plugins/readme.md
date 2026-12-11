@@ -6,3 +6,6 @@ Plugins from Advanced Linux Sound Architecture (ALSA) project
 
 **License**
 GPL2
+
+**alsa-plugins**
+share/alsa/alsa.conf.d

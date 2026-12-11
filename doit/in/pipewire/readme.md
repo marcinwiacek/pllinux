@@ -7,6 +7,9 @@ Low-latency, graph-based processing engine for audio and video devices (handling
 **License**
 MIT
 
+**alsa-plugins**
+share/alsa/alsa.conf.d
+
 **Deps**
 dbus current
 libselinux current

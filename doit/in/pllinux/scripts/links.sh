@@ -23,6 +23,9 @@ for APP_NAME in $APP_LIST; do
       elif [ "$line" = "**X11-modules**" ]; then
         sectionprocess=1
         destpath="etc/x11/modules"
+      elif [ "$line" = "**alsa-plugins**" ]; then
+        sectionprocess=1
+        destpath="etc/alsa"
       elif [ "$line" = "**Vulkan-modules**" ]; then
         sectionprocess=1
         destpath="etc/vulkan"

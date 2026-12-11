@@ -108,6 +108,8 @@ fi
 /app/busybox/current/bin/chmod a+rwx /dev/dri
 /app/busybox/current/bin/chmod a+rwx /dev/dri/card0
 /app/busybox/current/bin/chmod a+rwx /dev/dri/renderD128
+/app/busybox/current/bin/chmod a+rwx /dev/snd
+/app/busybox/current/bin/chmod a+rw /dev/snd/*
 
 # sound
 /app/alsa-utils/current/sbin/alsactl init

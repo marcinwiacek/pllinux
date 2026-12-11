@@ -186,6 +186,9 @@ Readme.md is semi-text file with some elements, for example:
     **Vulkan-modules**
     share/vulkan.orig
 
+    **alsa-plugins**
+    share/alsa
+
     **Deps**
     glibc current
     zstd current
