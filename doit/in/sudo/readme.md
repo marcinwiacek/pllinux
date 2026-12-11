@@ -6,3 +6,8 @@ Running commands with root or other user privileges.
 
 **License**
 ISC-style license
+
+**Deps**
+openssl current
+libxcrypt current
+zlib current
