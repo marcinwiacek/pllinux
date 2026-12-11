@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="sndio"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="isl"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -1170,7 +1170,7 @@ if [ "$package" == "fs" ] || [ "$package" == "isl" ]; then
     # click on snapshot (tar.gz)
     download_unpack_source https://repo.or.cz/isl.git/snapshot/6c2b19a.tar.gz isl isl-6c2b19a 1
     ./autogen.sh
-    ./configure --prefix=/app/isl/$prefix$ver
+    ./configure --prefix=/app/isl/$prefix$ver --disable-static
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 isl $prefix$ver
     make install
@@ -1181,7 +1181,7 @@ if [ "$package" == "fs" ] || [ "$package" == "mpfr" ]; then
   ver="4.2.2";
   if should_make mpfr $ver; then
     download_unpack_source https://www.mpfr.org/mpfr-current/mpfr-$ver.tar.xz mpfr mpfr-$ver 1
-    ./configure --prefix=/app/mpfr/$prefix$ver
+    ./configure --prefix=/app/mpfr/$prefix$ver --disable-static
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 mpfr $prefix$ver
     make install
@@ -2445,6 +2445,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libjx
     cmake --build build -- -j$cpu_num
     create_app_in_tmp_and_link_it2 libjxl $prefix$ver
     cmake --install build
+    rm /app/libjxl/$prefix$ver/lib/*.a
     set_current_app_clean_strip_cd2 libjxl $prefix$ver 1
     create_dev_package2 libjxl $prefix$ver include lib/pkgconfig
   fi
@@ -3883,13 +3884,13 @@ fi
 if [ "$package" == "fs" ] || [ "$package" == "libseccomp" ]; then
   ver="2.6.1";
   if should_make libseccomp $ver; then
-    download_unpack_source https://github.com/seccomp/libseccomp/archive/refs/tags/v2.6.1.tar.gz  libseccomp  libseccomp-$ver 1
+    download_unpack_source https://github.com/seccomp/libseccomp/archive/refs/tags/v$ver.tar.gz  libseccomp  libseccomp-$ver 1
     ./autogen.sh
-    ./configure --prefix=/app/libseccomp/current
+    ./configure --prefix=/app/libseccomp/$prefix$ver --disable-static
     make -j$cpu_num
-    create_app_in_tmp_and_link_it libseccomp $prefix$ver
+    create_app_in_tmp_and_link_it2 libseccomp $prefix$ver
     make install
-    set_current_app_clean_strip_cd libseccomp $prefix$ver 1
+    set_current_app_clean_strip_cd2 libseccomp $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "dav1d" ]; then
@@ -4134,6 +4135,7 @@ if [ "$package" == "fs" ] || [ "$package" == "pipewire" ]; then
     ninja -C build install
 #fixme symlink to libjack.so.0
     cp $curdir/in/pipewire/* /app/pipewire/current
+    rm /app/pipewire/current/lib/*.a
     set_current_app_clean_strip_cd pipewire $prefix$ver 1
   fi
 fi
@@ -4192,12 +4194,12 @@ fi
 if [ "$package" == "fs" ] || [ "$package" == "opus" ]; then
   ver="1.6.1";
   if should_make opus $ver; then
-    download_unpack_source https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz opus opus-$ver 1
-    ./configure --prefix=/app/opus/$prefix$ver
+    download_unpack_source https://downloads.xiph.org/releases/opus/opus-$ver.tar.gz opus opus-$ver 1
+    ./configure --prefix=/app/opus/$prefix$ver --disable-static
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 opus $prefix$ver
     make install
-    rm /app/opus/$prefix$ver/lib/*.a
+#    rm /app/opus/$prefix$ver/lib/*.a
     set_current_app_clean_strip_cd2 opus $prefix$ver 1
   fi
 fi
@@ -4514,6 +4516,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "bison
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 bison $prefix$ver
     make install
+    rm -r -f /app/bison/$prefix$ver/lib # only one a file, disable-static doesn't work?
     set_current_app_clean_strip_cd2 bison $prefix$ver 1
 #    create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
   fi
@@ -4527,6 +4530,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "flex"
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 flex $prefix$ver
     make install
+    rm /app/flex/$prefix$ver/lib/*.a # disable-static doesn't work?
     mv /app/flex/$prefix$ver/share/doc/flex/COPYING /app/flex/$prefix$ver
     set_current_app_clean_strip_cd2 flex $prefix$ver 1
 #    create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
