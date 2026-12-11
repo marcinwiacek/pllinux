@@ -2250,8 +2250,8 @@ $4
 EOF
     IFS=",";
     for modname in $DEPENDS_LIST; do
-      RETVAL= "$RETVAL $listnr "
-      RETVAL= "$RETVAL \"depends from $modname - go to $modname\" "
+      RETVAL="$RETVAL $listnr "
+      RETVAL="$RETVAL \"depends from $modname - go to $modname\" "
       COMMANDVAL="${COMMANDVAL}$modname\n"
       listnr=$(($listnr+1))
     done
@@ -2278,36 +2278,42 @@ EOF
 }
 
 kernel_module() {
-  LINE2X=${1##*/}
-  LINE2X=${LINE2X%%.ko.xz*}
-  LINE2X=${LINE2X//-/_} # a little bit tricky
-
-  BLACK=""
-  if [ -e "${DIR}etc/modprobe.d/blacklist" ]; then
-    BLACK=$(cat ${DIR}etc/modprobe.d/blacklist)
-  fi
-  ISBLACK=0
-  case $BLACK in
-    *blacklist\ ${LINE2X}*)
-    ISBLACK=1
-  esac
-
-  ISSTARTED=$2
-
-  DEPENDS=""
-  MODULEDESCRIPTION=""
-  while read -r line2; do
-    case $line2 in
-    description*) MODULEDESCRIPTION="\n\n$line2\n" ;;
-    depends*) if [ "$line2" != "depends:" ]; then
-      DEPENDS=$line2;
-      #MODULEDESCRIPTION="$MODULEDESCRIPTION\n$line2\n";
-      fi ;;
-    parm*) MODULEDESCRIPTION="$MODULEDESCRIPTION\n$line2" ;;
-    esac
-  done <<< $(modinfo $1)
+  SINGLE_MOD_NAME=$1
 
   while true; do
+    LINE2X=${SINGLE_MOD_NAME##*/}
+    LINE2X=${LINE2X%%.ko.xz*}
+    LINE2X=${LINE2X//-/_} # a little bit tricky
+
+    BLACK=""
+    if [ -e "${DIR}etc/modprobe.d/blacklist" ]; then
+      BLACK=$(cat ${DIR}etc/modprobe.d/blacklist)
+    fi
+    ISBLACK=0
+    case $BLACK in
+      *blacklist\ ${LINE2X}*)
+      ISBLACK=1
+    esac
+
+      IS_LOADED=$(lsmod 2>&1)
+    ISSTARTED=0
+    case $IS_LOADED in
+      *$LINE2X*) ISSTARTED=1
+    esac
+
+    DEPENDS=""
+    MODULEDESCRIPTION=""
+    while read -r line2; do
+      case $line2 in
+      description*) MODULEDESCRIPTION="\n\n$line2\n" ;;
+      depends*) if [ "$line2" != "depends:" ]; then
+        DEPENDS=$line2;
+        #MODULEDESCRIPTION="$MODULEDESCRIPTION\n$line2\n";
+        fi ;;
+      parm*) MODULEDESCRIPTION="$MODULEDESCRIPTION\n$line2" ;;
+      esac
+    done <<< $(modinfo $1)
+
     if [ "$ISSTARTED" = "1" ]; then
       get_value_from_conf_file "KERNEL_MODULES_START" ""
       IFS=":"
@@ -2318,7 +2324,7 @@ EOF
         if [ "$SERVICE_PARAMS" != "" ]; then
           SERVICE_PARAMS=" Started with params \"$SERVICE_PARAMS\"";
         fi
-        if [ "$modname" = "$1" ]; then
+        if [ "$modname" = "$SINGLE_MOD_NAME" ]; then
           break
         fi
       done
@@ -2327,12 +2333,12 @@ EOF
       kernel_module_list "$ISSTARTED" "$ISBLACK" "$LINE2X" "$DEPENDS" "$LINE2X"
 
       abc=$(echo dialog --stdout --backtitle \"PLLinux\\kernel modules\\module $LINE2X\" --cancel-label "Back" \
-         --menu \"Linux kernel module $1.$SERVICE_PARAMS\n\n$MODULEDESCRIPTION\" 0 0 8 \
+         --menu \"Linux kernel module $SINGLE_MOD_NAME.$SERVICE_PARAMS\n\n$MODULEDESCRIPTION\" 0 0 8 \
          $RETVAL)
     else
       kernel_module_list "$ISSTARTED" "$ISBLACK" "$LINE2X" "$DEPENDS" "$LINE2X"
       abc=$(echo dialog --stdout --backtitle \"PLLinux\\kernel modules\\module $LINE2X\" --cancel-label "Back" \
-         --menu \"Linux kernel module $1.\n\n$MODULEDESCRIPTION\" 0 0 8 \
+         --menu \"Linux kernel module $SINGLE_MOD_NAME.\n\n$MODULEDESCRIPTION\" 0 0 8 \
          $RETVAL)
     fi
     cmd=$(eval $abc)
@@ -2342,7 +2348,7 @@ EOF
     case $cmd in
       1) #dialog --backtitle "PLLinux\kernel modules\module $LINE2X\info (modinfo)" --msgbox "$(modinfo $1)" 100 90 ;;
          clear
-         modinfo $1 | less ;;
+         modinfo $SINGLE_MOD_NAME | less ;;
       2) cmd2=""
          case $MODULEDESCRIPTION in
            *parm*) 
@@ -2353,14 +2359,14 @@ EOF
                          get_value_from_conf_file "KERNEL_MODULES_START" ""
                 NEW_VALUE="$CONF_FILE_VALUE"
                 if [ "$NEW_VALUE" != "" ]; then NEW_VALUE="$NEW_VALUE:"; fi
-                change_value_in_conf_file "KERNEL_MODULES_START" "$NEW_VALUE$1 $cmd2"
+                change_value_in_conf_file "KERNEL_MODULES_START" "$NEW_VALUE$SINGLE_MOD_NAME $cmd2"
 
            MSG="$(modprobe $1 $cmd2 2>&1)"
            IS_LOADED=$(lsmod 2>&1)
            case $IS_LOADED in
              *${LINE2X}*)
                 ISSTARTED=1 ;;
-             *) MSG="Module $1 scheduled for start on system start. Currently not started. Below modprobe output\n\n$MSG"
+             *) MSG="Module $SINGLE_MOD_NAME scheduled for start on system start. Currently not started. Below modprobe output\n\n$MSG"
            esac
            if [ "$MSG" != "" ]; then
              dialog --backtitle "PLLinux\kernel modules\module $LINE2X\start (modprobe)" --msgbox "$MSG" 100 90
@@ -2374,7 +2380,7 @@ EOF
            IFS=" " read -r SERVICE_NAME SERVICE_PARAMS << EOF
 ${modname}
 EOF
-           if [ "$SERVICE_NAME" != "$1" ]; then
+           if [ "$SERVICE_NAME" != "$SINGLE_MOD_NAME" ]; then
              if [ "$NEW_VALUE" != "" ]; then NEW_VALUE="$NEW_VALUE:"; fi
              NEW_VALUE="$NEW_VALUE$modname"
            fi
@@ -2398,7 +2404,7 @@ EOF
            IS_LOADED=$(lsmod 2>&1)
            case $IS_LOADED in
              *${LINE2X}*)
-                MSG="Module $1 removed from start on system start. Currently not stopped. Below modprobe output\n\n$MSG" ;;
+                MSG="Module $SINGLE_MOD_NAME removed from start on system start. Currently not stopped. Below modprobe output\n\n$MSG" ;;
              *) ISSTARTED=0
            esac
            if [ "$MSG" != "" ]; then 
@@ -2441,7 +2447,7 @@ EOF
                             LINE4X=${LINE4X%%.ko.xz*}
                             LINE4X=${LINE4X//-/_} # a little bit tricky
                             case $LINE4X in
-                              $line) echo found $line3 >> /tmp/xyz
+                              $line) SINGLE_MOD_NAME=$line3
                             esac
                           done <<< $PARAMS
                         fi
