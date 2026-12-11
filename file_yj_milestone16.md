@@ -59,6 +59,15 @@ But challenges are connected also with performance - how to force gcc and other 
 
 # Sound
 
+1. ALSA
+2. Jack
+3. PulseAudio
+4. Pipewire
+
+and others.
+
+A lot is showing, that modern Linux needs just ALSA (to communicate with kernel modules) and Pipewire (which should reimplement or replace Jack and PulseAudio).
+
 # CPU microcode
 
 [Prev page](file_yk_tp_release_notes.md) [Next page]
