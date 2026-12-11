@@ -2252,7 +2252,7 @@ EOF
     for modname in $DEPENDS_LIST; do
       RETVAL="$RETVAL $listnr "
       RETVAL="$RETVAL \"depends from $modname - go to $modname\" "
-      COMMANDVAL="${COMMANDVAL}$modname\n"
+      COMMANDVAL="${COMMANDVAL}${modname//-/_}\n"
       listnr=$(($listnr+1))
     done
     IFS=$IFSORIG;
@@ -2266,7 +2266,7 @@ EOF
           for modname in $MODULE_DEPENDED; do
             RETVAL="$RETVAL $listnr "
             RETVAL="$RETVAL \"used by $modname - go to $modname\" "
-            COMMANDVAL="${COMMANDVAL}$modname\n"
+            COMMANDVAL="${COMMANDVAL}${modname//-/_}\n"
             listnr=$(($listnr+1))
           done
           IFS=$IFSORIG;
@@ -2312,7 +2312,7 @@ kernel_module() {
         fi ;;
       parm*) MODULEDESCRIPTION="$MODULEDESCRIPTION\n$line2" ;;
       esac
-    done <<< $(modinfo $1)
+    done <<< $(modinfo $SINGLE_MOD_NAME)
 
     if [ "$ISSTARTED" = "1" ]; then
       get_value_from_conf_file "KERNEL_MODULES_START" ""
@@ -2333,12 +2333,12 @@ EOF
       kernel_module_list "$ISSTARTED" "$ISBLACK" "$LINE2X" "$DEPENDS" "$LINE2X"
 
       abc=$(echo dialog --stdout --backtitle \"PLLinux\\kernel modules\\module $LINE2X\" --cancel-label "Back" \
-         --menu \"Linux kernel module $SINGLE_MOD_NAME.$SERVICE_PARAMS\n\n$MODULEDESCRIPTION\" 0 0 8 \
+         --menu \"Linux kernel module $SINGLE_MOD_NAME.$SERVICE_PARAMS\n\n$MODULEDESCRIPTION\" 0 0 20 \
          $RETVAL)
     else
       kernel_module_list "$ISSTARTED" "$ISBLACK" "$LINE2X" "$DEPENDS" "$LINE2X"
       abc=$(echo dialog --stdout --backtitle \"PLLinux\\kernel modules\\module $LINE2X\" --cancel-label "Back" \
-         --menu \"Linux kernel module $SINGLE_MOD_NAME.\n\n$MODULEDESCRIPTION\" 0 0 8 \
+         --menu \"Linux kernel module $SINGLE_MOD_NAME.\n\n$MODULEDESCRIPTION\" 0 0 20 \
          $RETVAL)
     fi
     cmd=$(eval $abc)
