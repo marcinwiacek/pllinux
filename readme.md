@@ -71,6 +71,7 @@ banks or telecommunication providers) and various gaps in current builds are con
 
 **Important dates**
 
+  * 11 Dec 2026 - first sound (with ALSA, Pipewire still not ready)
   * 1 Dec 2026 - first packages preparation inside system (bash, pciutils)
   * 29 Nov 2026 - first public ISO released
   * 27 Nov 2026 - first compiling bigger app inside system
