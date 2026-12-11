@@ -2118,13 +2118,13 @@ single_service() {
     if [ $? = 0 ]; then
       case $cmd in
       1) cmd2=$(dinitctl restart $1)
-         dialog --msgbox "$cmd2" 10 30 ;;
+         dialog --msgbox "$cmd2" 20 100 ;;
       2) cmd2=$(dinitctl stop $1)
-         dialog --msgbox "$cmd2" 10 30
+         dialog --msgbox "$cmd2" 20 100
          get_value_from_conf_file SERVICES_STOP ""
          change_value_in_conf_file SERVICES_STOP "$CONF_FILE_VALUE:$1" ;;
       3) cmd2=$(dinitctl start $1)
-         dialog --msgbox "$cmd2" 10 30
+         dialog --msgbox "$cmd2" 20 100
          get_value_from_conf_file SERVICES_STOP ""
          NEW_VALUE=""
          IFS=":"
@@ -2135,7 +2135,7 @@ single_service() {
          done
          change_value_in_conf_file SERVICES_STOP "$NEW_VALUE" ;;
       4) cmd2=$(dinitctl catlog $1)
-         dialog --msgbox "$cmd2" 10 30 ;;
+         dialog --msgbox "$cmd2" 20 100 ;;
       5) FNAME=""
          if [ -f "/log/daemon_services" ]; then FNAME="/log/daemon_services"; fi
          if [ -f "/log/tmp/daemon_services" ]; then FNAME="/log/tmp/daemon_services"; fi
@@ -2187,7 +2187,7 @@ services() {
   fi
   while true; do
     abc=$(echo dialog --stdout --backtitle \"PLLinux\\background services\" --cancel-label \"Back\" --item-help \
-       --menu \"Services support is provided by dinit package\" 0 0 8 \
+       --menu \"Services support is provided by dinit package\" 0 0 16 \
        $(services_list))
     cmd=$(eval $abc)
     if [ $? = 0 ]; then

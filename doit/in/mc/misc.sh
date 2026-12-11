@@ -34,7 +34,7 @@ do_view_action() {
         while true; do
           FNAME2=$(readlink ${FNAME})
           if [ "$FNAME2" != "" ]; then
-            echo "$FNAME: symbolic link to $FNAME2"
+            echo "$FNAME: symlink to $FNAME2"
             NEW_PATH=${FNAME2%/*}
             if [ "$NEW_PATH" != "$FNAME2" ]; then
               cd $NEW_PATH
@@ -46,10 +46,14 @@ do_view_action() {
             break
           fi
         done
+        file "${FNAME}"
         if [ "${filetype}" = "so" ]; then
-          file "${FNAME}" && nm -C -D "${FNAME}" 2>&1
+          OUT=$(nm -C -D "${FNAME}" 2>&1)
         else
-          file "${FNAME}" && nm -C "${FNAME}" 2>&1
+          OUT=$(nm -C "${FNAME}" 2>&1)
+        fi
+        if [ "$OUT" != "nm: ${FNAME}: no symbols" ]; then
+          echo "$OUT"
         fi
         ;;
     dylib)
