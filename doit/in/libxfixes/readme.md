@@ -6,3 +6,6 @@ Xlib-based library for the XFIXES Extension.
 
 **License**
 MIT
+
+**Man**
+share/man/man3

@@ -6,3 +6,6 @@ X11 authorisation library
 
 **License**
 MIT Open Group variant
+
+**Man**
+share/man/man3

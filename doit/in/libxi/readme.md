@@ -6,3 +6,6 @@ Library for the X Input Extension.
 
 **License**
 MIT
+
+**Man**
+share/man/man3

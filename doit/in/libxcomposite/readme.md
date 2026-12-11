@@ -6,3 +6,6 @@ Xlib-based client library for the X11 Composite extension.
 
 **License**
 MIT
+
+**Man**
+share/man/man3

@@ -6,3 +6,6 @@ Font rendering library, using libfreetype, libX11 and the X Render extension to 
 
 **License**
 MIT
+
+**Man**
+share/man/man3

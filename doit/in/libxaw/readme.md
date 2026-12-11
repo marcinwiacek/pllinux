@@ -6,3 +6,6 @@ X Athena Widget Set
 
 **License**
 MIT Open Group variant
+
+**Man**
+share/man/man3

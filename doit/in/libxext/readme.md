@@ -6,3 +6,6 @@ Xlib-based library for common extensions to the X11 protocol.
 
 **License**
 MIT Open Group variant.
+
+**Man**
+share/man/man3

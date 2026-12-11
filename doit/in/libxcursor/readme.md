@@ -6,3 +6,6 @@ Xlib-based Cursor management library
 
 **License**
 MIT
+
+**Man**
+share/man/man3

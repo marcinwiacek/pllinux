@@ -6,3 +6,6 @@ API for Xinerama extension to X11 Protocol.
 
 **License**
 MIT
+
+**Man**
+share/man/man3
