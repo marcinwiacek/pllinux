@@ -10,4 +10,4 @@ Parsing AsciiDoc® into a document model and converting it to output formats (HT
 bin
 
 **Man**
-man
+man1

@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="sudo"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="dbus"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -3381,6 +3381,7 @@ if [ "$package" == "fs" ] || [ "$package" == "xlibre-xserver" ]; then
 #libxkbfile-dev xfont2* libxcvt-dev
   ver="25.1.9";
   ver="25.2.3";
+  ver="25.2.4";
   if should_make xlibre-xserver $ver; then
     download_unpack_source https://github.com/X11Libre/xserver/archive/refs/tags/xlibre-xserver-$ver.tar.gz xlibre-xserver xserver-xlibre-xserver-$ver 1
     #don't forget to make sync with xwayland
@@ -3393,6 +3394,8 @@ if [ "$package" == "fs" ] || [ "$package" == "xlibre-xserver" ]; then
     sed -i "s/\/bin\/sh/\/app\/busybox\/current\/bin\/sh/" os/utils.c
     ninja -C _build
     create_app_in_tmp_and_link_it2 xlibre-xserver $prefix$ver
+    rm -r -f /app/xlibre-xserver/current
+    ln -s /app/xlibre-xserver/$prefix$ver /app/xlibre-xserver/current
     ninja -C _build install
     set_current_app_clean_strip_cd2 xlibre-xserver $prefix$ver 1
     cp $curdir/in/xlibre-xserver/win /app/xlibre-xserver/$prefix$ver
@@ -3946,6 +3949,8 @@ if [ "$package" == "fs" ] || [ "$package" == "dbus" ]; then
     ninja -C build
     create_app_in_tmp_and_link_it dbus $prefix$ver
     ninja -C build install
+    mkdir /app/dbus/current/service
+    cp $curdir/in/dbus/service/dbus /app/dbus/current/service
     set_current_app_clean_strip_cd dbus $prefix$ver 1
   fi
 fi
@@ -4498,8 +4503,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "ascii
     set_current_app asciidoctor $prefix$ver 1
     rsync -a bin/ /app/asciidoctor/$prefix$ver/bin
     rsync -a lib/ /app/asciidoctor/$prefix$ver/lib
-    rsync -a man/ /app/asciidoctor/$prefix$ver/man
-    rm /app/asciidoctor/$prefix$ver/man/*.adoc
+    rsync -a man/ /app/asciidoctor/$prefix$ver/man1
+    rm /app/asciidoctor/$prefix$ver/man1/*.adoc
     set_current_app_clean_strip_cd asciidoctor $prefix$ver 1
   fi
 fi
