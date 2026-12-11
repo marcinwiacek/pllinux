@@ -2212,34 +2212,37 @@ EOF
 }
 
 kernel_module_list() {
-  echo " 1 "
-  echo \"info \(modinfo\)\"
+  RETVAL=" 1 "
+  RETVAL="$RETVAL \"info \(modinfo\)\" "
   if [ "$1" = "1" ]; then
-    echo " 3 "
+    RETVAL="$RETVAL 3 "
 
     IFS=":"
     for MOD_NAME in $REMOVE_MODULE_BLACK_LIST; do
       if [ $MOD_NAME = $3 ]; then
-        echo \"don\'t load after system restart \(won\'t be stopped now because can hang system\)\"
+        RETVAL="$RETVAL \"don\'t load after system restart \(won\'t be stopped now because can hang system\)\" "
         break
        fi
     done
     IFS=$IFSORIG
 
     if [ $MOD_NAME != $3 ]; then
-      echo \"stop and don\'t load after system restart \(modprobe -r\)\"
+      RETVAL="$RETVAL \"stop and don\'t load after system restart \(modprobe -r\)\" "
     fi
   else
-    echo " 2 "
-    echo \"start and load after system restart \(modprobe\)\" 
+    RETVAL="$RETVAL 2 "
+    RETVAL="$RETVAL \"start and load after system restart \(modprobe\)\" "
   fi
   if [ "$2" = "0" ]; then
-    echo " 4 "
-    echo \"blacklist module to prevent starting\"
+    RETVAL="$RETVAL 4 "
+    RETVAL="$RETVAL \"blacklist module to prevent starting\" "
   else
-    echo " 5 "
-    echo \"remove module from blacklist\"
+    RETVAL="$RETVAL 5 "
+    RETVAL="$RETVAL \"remove module from blacklist\" "
   fi
+
+  COMMANDVAL=""
+
   listnr=6
   if [ "$4" != "" ]; then
     IFS=" " read -r DEPENDS_NAME DEPENDS_LIST << EOF
@@ -2247,8 +2250,9 @@ $4
 EOF
     IFS=",";
     for modname in $DEPENDS_LIST; do
-      echo " $listnr "
-      echo \"depends from $modname - go to $modname\"
+      RETVAL= "$RETVAL $listnr "
+      RETVAL= "$RETVAL \"depends from $modname - go to $modname\" "
+      COMMANDVAL="${COMMANDVAL}$modname\n"
       listnr=$(($listnr+1))
     done
     IFS=$IFSORIG;
@@ -2260,13 +2264,17 @@ EOF
     case $MODULE_NAME in
       $5) IFS=",";
           for modname in $MODULE_DEPENDED; do
-            echo " $listnr "
-            echo \"used by $modname - go to $modname\"
+            RETVAL="$RETVAL $listnr "
+            RETVAL="$RETVAL \"used by $modname - go to $modname\" "
+            COMMANDVAL="${COMMANDVAL}$modname\n"
             listnr=$(($listnr+1))
           done
           IFS=$IFSORIG;
     esac
   done <<< $(lsmod)
+
+    COMMANDVAL=$(echo -e $COMMANDVAL)
+
 }
 
 kernel_module() {
@@ -2316,13 +2324,16 @@ EOF
       done
 
       IFS=$IFSORIG
+      kernel_module_list "$ISSTARTED" "$ISBLACK" "$LINE2X" "$DEPENDS" "$LINE2X"
+
       abc=$(echo dialog --stdout --backtitle \"PLLinux\\kernel modules\\module $LINE2X\" --cancel-label "Back" \
          --menu \"Linux kernel module $1.$SERVICE_PARAMS\n\n$MODULEDESCRIPTION\" 0 0 8 \
-         $(kernel_module_list "$ISSTARTED" "$ISBLACK" "$LINE2X" "$DEPENDS" "$LINE2X"))
+         $RETVAL)
     else
+      kernel_module_list "$ISSTARTED" "$ISBLACK" "$LINE2X" "$DEPENDS" "$LINE2X"
       abc=$(echo dialog --stdout --backtitle \"PLLinux\\kernel modules\\module $LINE2X\" --cancel-label "Back" \
          --menu \"Linux kernel module $1.\n\n$MODULEDESCRIPTION\" 0 0 8 \
-         $(kernel_module_list "$ISSTARTED" "$ISBLACK" "$LINE2X" "$DEPENDS" "$LINE2X"))
+         $RETVAL)
     fi
     cmd=$(eval $abc)
     if [ $? != 0 ]; then
@@ -2407,6 +2418,43 @@ EOF
           done < ${DIR}etc/modprobe.d/blacklist
           ISBLACK=0
           ;;
+       *) listnr=6
+       echo ${COMMANDVAL} >> /tmp/one
+      IFS=$IFSORIG
+          while read -r line; do
+            if [ "$cmd" = "$listnr" ]; then
+            echo searching $line >> /tmp/xyz
+              APP_LIST=$(${DIR}app/busybox/current/bin/ls ${DIR}app)
+              for APP_NAME in $APP_LIST; do
+                if [ -e "${DIR}app/${APP_NAME}/current/readme.md" ]; then
+                  sectionModules=0
+                  while read -r line2; do
+                    if [ "$line2" = "**Modules**" ]; then
+                      sectionModules=1
+                    elif [ "$sectionModules" = 1 ]; then
+                      IFS=":"
+                      for folder in $line2; do
+                        if [ -d "${DIR}app/${APP_NAME}/current/$folder" ]; then
+                          PARAMS=$(find ${DIR}app/${APP_NAME}/current/$folder -type f -name \*.ko.xz)
+                          while read -r line3; do
+                            LINE4X=${line3##*/}
+                            LINE4X=${LINE4X%%.ko.xz*}
+                            LINE4X=${LINE4X//-/_} # a little bit tricky
+                            case $LINE4X in
+                              $line) echo found $line3 >> /tmp/xyz
+                            esac
+                          done <<< $PARAMS
+                        fi
+                      done
+                      break
+                    fi
+                  done < "${DIR}app/${APP_NAME}/current/readme.md"
+                fi
+              done
+              break
+            fi
+            listnr=$(($listnr+1))
+          done <<< ${COMMANDVAL}
       esac
   done
 }
