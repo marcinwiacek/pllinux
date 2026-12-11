@@ -6,3 +6,6 @@ Client-side C library implementing SSH2 protocol.
 
 **License**
 See COPYING
+
+**Man**
+share/man/man3
