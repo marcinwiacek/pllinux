@@ -2213,25 +2213,25 @@ EOF
 
 kernel_module_list() {
   RETVAL=" 1 "
-  RETVAL="$RETVAL \"info \(modinfo\)\" "
+  RETVAL="$RETVAL \"info (modinfo)\" "
   if [ "$1" = "1" ]; then
     RETVAL="$RETVAL 3 "
 
     IFS=":"
     for MOD_NAME in $REMOVE_MODULE_BLACK_LIST; do
       if [ $MOD_NAME = $3 ]; then
-        RETVAL="$RETVAL \"don\'t load after system restart \(won\'t be stopped now because can hang system\)\" "
+        RETVAL="$RETVAL \"don't load after system restart (won\'t be stopped now because can hang system)\" "
         break
        fi
     done
     IFS=$IFSORIG
 
     if [ $MOD_NAME != $3 ]; then
-      RETVAL="$RETVAL \"stop and don\'t load after system restart \(modprobe -r\)\" "
+      RETVAL="$RETVAL \"stop and don't load after system restart (modprobe -r)\" "
     fi
   else
     RETVAL="$RETVAL 2 "
-    RETVAL="$RETVAL \"start and load after system restart \(modprobe\)\" "
+    RETVAL="$RETVAL \"start and load after system restart (modprobe)\" "
   fi
   if [ "$2" = "0" ]; then
     RETVAL="$RETVAL 4 "
@@ -2425,11 +2425,9 @@ EOF
           ISBLACK=0
           ;;
        *) listnr=6
-       echo ${COMMANDVAL} >> /tmp/one
-      IFS=$IFSORIG
+          IFS=$IFSORIG
           while read -r line; do
             if [ "$cmd" = "$listnr" ]; then
-            echo searching $line >> /tmp/xyz
               APP_LIST=$(${DIR}app/busybox/current/bin/ls ${DIR}app)
               for APP_NAME in $APP_LIST; do
                 if [ -e "${DIR}app/${APP_NAME}/current/readme.md" ]; then
@@ -2447,14 +2445,17 @@ EOF
                             LINE4X=${LINE4X%%.ko.xz*}
                             LINE4X=${LINE4X//-/_} # a little bit tricky
                             case $LINE4X in
-                              $line) SINGLE_MOD_NAME=$line3
+                              $line) SINGLE_MOD_NAME=$line3; listnr=0;
                             esac
+                            if [ "$listnr" = 0 ]; then break; fi
                           done <<< $PARAMS
                         fi
+                        if [ "$listnr" = 0 ]; then break; fi
                       done
                       break
                     fi
                   done < "${DIR}app/${APP_NAME}/current/readme.md"
+                  if [ "$listnr" = 0 ]; then break; fi
                 fi
               done
               break
