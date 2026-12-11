@@ -109,6 +109,9 @@ fi
 /app/busybox/current/bin/chmod a+rwx /dev/dri/card0
 /app/busybox/current/bin/chmod a+rwx /dev/dri/renderD128
 
+# sound
+/app/alsa-utils/current/sbin/alsactl init
+
 #when something crash, let's dump it into /tmp with process ID and exec name
 #with kernel 6... not found
 /app/busybox/current/sbin/sysctl kernel.core_pattern=/tmp/core.%e.%p | true
