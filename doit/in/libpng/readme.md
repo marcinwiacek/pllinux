@@ -7,5 +7,11 @@ Official PNG reference library.
 **License**
 See LICENSE
 
+**PATH**
+bin
+
+**Man**
+share/man/man3:share/man/man5
+
 **Deps**
 zlib current
