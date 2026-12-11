@@ -2212,6 +2212,7 @@ EOF
 }
 
 kernel_module_list() {
+  SELECTED_NUM=1
   RETVAL=" 1 "
   RETVAL="$RETVAL \"info (modinfo)\" "
   if [ "$1" = "1" ]; then
@@ -2225,7 +2226,6 @@ kernel_module_list() {
        fi
     done
     IFS=$IFSORIG
-
     if [ $MOD_NAME != $3 ]; then
       RETVAL="$RETVAL \"stop and don't load after system restart (modprobe -r)\" "
     fi
@@ -2251,8 +2251,11 @@ EOF
     IFS=",";
     for modname in $DEPENDS_LIST; do
       RETVAL="$RETVAL $listnr "
-      RETVAL="$RETVAL \"depends from $modname - go to $modname\" "
+      RETVAL="$RETVAL \"needs $modname - go there\" "
       COMMANDVAL="${COMMANDVAL}${modname//-/_}\n"
+      if [ "$PREVIOUS_SHORT_MOD_NAME" = "${modname//-/_}" ]; then
+        SELECTED_NUM=$listnr
+      fi
       listnr=$(($listnr+1))
     done
     IFS=$IFSORIG;
@@ -2265,20 +2268,23 @@ EOF
       $5) IFS=",";
           for modname in $MODULE_DEPENDED; do
             RETVAL="$RETVAL $listnr "
-            RETVAL="$RETVAL \"used by $modname - go to $modname\" "
+            RETVAL="$RETVAL \"used by $modname - go there\" "
             COMMANDVAL="${COMMANDVAL}${modname//-/_}\n"
+            if [ "$PREVIOUS_SHORT_MOD_NAME" = "${modname//-/_}" ]; then
+               SELECTED_NUM=$listnr
+            fi
             listnr=$(($listnr+1))
           done
           IFS=$IFSORIG;
     esac
   done <<< $(lsmod)
 
-    COMMANDVAL=$(echo -e $COMMANDVAL)
-
+  COMMANDVAL=$(echo -e $COMMANDVAL)
 }
 
 kernel_module() {
   SINGLE_MOD_NAME=$1
+  PREVIOUS_SHORT_MOD_NAME=""
 
   while true; do
     LINE2X=${SINGLE_MOD_NAME##*/}
@@ -2333,11 +2339,13 @@ EOF
       kernel_module_list "$ISSTARTED" "$ISBLACK" "$LINE2X" "$DEPENDS" "$LINE2X"
 
       abc=$(echo dialog --stdout --backtitle \"PLLinux\\kernel modules\\module $LINE2X\" --cancel-label "Back" \
+                 --default-item $SELECTED_NUM \
          --menu \"Linux kernel module $SINGLE_MOD_NAME.$SERVICE_PARAMS\n\n$MODULEDESCRIPTION\" 0 0 20 \
          $RETVAL)
     else
       kernel_module_list "$ISSTARTED" "$ISBLACK" "$LINE2X" "$DEPENDS" "$LINE2X"
       abc=$(echo dialog --stdout --backtitle \"PLLinux\\kernel modules\\module $LINE2X\" --cancel-label "Back" \
+                 --default-item $SELECTED_NUM \
          --menu \"Linux kernel module $SINGLE_MOD_NAME.\n\n$MODULEDESCRIPTION\" 0 0 20 \
          $RETVAL)
     fi
@@ -2351,15 +2359,14 @@ EOF
          modinfo $SINGLE_MOD_NAME | less ;;
       2) cmd2=""
          case $MODULEDESCRIPTION in
-           *parm*) 
-             cmd2=$(dialog --stdout --backtitle "PLLinux\kernel params\filter" --cancel-label "Back" \
-                --inputbox "$MODULEDESCRIPTION\n\nEnter module params. Can be empty." 20 100 "" )
+           *parm*) cmd2=$(dialog --stdout --backtitle "PLLinux\kernel params\filter" --cancel-label "Back" \
+                             --inputbox "$MODULEDESCRIPTION\n\nEnter module params. Can be empty." 20 100 "" )
          esac
          if [ $? = 0 ]; then
-                         get_value_from_conf_file "KERNEL_MODULES_START" ""
-                NEW_VALUE="$CONF_FILE_VALUE"
-                if [ "$NEW_VALUE" != "" ]; then NEW_VALUE="$NEW_VALUE:"; fi
-                change_value_in_conf_file "KERNEL_MODULES_START" "$NEW_VALUE$SINGLE_MOD_NAME $cmd2"
+           get_value_from_conf_file "KERNEL_MODULES_START" ""
+           NEW_VALUE="$CONF_FILE_VALUE"
+           if [ "$NEW_VALUE" != "" ]; then NEW_VALUE="$NEW_VALUE:"; fi
+           change_value_in_conf_file "KERNEL_MODULES_START" "$NEW_VALUE$SINGLE_MOD_NAME $cmd2"
 
            MSG="$(modprobe $1 $cmd2 2>&1)"
            IS_LOADED=$(lsmod 2>&1)
@@ -2445,7 +2452,9 @@ EOF
                             LINE4X=${LINE4X%%.ko.xz*}
                             LINE4X=${LINE4X//-/_} # a little bit tricky
                             case $LINE4X in
-                              $line) SINGLE_MOD_NAME=$line3; listnr=0;
+                              $line) PREVIOUS_SHORT_MOD_NAME=$LINE2X;
+                                     SINGLE_MOD_NAME=$line3;
+                                     listnr=0;
                             esac
                             if [ "$listnr" = 0 ]; then break; fi
                           done <<< $PARAMS
