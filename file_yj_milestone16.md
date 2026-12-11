@@ -67,6 +67,11 @@ But challenges are connected also with performance - how to force gcc and other 
 and others.
 
 A lot is showing, that modern Linux needs just ALSA (to communicate with kernel modules) and Pipewire (which should reimplement or replace Jack and PulseAudio).
+There is still OSS status unclear, but it can be probably emulated by ALSA too (I'm not sure).
+
+ALSA is quite easy - you add kernel modules, maybe some generic config and... (this was not so trival) you need to initialize device after system start.
+
+Pipewire is merging different sources.
 
 # CPU microcode
 
