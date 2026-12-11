@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="openssl"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="libbsd"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -2104,14 +2104,14 @@ if [ "$package" == "fs" ] || [ "$package" == "dmidecode" ]; then
     make all -j$cpu_num
     create_app dmidecode $prefix$ver
 #    we need make install - this could work with changing DESTDIR maybe
-    for folderentry in bin man completion; do
+    for folderentry in bin man8 completion; do
       mkdir $output/app/dmidecode/$prefix$ver/$folderentry
     done
     for binentry in biosdecode dmidecode ownership vpddecode; do
       cp $binentry $output/app/dmidecode/$prefix$ver/bin
     done
     cp completion/* $output/app/dmidecode/$prefix$ver/completion
-    cp man/*.8 $output/app/dmidecode/$prefix$ver/man
+    cp man/*.8 $output/app/dmidecode/$prefix$ver/man8
     set_current_app_clean_strip_cd dmidecode $prefix$ver 1
   fi
 fi

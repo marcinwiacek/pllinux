@@ -11,4 +11,4 @@ GPL2
 bin
 
 **Man**
-man
+man8
