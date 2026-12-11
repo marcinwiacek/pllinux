@@ -1112,8 +1112,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "sudo"
        --disable-rpath --without-selinux -without-pam-login --without-pam
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 sudo $prefix$ver
-
-make install
+    #errors
+    make install || true
 # /app/bubblewrap/current/bin/bwrap \
 #    --tmpfs app \
 #    --bind /tmp /tmp \
@@ -1131,7 +1131,6 @@ make install
 #    --ro-bind /var var \
 #    --chdir /tmp/doit/sudo/sudo-$ver -- \
 #    /usr/bin/make install
-
     set_current_app_clean_strip_cd2 sudo $prefix$ver 1
 #    create_dev_package2 util-linux $prefix$ver include lib/pkgconfig share/man/man3
   fi
