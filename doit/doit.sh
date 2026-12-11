@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="sdl3"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="sudo"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -1107,25 +1107,30 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "sudo"
   ver="1.9.17p2";
   if should_make sudo $ver; then
     download_unpack_source https://github.com/sudo-project/sudo/archive/refs/tags/v1.9.17p2.tar.gz sudo sudo-$ver 1
-    ./configure --prefix=/app/sudo/$prefix$ver --disable-rpath --without-selinux -without-pam-login --without-pam
+    ./configure --prefix=/app/sudo/$prefix$ver  --exec-prefix=/app/sudo/$prefix$ver --sysconfdir=/app/sudo/$prefix$ver/etc \
+        --libdir=/app/sudo/$prefix$ver/lib \
+       --disable-rpath --without-selinux -without-pam-login --without-pam
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 sudo $prefix$ver
 
- /app/bubblewrap/current/bin/bwrap \
-    --tmpfs app \
-    --bind /tmp /tmp \
-    --bind /tmp/installit2 /app/sudo/$prefix$ver \
-    --ro-bind /bin /bin \
-    --ro-bind /sbin /sbin \
-    --ro-bind /usr /usr \
-    --dev-bind /dev /dev \
-    --ro-bind /etc etc \
-    --ro-bind /lib64 lib64 \
-    --ro-bind /proc proc \
-    --ro-bind /run run \
-    --ro-bind /sys sys \
-    --chdir /tmp/doit/sudo/sudo-$ver -- \
-    make install
+make install
+# /app/bubblewrap/current/bin/bwrap \
+#    --tmpfs app \
+#    --bind /tmp /tmp \
+#    --bind /tmp/installit2 /app/sudo/$prefix$ver \
+#    --ro-bind /bin /bin \
+#    --ro-bind /sbin /sbin \
+#    --ro-bind /usr /usr \
+#    --dev-bind /dev /dev \
+#    --ro-bind /etc etc \
+#    --ro-bind /lib lib \
+#    --ro-bind /lib64 lib64 \
+#    --ro-bind /proc proc \
+#    --ro-bind /run run \
+#    --ro-bind /sys sys \
+#    --ro-bind /var var \
+#    --chdir /tmp/doit/sudo/sudo-$ver -- \
+#    /usr/bin/make install
 
     set_current_app_clean_strip_cd2 sudo $prefix$ver 1
 #    create_dev_package2 util-linux $prefix$ver include lib/pkgconfig share/man/man3
