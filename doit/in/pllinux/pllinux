@@ -2211,58 +2211,6 @@ EOF
   done
 }
 
-#not required anymore?
-search_path_for_kernel_module() {
-  kernel_module_found=""
-  APP_LIST=$(${DIR}app/busybox/current/bin/ls ${DIR}app)
-  IFS=$IFSORIG
-#echo APP_LIST $APP_LIST >> /tmp/x
-  for APP_NAME in $APP_LIST; do
-#echo app $APP_NAME >> /tmp/x
-    if [ -e "${DIR}app/${APP_NAME}/current/readme.md" ]; then
-      sectionModules=0
-      while read -r line; do
-        if [ "$line" = "**Modules**" ]; then
-          sectionModules=1
-        elif [ "$line" = "" ]; then
-          sectionModules=0;
-        elif [ "$sectionModules" = 1 ]; then
-          IFS=":"
-          for folder in $line; do
-            if [ -d "${DIR}app/${APP_NAME}/current/$folder" ]; then
-              PARAMS=$(find ${DIR}app/${APP_NAME}/current/$folder -type f -name \*.ko.xz)
-              while read -r line2; do
-#echo checking module $line2 >> /tmp/x
-                case $line2 in
-                *$1*) kernel_module_found=$line2
-                esac
-#                LINE2X=${line2##*/}
-#                LINE2X=${LINE2X%%.ko.xz*}
-#                LINE2X=${LINE2X//-/_} # a little bit tricky
-#                case $line2 in
-#                *$1*) case $IS_LOADED in
-#                      *${LINE2X}*)
-#                         if [ "$2" = "1" ] || [ "$2" = "2" ]; then
-#                           echo " $listnr "
-#                           echo  \"$line2 - STARTED\"
-#                           listnr=$(($listnr+1))
-#                         fi ;;
-#                      *) if [ "$2" = "0" ] || [ "$2" = "2" ]; then
-#                           echo " $listnr "
-#                           echo  \"$line2\"
-#                           listnr=$(($listnr+1))
-#                         fi
-#                      esac
-#                esac
-              done <<< $PARAMS
-            fi
-          done
-        fi
-      done < ${DIR}app/${APP_NAME}/current/readme.md
-    fi
-  done
-}
-
 kernel_module_list() {
   echo " 1 "
   echo \"info \(modinfo\)\"
@@ -2292,6 +2240,33 @@ kernel_module_list() {
     echo " 5 "
     echo \"remove module from blacklist\"
   fi
+  listnr=6
+  if [ "$4" != "" ]; then
+    IFS=" " read -r DEPENDS_NAME DEPENDS_LIST << EOF
+$4
+EOF
+    IFS=",";
+    for modname in $DEPENDS_LIST; do
+      echo " $listnr "
+      echo \"depends from $modname - go to $modname\"
+      listnr=$(($listnr+1))
+    done
+    IFS=$IFSORIG;
+  fi
+  while read -r line2; do
+    IFS=" " read -r MODULE_NAME MODULE_SIZE MODULE_HOW_MANY_DEPENDED MODULE_DEPENDED << EOF
+$line2
+EOF
+    case $MODULE_NAME in
+      $5) IFS=",";
+          for modname in $MODULE_DEPENDED; do
+            echo " $listnr "
+            echo \"used by $modname - go to $modname\"
+            listnr=$(($listnr+1))
+          done
+          IFS=$IFSORIG;
+    esac
+  done <<< $(lsmod)
 }
 
 kernel_module() {
@@ -2311,11 +2286,15 @@ kernel_module() {
 
   ISSTARTED=$2
 
+  DEPENDS=""
   MODULEDESCRIPTION=""
   while read -r line2; do
     case $line2 in
     description*) MODULEDESCRIPTION="\n\n$line2\n" ;;
-    depends*) MODULEDESCRIPTION="$MODULEDESCRIPTION\n$line2\n" ;;
+    depends*) if [ "$line2" != "depends:" ]; then
+      DEPENDS=$line2;
+      #MODULEDESCRIPTION="$MODULEDESCRIPTION\n$line2\n";
+      fi ;;
     parm*) MODULEDESCRIPTION="$MODULEDESCRIPTION\n$line2" ;;
     esac
   done <<< $(modinfo $1)
@@ -2339,11 +2318,11 @@ EOF
       IFS=$IFSORIG
       abc=$(echo dialog --stdout --backtitle \"PLLinux\\kernel modules\\module $LINE2X\" --cancel-label "Back" \
          --menu \"Linux kernel module $1.$SERVICE_PARAMS\n\n$MODULEDESCRIPTION\" 0 0 8 \
-         $(kernel_module_list $ISSTARTED $ISBLACK $LINE2X))
+         $(kernel_module_list "$ISSTARTED" "$ISBLACK" "$LINE2X" "$DEPENDS" "$LINE2X"))
     else
       abc=$(echo dialog --stdout --backtitle \"PLLinux\\kernel modules\\module $LINE2X\" --cancel-label "Back" \
          --menu \"Linux kernel module $1.\n\n$MODULEDESCRIPTION\" 0 0 8 \
-         $(kernel_module_list $ISSTARTED $ISBLACK $LINE2X))
+         $(kernel_module_list "$ISSTARTED" "$ISBLACK" "$LINE2X" "$DEPENDS" "$LINE2X"))
     fi
     cmd=$(eval $abc)
     if [ $? != 0 ]; then
@@ -2428,34 +2407,6 @@ EOF
           done < ${DIR}etc/modprobe.d/blacklist
           ISBLACK=0
           ;;
-#not required anymore? creating module tree
-#      4) deps_changed=0
-#         deps_list="$1"
-#         depsy=$(modinfo $1 | grep depends)
-#         IFS=" " read -r DEPENDS OTHER << EOF
-#${depsy}
-#EOF
-#echo depsy $OTHER >> /tmp/x
-#         while true; do
-#           if [ "$OTHER" = "" ]; then
-#             break
-#           fi
-#echo depsy $OTHER >> /tmp/x
-#           IFS=" "
-#           for modname in $OTHER; do
-#echo modname $modname >> /tmp/x
-#             search_path_for_kernel_module $modname
-#             case $deps_list in
-#             *$kernel_module_found*) ;;
-#             *)
-#               deps_list="$kernel_module_found\n$deps_list"
-#               deps_changed=1
-#             esac
-#           done
-#           if [ "$deps_changed" = "0" ]; then
-#              break
-#           fi
-#         done ;;
       esac
   done
 }
