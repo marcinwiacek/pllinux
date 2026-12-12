@@ -347,7 +347,6 @@ set_time_zone() {
   fi
 }
 
-
 find_app_description() {
   descriptionPackage="";
   lastPackage="";
@@ -558,7 +557,7 @@ set_existing_user() {
       get_value_from_conf_file "$1_CLASSIC" ""
       if [ "$CONF_FILE_VALUE" != "" ]; then
         cmd=$(dialog --stdout --backtitle "PLLinux\set users\\$1" --cancel-label "Back" \
-           --menu "Set user $1" 0 0 7 2 "App language (todo)" \
+           --menu "Set user $1" 0 0 10 2 "App language (todo)" \
                    3 "Background scheduled tasks setup by this user (crond)" \
                    5 "Keyboard and font (setfont, loadkeys)" \
                    6 "Password (passwd)" \
@@ -566,7 +565,7 @@ set_existing_user() {
                    8 "Shell" )
       else
         cmd=$(dialog --stdout --backtitle "PLLinux\set users\\$1" --cancel-label "Back" \
-           --menu "Set user $1" 0 0 7 1 "Apps available to the user" \
+           --menu "Set user $1" 0 0 10 1 "Apps available to the user" \
                    2 "App language (todo)" \
                    3 "Background scheduled tasks setup by this user (crond)" \
                    4 "Features" \
@@ -709,8 +708,12 @@ set_users() {
       IFS=":" read -r USER_NAME OTHER << EOF
 $line
 EOF
+      case $OTHER in
+      *nologin) ;;
+      *)
       list="$list $listnr $USER_NAME"
       listnr=$(($listnr+1))
+      esac
     done < "${DIR}etc/passwd"
     list="$list $listnr Add"
     listnr=$(($listnr+1))
@@ -2840,16 +2843,42 @@ install_from_file() {
     cmd=$(dialog --stdout --backtitle "PLLinux\device manager" --cancel-label "Back" --title "Welcome to the device manager" --fselect / 100 100)
 }
 
+apps_old_new() {
+  listnr=1
+  RETVAL=""
+  for APP_NAME in $(ls ${DIR}app); do
+            CURRENT=$(realpath ${DIR}app/${APP_NAME}/current)
+        for APP_VERSION in $(ls ${DIR}app/${APP_NAME}); do
+          if [ $APP_VERSION != "current" ]; then
+            find_value_from_readme "${DIR}app/${APP_NAME}/${APP_VERSION}" "Last"
+            if [ "$valueFromReadme" != "" ]; then
+              if [ "$CURRENT" = "${DIR}app/${APP_NAME}/${APP_VERSION}" ]; then
+                RETVAL="$RETVAL$valueFromReadme - ${APP_NAME}:${APP_VERSION} - current\n"
+              else
+                RETVAL="$RETVAL$valueFromReadme - ${APP_NAME}:${APP_VERSION}\n"
+              fi
+              listnr=$(($listnr+1))
+            fi
+          fi
+        done
+  done
+  RETVAL=$(echo -e "$RETVAL")
+}
+
 set_system_apps() {
   while true; do
     cmd=$(dialog --stdout --backtitle "PLLinux\apps" --cancel-label "Back" --menu "Manage apps in the /app" 0 0 8 \
-       1 "Install from repo" 2 "Install from file"  3 Delete \
-       4 "Locale for new installed/updated app  - all" )
+       1 "Install from repo" 2 "Install from file"  3 Delete 4 "Show new-old info" \
+       5 "Locale for new installed/updated app  - all" )
     if [ $? = 0 ]; then
       case $cmd in
       1) install_system_apps ;;
       2) install_from_file ;;
       3) delete_system_apps ;;
+      4) 
+         apps_old_new
+           dialog --backtitle "PLLinux\device manager\sound \(alsactl, amixer\)" --cr-wrap --msgbox "$RETVAL" 100 90 ;;
+
       esac
     else
       break;
@@ -3732,7 +3761,7 @@ EOF
 groups() {
   while true; do
     abc=$(echo dialog --stdout --backtitle \"PLLinux\\apps\" --cancel-label "Back" \
-             --menu \"Groups\" 0 0 8 \
+             --menu \"Groups\" 0 0 20 \
               $(groups_list))
     cmd=$(eval $abc)
     if [ $? != 0 ]; then
