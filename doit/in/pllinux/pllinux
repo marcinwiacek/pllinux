@@ -2502,7 +2502,7 @@ kernel_modules_list() {
                 LINE2X=${LINE2X//-/_} # a little bit tricky
                 if [ "$2" = "3" ]; then
                   case $BLACK in
-                  *blacklist\ ${LINE2X}*)
+                  *blacklist\ ${LINE2X})
                     case $line2 in
                     *$1*) 
                         COMMANDVAL="$COMMANDVAL$line2\n"
@@ -2525,7 +2525,7 @@ kernel_modules_list() {
 
                            LIST="$LIST $listnr "
                            case $BLACK in
-                           *blacklist\ ${LINE2X}*)
+                           *blacklist\ ${LINE2X})
                              LIST="$LIST \"$line2 - BLACKLIST, STARTED\" "
                              ;;
                            *) LIST="$LIST \"$line2 - STARTED\" "
@@ -2536,7 +2536,7 @@ kernel_modules_list() {
                                               COMMANDVAL="$COMMANDVAL$line2\n"
                            LIST="$LIST $listnr "
                            case $BLACK in
-                           *blacklist\ ${LINE2X}*)
+                           *blacklist\ ${LINE2X})
                              LIST="$LIST \"$line2 - BLACKLIST\" "
                              ;;
                            *) LIST="$LIST \"$line2\" "
@@ -2555,6 +2555,7 @@ kernel_modules_list() {
       done < ${DIR}app/${APP_NAME}/current/readme.md
     fi
   done
+          IFS=$IFSORIG
   COMMANDVAL=$(echo -e $COMMANDVAL)
 }
 
@@ -2588,6 +2589,7 @@ kernel_modules() {
     if [ "$LIST" = "" ]; then
       dialog --backtitle "PLLinux\\kernel modules\\list" \
         --msgbox "Search list is empty. Try again\n\nCriterias: $FILTER $FILTER_START" 10 30
+      ret="0"
       continue
     fi
     case $FILTER_START in
