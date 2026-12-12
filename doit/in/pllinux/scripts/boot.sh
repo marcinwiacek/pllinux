@@ -133,7 +133,7 @@ done <<< $LIST
 /app/busybox/current/bin/chmod a+rw /dev/snd/*
 
 # sound
-/app/alsa-utils/current/sbin/alsactl init
+/app/alsa-utils/current/sbin/alsactl -s init
 
 #when something crash, let's dump it into /tmp with process ID and exec name
 #with kernel 6... not found

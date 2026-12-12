@@ -65,4 +65,4 @@ export LIBRARY_PATH="$PARAMS3:$LIBRARY_PATH"
 #-Wl,--as-needed -Wl,--no-copy-dt-needed-entries -fPIE -fPIC -Wl,-z,noexecstack -O3 -D_FORTIFY_SOURCE=3 -fhardened
 #-v gives a lot of verbose info
 
-/app/gcc/current/bin/g++ -fPIE -fPIC -O3 -Oz $@ $PARAMS1
+/app/gcc/current/bin/g++ -fPIE -fPIC -Os -Oz $@ $PARAMS1
