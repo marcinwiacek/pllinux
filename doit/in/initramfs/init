@@ -125,7 +125,7 @@ mount -t sysfs sysfs sys
 
 export SHELL=/app/busybox/current/bin/sh
 #exec /app/busybox/current/sbin/switch_root . /app/dinit/current/bin/dinit " -q --log-level notice " # "$@"
-#exec /app/busybox/current/sbin/switch_root . /app/dinit/current/bin/dinit
+exec /app/busybox/current/sbin/switch_root . /app/dinit/current/bin/dinit
 
 #if [ $? -ne 0 ]; then
-exec sh < /dev/console > /dev/console 2>&1
+#exec sh < /dev/console > /dev/console 2>&1
