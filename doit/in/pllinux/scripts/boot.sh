@@ -6,6 +6,10 @@ if [ ! -d "/log" ]; then
   return
 fi
 
+case $PATH in
+  *bash* ) echo "Cannot be started from working system"; return;
+esac
+
 export PATH=/app/busybox/current/bin:/app/busybox/current/sbin
 
 #enable when want to see more from dynamic loader code
@@ -89,6 +93,24 @@ fi
 
 # firewall rules
 /app/nftables/current/sbin/nft -f /etc/network/nftables/inet-filter.nft
+
+# automatic kernel modules for found hardware
+ALREADY_DONE=""
+LIST=$(/app/busybox/current/bin/find /sys/*/ \
+        -name 'modalias' \
+        -type f -exec /app/busybox/current/bin/sh -c 'echo {}' \; )
+while read -r line; do
+  MODULE_ID=$(/app/busybox/current/bin/cat $line 2> /dev/null)
+  case $ALREADY_DONE in
+  *$MODULE_ID* ) ;;
+  *) case $MODULE_ID in
+     pci:*)
+       ALREADY_DONE="${ALREADY_DONE}\n$MODULE_ID"
+#      echo $MODULE_ID
+       INFO=$(/app/kmod/current/sbin/modprobe -v $MODULE_ID 2> /dev/null)
+     esac
+  esac
+done <<< $LIST
 
 # setting config from user
 /app/pllinux/current/pllinux BOOT
