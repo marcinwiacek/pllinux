@@ -2862,7 +2862,7 @@ apps_old_new() {
           fi
         done
   done
-  RETVAL=$(echo -e "$RETVAL")
+  RETVAL=$(echo -e "$RETVAL" | sort -r)
 }
 
 set_system_apps() {
@@ -2877,7 +2877,8 @@ set_system_apps() {
       3) delete_system_apps ;;
       4) 
          apps_old_new
-           dialog --backtitle "PLLinux\device manager\sound \(alsactl, amixer\)" --cr-wrap --msgbox "$RETVAL" 100 90 ;;
+           dialog --backtitle "PLLinux\device manager\sound \(alsactl, amixer\)" --cr-wrap --msgbox \
+              "Here you can check when was modified your software\n\n$RETVAL" 100 90 ;;
 
       esac
     else
@@ -3779,7 +3780,7 @@ current_boot_menu() {
 
 kernel_options() {
       cmd=$(dialog --stdout --backtitle "PLLinux\kernel" --cancel-label "Back" \
-         --menu "test" 0 0 6 \
+         --menu "Kernel options" 0 0 6 \
        1 "Kernel modules (modprobe, rmmod, modinfo)" \
        2 "Kernel params (sysctl) (todo)" \
        3 "Kernel logs (dmesg, can be saved to disk with syslogd, q to quit)" )
@@ -3868,8 +3869,8 @@ EOF
        10 "Network firewall (nftables) (todo)" \
        11 "Task manager (top, q to quit)" \
        12 "Time (todo)" \
-       14 "Kernel" \
-       15 "Partition mounting in /mnt (todo)" \
+       14 "Kernel (dmesg, modprobe, modinfo, sysctl, etc.)" \
+       15 "Own extra partition mounting in /mnt (todo)" \
        16 "System logs saved in files (syslogd)" \
        17 "Users (adduser, deluser, etc.)" \
        18 "User groups" \
