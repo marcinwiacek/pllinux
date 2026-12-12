@@ -1154,8 +1154,8 @@ install_to() {
         --msgbox "No disks detected. Looks like running from mc sandbox or lack of rights/permissions." 10 30
       return
     fi
-    listnr=1
-    list=""
+    listnr=2
+    list=" 1 Check "
     while read -r line; do
       IFS=":" read -r DEV_NAME OTHER << EOF
 $line
@@ -1181,7 +1181,9 @@ EOF
            --menu "Disk management" 0 0 6 $list )
     fi
     if [ $? == 0 ]; then
-        listnr=1
+#      if [ "$cmd" = "1" ]; then
+#      else
+        listnr=2
         list=""
         DEVDEV=""
         while read -r line; do
@@ -1199,6 +1201,7 @@ EOF
         done <<< "$disks"
         # this must be called after while
         process_one_disk $DEVDEV $1 "$EFIPART"
+#      fi
     else
       break
     fi
@@ -2847,18 +2850,19 @@ apps_old_new() {
   listnr=1
   RETVAL=""
   for APP_NAME in $(ls ${DIR}app); do
-            CURRENT=$(realpath ${DIR}app/${APP_NAME}/current)
+        CURRENT=$(realpath ${DIR}app/${APP_NAME}/current)
         for APP_VERSION in $(ls ${DIR}app/${APP_NAME}); do
           if [ $APP_VERSION != "current" ]; then
             find_value_from_readme "${DIR}app/${APP_NAME}/${APP_VERSION}" "Last"
-            if [ "$valueFromReadme" != "" ]; then
-              if [ "$CURRENT" = "${DIR}app/${APP_NAME}/${APP_VERSION}" ]; then
-                RETVAL="$RETVAL$valueFromReadme - ${APP_NAME}:${APP_VERSION} - current\n"
-              else
-                RETVAL="$RETVAL$valueFromReadme - ${APP_NAME}:${APP_VERSION}\n"
-              fi
-              listnr=$(($listnr+1))
+            if [ "$valueFromReadme" = "" ]; then
+              valueFromReadme="unknown"
             fi
+            if [ "$CURRENT" = "${DIR}app/${APP_NAME}/${APP_VERSION}" ]; then
+              RETVAL="$RETVAL$valueFromReadme - ${APP_NAME}:${APP_VERSION} - current\n"
+            else
+              RETVAL="$RETVAL$valueFromReadme - ${APP_NAME}:${APP_VERSION}\n"
+            fi
+            listnr=$(($listnr+1))
           fi
         done
   done
