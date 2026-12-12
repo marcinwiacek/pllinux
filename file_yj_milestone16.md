@@ -73,6 +73,12 @@ ALSA is quite easy - you add kernel modules, maybe some generic config and... (t
 
 Pipewire is merging different sources.
 
+During work it was required to improve kernel modules handling and starting them automatically:
+
+![Alt text](docfiles/2026/dec_module.png)
+
+![Alt text](docfiles/2026/dec_autoload.jpg)
+
 # CPU microcode
 
 [Prev page](file_yk_tp_release_notes.md) [Next page]

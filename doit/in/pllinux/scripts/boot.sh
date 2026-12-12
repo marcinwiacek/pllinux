@@ -94,7 +94,7 @@ fi
 # firewall rules
 /app/nftables/current/sbin/nft -f /etc/network/nftables/inet-filter.nft
 
-# automatic kernel modules for found hardware
+# automatic loading kernel modules for found hardware
 ALREADY_DONE=""
 LIST=$(/app/busybox/current/bin/find /sys/*/ \
         -name 'modalias' \
@@ -104,9 +104,8 @@ while read -r line; do
   case $ALREADY_DONE in
   *$MODULE_ID* ) ;;
   *) case $MODULE_ID in
-     pci:*)
+     *:*)
        ALREADY_DONE="${ALREADY_DONE}\n$MODULE_ID"
-#      echo $MODULE_ID
        INFO=$(/app/kmod/current/sbin/modprobe -v $MODULE_ID 2> /dev/null)
      esac
   esac
