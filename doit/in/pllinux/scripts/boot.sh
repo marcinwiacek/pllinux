@@ -117,8 +117,8 @@ done <<< $LIST
 # just permissions - need to setup it after pllinux (it can load graphic card modules)
 # in near future it should be reviewed
 #/app/busybox/current/bin/chmod a+rwx /dev/null
-/app/busybox/current/bin/mknod -m a+rw /dev/null c 1 3
-/app/busybox/current/bin/chown root:root /dev/null
+#/app/busybox/current/bin/mknod -m a+rw /dev/null c 1 3
+#/app/busybox/current/bin/chown root:root /dev/null
 /app/busybox/current/bin/chmod a+rw /dev/null
 /app/busybox/current/bin/chmod a+rw /dev/zero
 /app/busybox/current/bin/chmod a+rw /dev/full
