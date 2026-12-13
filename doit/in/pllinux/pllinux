@@ -1143,6 +1143,48 @@ EOF
   done
 }
 
+find_all_check_partitions_list() {
+    disks=$(parted -l -m 2> /dev/null)
+    while read -r line; do
+      if [ "$line" != "" ] && [ "$line" != "BYT;" ]; then
+        case $line in
+        /dev*)
+          IFS=":" read -r DISK_NAME DISK_OTHER << EOF
+$line
+EOF
+         ;;
+        *)
+          if [ "$DISK_NAME" != "/dev/zram0" ]; then
+            IFS=":" read -r PART_NUMBER PART_START PART_END PART_SIZE PART_SYSTEM PART_OTHER PART_FLAGS << EOF
+$line
+EOF
+            if [ "$PART_SYSTEM" != "" ]; then
+              case $PART_SYSTEM in
+              ext4)
+                echo  "${DISK_NAME}p$PART_NUMBER"
+                echo  \"${PART_SIZE}_$PART_SYSTEM\"
+                echo "off "
+                listnr=$(($listnr+1))
+                ;;
+              fat32)
+                echo  "${DISK_NAME}p$PART_NUMBER"
+                echo  \"${PART_SIZE}_$PART_SYSTEM\"
+                echo "off "
+                listnr=$(($listnr+1))
+              esac
+            fi
+          fi
+        esac
+      fi
+    done <<< $disks
+}
+
+find_all_check_partitions() {
+  cmd=$(dialog --stdout --backtitle "PLLinux\set users\\$1\features" --cancel-label "Back" \
+         --checklist "Select, what should be checked" 0 0 10 \
+           $(find_all_check_partitions_list))
+}
+
 install_to() {
   find_efi_fat32_partition
 
@@ -1155,7 +1197,7 @@ install_to() {
       return
     fi
     listnr=2
-    list=" 1 Check "
+    list=" 1 Check_multiple_partitions "
     while read -r line; do
       IFS=":" read -r DEV_NAME OTHER << EOF
 $line
@@ -1181,8 +1223,9 @@ EOF
            --menu "Disk management" 0 0 6 $list )
     fi
     if [ $? == 0 ]; then
-#      if [ "$cmd" = "1" ]; then
-#      else
+      if [ "$cmd" = "1" ]; then
+        find_all_check_partitions
+      else
         listnr=2
         list=""
         DEVDEV=""
@@ -1201,7 +1244,7 @@ EOF
         done <<< "$disks"
         # this must be called after while
         process_one_disk $DEVDEV $1 "$EFIPART"
-#      fi
+      fi
     else
       break
     fi
@@ -2872,7 +2915,7 @@ apps_old_new() {
 set_system_apps() {
   while true; do
     cmd=$(dialog --stdout --backtitle "PLLinux\apps" --cancel-label "Back" --menu "Manage apps in the /app" 0 0 8 \
-       1 "Install from repo" 2 "Install from file"  3 Delete 4 "Show new-old info" \
+       1 "Install from repo" 2 "Install from file"  3 Delete 4 "Show old-new info" \
        5 "Locale for new installed/updated app  - all" )
     if [ $? = 0 ]; then
       case $cmd in
@@ -2881,8 +2924,8 @@ set_system_apps() {
       3) delete_system_apps ;;
       4) 
          apps_old_new
-           dialog --backtitle "PLLinux\device manager\sound \(alsactl, amixer\)" --cr-wrap --msgbox \
-              "Here you can check when was modified your software\n\n$RETVAL" 100 90 ;;
+           dialog --backtitle "PLLinux\apps\show old-new info" --cr-wrap --msgbox \
+              "Here you can check when was modified your software (packaging date is in the package version)\n\n$RETVAL" 100 70 ;;
 
       esac
     else
