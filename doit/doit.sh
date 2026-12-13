@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="initramfs"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="pllinux"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -778,8 +778,22 @@ fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "pllinux" ]; then
   ver="0.1";
   create_app pllinux $prefix$ver
-  mkdir $output/app/pllinux/$prefix$ver
-  rsync -a $curdir/in/pllinux/ $output/app/pllinux/$prefix$ver
+  mkdir /app/pllinux/$prefix$ver
+  rsync -a $curdir/in/pllinux/ /app/pllinux/$prefix$ver
+
+  TODAY_DATE="$(date +%Y%m%d)"
+  cd /app/pllinux/$prefix$ver
+  IFS=" "
+  while read -r LATEST_FILE; do
+    if [ -f "$LATEST_FILE" ]; then
+      LATEST_FILE_UPDATE="$(date -r $LATEST_FILE +%Y%m%d)"
+      if [ "$LATEST_FILE_UPDATE" != "$TODAY_DATE" ]; then
+        break
+      fi
+    fi
+  done <<< "$(ls -t)"
+  IFS=$IFSORIG
+
   set_current_app_clean_strip_cd pllinux $prefix$ver 0
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "doit" ]; then
