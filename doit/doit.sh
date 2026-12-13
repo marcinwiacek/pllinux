@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="wayland"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="dosbox-x"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -3560,6 +3560,24 @@ if [ "$package" == "fs" ] || [ "$package" == "liblxqt" ]; then
 #    create_app_in_tmp_and_link_it liblxqt $prefix$ver
 #    cmake --install build --prefix /app/liblxqt/current
 #    set_current_app_clean_strip_cd liblxqt $prefix$ver 1
+  fi
+fi
+#---------------------------------- emulators ----------------------------------
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "dosbox-x" ]; then
+#libsdl2-dev
+  ver="2026.12.01";
+  if should_make dosbox-x $ver; then
+    download_unpack_source https://github.com/joncampbell123/dosbox-x/archive/refs/tags/dosbox-x-v$ver.tar.gz dosbox-x dosbox-x-dosbox-x-v$ver 1
+    PKG_CONFIG_PATH=/app/sdl/3.0.0-/lib/pkgconfig ./autogen.sh
+    PKG_CONFIG_PATH=/app/sdl/3.0.0-/lib/pkgconfig ./configure --prefix=/app/dosbox-x/$prefix$ver \
+       --with-sdl2-exec-prefix=/app/sdl/3.0.0-/ \
+       --with-sdl2-prefix=/app/sdl/3.0.0- \
+       --enable-sdl2   --disable-sdl
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 dosbox-x $prefix$ver
+    make install
+    set_current_app_clean_strip_cd2 dosbox-x $prefix$ver 1
+#    create_dev_package2 fribidi $prefix$ver include lib/pkgconfig share/man/man3
   fi
 fi
 #---------------------------------- working Wayland elements ----------------------------
