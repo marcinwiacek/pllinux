@@ -79,6 +79,15 @@ During work it was required to improve kernel modules handling and starting them
 
 ![Alt text](docfiles/2026/dec_autoload.jpg)
 
+Pllinux in the end see progress also in other screens, for example it's finally possible to see, when was modified source of installed software:
+
+![Alt text](docfiles/2026/dec_old_new1.png)
+
+![Alt text](docfiles/2026/dec_old_new2.png)
+
+The biggest question in this area is: is source not modified because source it's perfect or because project is abandomed or... PLLinux packaging is lazy?
+
+
 # CPU microcode
 
 [Prev page](file_yk_tp_release_notes.md) [Next page]
