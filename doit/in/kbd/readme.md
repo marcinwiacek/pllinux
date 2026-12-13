@@ -2,7 +2,7 @@
 https://kbd-project.org/
 
 **Description**
-Core part of PLLINUX. 'Linux console keyboard and font tools'
+Core part of PLLINUX. Linux console keyboard and font tools.
 
 **License**
 GPL2+

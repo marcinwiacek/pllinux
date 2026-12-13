@@ -11,7 +11,7 @@ GPL3.0
 bin
 
 **Man**
-share/man/man1
+share/man/man1:share/man/man5
 
 **Deps**
 glibc current

@@ -11,7 +11,7 @@ GPL2
 bin
 
 **Man**
-man
+man8
 
 **Deps**
 util-linux current
