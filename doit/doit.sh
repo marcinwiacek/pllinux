@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="dosbox-staging"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="mt32emu"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -3589,12 +3589,26 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "dosbo
 #                 libsdl2-dev libasio-dev libopusfile-dev \
 #                 libfluidsynth-dev libslirp-dev libspeexdsp-dev libxi-dev
     download_unpack_source https://github.com/dosbox-staging/dosbox-staging/archive/refs/tags/v$ver.tar.gz dosbox-staging dosbox-staging-$ver 1
-    meson setup -Dprefix=/app/dosbox-staging/$prefix$ver --buildtype release _build -Dlibdir=lib
+    meson setup -Dprefix=/app/dosbox-staging/$prefix$ver --buildtype release _build -Dlibdir=lib -Duse_sdl2_net=false
     meson compile -C _build
     create_app_in_tmp_and_link_it2 dosbox-staging $prefix$ver
     meson install -C _build
     rm /app/dosbox-staging/$prefix$ver/lib/*.a
     set_current_app_clean_strip_cd2 dosbox-staging $prefix$ver 1
+#    create_dev_package2 fribidi $prefix$ver include lib/pkgconfig share/man/man3
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "mt32emu" ]; then
+  ver="2.8.6";
+  if should_make mt32emu $ver; then
+    download_unpack_source https://github.com/munt/munt/archive/refs/tags/libmt32emu_2_8_6.tar.gz libmt32emu munt-libmt32emu_2_8_6 1
+    cd mt32emu
+    cmake -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_INSTALL_PREFIX:PATH=/app/mt32emu/$prefix$ver \
+      -DBUILD_SHARED_LIBS=true -S . -B ./build 
+    cmake --build ./build --config Release --target all -j$cpu_num
+    create_app_in_tmp_and_link_it2 mt32emu $prefix$ver
+    cmake --install build
+    set_current_app_clean_strip_cd2 mt32emu $prefix$ver 1
 #    create_dev_package2 fribidi $prefix$ver include lib/pkgconfig share/man/man3
   fi
 fi
