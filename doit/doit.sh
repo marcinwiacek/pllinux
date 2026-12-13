@@ -3582,12 +3582,18 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "dosbo
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "dosbox-staging" ]; then
   ver="0.83.1";
+  ver="0.83.0";
+  ver="0.82.2";
   if should_make dosbox-staging $ver; then
-    download_unpack_source https://github.com/dosbox-staging/dosbox-staging/archive/refs/tags/v0.83.1.tar.gz dosbox-staging dosbox-staging-$ver 1
-    meson setup -Dprefix=/app/dosbox-staging/$prefix$ver --buildtype release _build
+#sudo apt install ccache build-essential libasound2-dev libatomic1 libpng-dev \
+#                 libsdl2-dev libasio-dev libopusfile-dev \
+#                 libfluidsynth-dev libslirp-dev libspeexdsp-dev libxi-dev
+    download_unpack_source https://github.com/dosbox-staging/dosbox-staging/archive/refs/tags/v$ver.tar.gz dosbox-staging dosbox-staging-$ver 1
+    meson setup -Dprefix=/app/dosbox-staging/$prefix$ver --buildtype release _build -Dlibdir=lib
     meson compile -C _build
     create_app_in_tmp_and_link_it2 dosbox-staging $prefix$ver
     meson install -C _build
+    rm /app/dosbox-staging/$prefix$ver/lib/*.a
     set_current_app_clean_strip_cd2 dosbox-staging $prefix$ver 1
 #    create_dev_package2 fribidi $prefix$ver include lib/pkgconfig share/man/man3
   fi
