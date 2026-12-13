@@ -5290,3 +5290,7 @@ if [ "$package" == "fs" ] || [ "$package" == "gnupg" ]; then
     set_current_app_clean_strip_cd gnupg $prefix$ver 1
   fi
 fi
+
+
+
+#zlib-ng
