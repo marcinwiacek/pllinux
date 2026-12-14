@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="libtracefs"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="powertop"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -1273,16 +1273,29 @@ if [ "$package" == "fs" ] || [ "$package" == "libtracefs" ]; then
     ninja -C _build
     create_app_in_tmp_and_link_it2 libtracefs $prefix$ver
     ninja -C _build install
+    rm /app/libtracefs/$prefix$ver/lib/*.a
     set_current_app_clean_strip_cd2 libtracefs $prefix$ver 1
   fi
 fi
+if [ "$package" == "fs" ] || [ "$package" == "libnl" ]; then
+  ver="3.2.25";
+  if should_make libnl $ver; then
+    download_unpack_source https://www.infradead.org/~tgr/libnl/files/libnl-3.2.25.tar.gz libnl libnl-$ver 1
+    ./configure --prefix=/app/libnl/$prefix$ver --disable-static
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 libnl $prefix$ver
+    make install
+    set_current_app_clean_strip_cd2 libnl $prefix$ver 1
+  fi
+fi
 if [ "$package" == "fs" ] || [ "$package" == "powertop" ]; then
-#libtracefs
 #libpci-dev
   ver="2.16.1";
   if should_make powertop $ver; then
     download_unpack_source https://github.com/fenrus75/powertop/archive/refs/tags/v$ver.tar.gz powertop powertop-$ver 1
-    meson setup -Dprefix=/app/powertop/$prefix$ver -Dlibdir=lib _build
+    PKG_CONFIG_PATH=/app/libtracefs/current/lib/pkgconfig:/app/libtraceevent/current/lib/pkgconfig:/app/libnl/current/lib/pkgconfig \
+      meson setup -Dprefix=/app/powertop/$prefix$ver -Dlibdir=lib _build -Ddatadir=/app/powertop/$prefix$ver/usr
+    sed -i "s|dependency('bash-completion|dependency('xbash-completion|" meson.build
     ninja -C _build
     create_app_in_tmp_and_link_it2 powertop $prefix$ver
     ninja -C _build install
