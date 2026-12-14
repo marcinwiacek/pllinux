@@ -12,3 +12,13 @@ bin
 
 **Man**
 share/man/man8
+
+**Deps**
+ncursesw current
+ncurses current
+pciutils current
+libtracefs current
+libtraceevent current
+libnl current
+gcclib current
+zlib current

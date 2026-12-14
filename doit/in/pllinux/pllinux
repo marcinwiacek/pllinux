@@ -1144,6 +1144,7 @@ EOF
 }
 
 find_all_check_partitions_list() {
+    COMMANDVAL=""
     disks=$(parted -l -m 2> /dev/null)
     while read -r line; do
       if [ "$line" != "" ] && [ "$line" != "BYT;" ]; then
@@ -1158,18 +1159,32 @@ EOF
             IFS=":" read -r PART_NUMBER PART_START PART_END PART_SIZE PART_SYSTEM PART_OTHER PART_FLAGS << EOF
 $line
 EOF
+        if [ "$PART_SYSTEM" = "" ]; then
+          case $(blkid | grep "${DISK_NAME}p$PART_NUMBER") in
+            *crypto_LUKS*) PART_SYSTEM="LUKS"
+          esac
+        fi
             if [ "$PART_SYSTEM" != "" ]; then
               case $PART_SYSTEM in
+              LUKS)
+                echo  "${DISK_NAME}p$PART_NUMBER"
+                echo  \"${PART_SIZE}_LUKS\"
+                COMMANDVAL="${COMMANDVAL}fsck.ext4 ${DISK_NAME}p$PART_NUMBER\n"
+                echo "on "
+                listnr=$(($listnr+1))
+                ;;
               ext4)
                 echo  "${DISK_NAME}p$PART_NUMBER"
                 echo  \"${PART_SIZE}_$PART_SYSTEM\"
-                echo "off "
+                COMMANDVAL="${COMMANDVAL}fsck.ext4 ${DISK_NAME}p$PART_NUMBER\n"
+                echo "on "
                 listnr=$(($listnr+1))
                 ;;
               fat32)
                 echo  "${DISK_NAME}p$PART_NUMBER"
                 echo  \"${PART_SIZE}_$PART_SYSTEM\"
-                echo "off "
+                echo "on "
+                COMMANDVAL="${COMMANDVAL}fsck.fat ${DISK_NAME}p$PART_NUMBER\n"
                 listnr=$(($listnr+1))
               esac
             fi
