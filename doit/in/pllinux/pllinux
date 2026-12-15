@@ -1144,6 +1144,7 @@ EOF
 }
 
 find_all_check_partitions_list() {
+    RETVAL=""
     COMMANDVAL=""
     MOUNTS=$(mount | grep "on / ") # can contain name of current partition
   case $MOUNTS in
@@ -1171,34 +1172,34 @@ EOF
         if [ "$PART_SYSTEM" != "" ]; then
               case $PART_SYSTEM in
               LUKS)
-                echo  "${DISK_NAME}p$PART_NUMBER"
+                RETVAL=" $RETVAL${DISK_NAME}p$PART_NUMBER"
                 case $MOUNTS in
                 ${DISK_NAME}p$PART_NUMBER*)
-                  echo  \"${PART_SIZE}_LUKS_current\"
+                  RETVAL=" $RETVAL${PART_SIZE}_LUKS_current"
                   COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER forcefsck\n" ;;
-                *) echo  \"${PART_SIZE}_LUKS\"
+                *) RETVAL=" $RETVAL${PART_SIZE}_LUKS"
                   COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER check ${DISK_NAME}p$PART_NUMBER\n"
                 esac
-                echo "on "
+                RETVAL=" ${RETVAL}on"
                 listnr=$(($listnr+1))
                 ;;
               ext4)
-                echo  "${DISK_NAME}p$PART_NUMBER"
+                RETVAL=" ${RETVAL}${DISK_NAME}p$PART_NUMBER"
                 case $MOUNTS in
                 ${DISK_NAME}p$PART_NUMBER*)
-                  echo  \"${PART_SIZE}_${PART_SYSTEM}_current\"
+                  RETVAL=" ${RETVAL}${PART_SIZE}_${PART_SYSTEM}_current"
                   COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER forcefsck\n" ;;
                 *)
-                  echo  \"${PART_SIZE}_$PART_SYSTEM\"
+                  RETVAL=" ${RETVAL}${PART_SIZE}_$PART_SYSTEM"
                   COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER fsck.ext4 ${DISK_NAME}p$PART_NUMBER\n"
                 esac
-                echo "on "
+                RETVAL=" ${RETVAL}on"
                 listnr=$(($listnr+1))
                 ;;
               fat32)
-                echo  "${DISK_NAME}p$PART_NUMBER"
-                echo  \"${PART_SIZE}_$PART_SYSTEM\"
-                echo "on "
+                RETVAL=" ${RETVAL}${DISK_NAME}p$PART_NUMBER"
+                RETVAL=" ${RETVAL}${PART_SIZE}_$PART_SYSTEM"
+                RETVAL=" ${RETVAL}on"
                 COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER fsck.fat ${DISK_NAME}p$PART_NUMBER\n"
                 listnr=$(($listnr+1))
               esac
@@ -1207,12 +1208,26 @@ EOF
         esac
       fi
     done <<< $disks
+    IFS=$IFSORIG
+  COMMANDVAL=$(echo -e $COMMANDVAL)
 }
 
 find_all_check_partitions() {
+  find_all_check_partitions_list
   cmd=$(dialog --stdout --backtitle "PLLinux\set users\\$1\features" --cancel-label "Back" \
          --checklist "Select, what should be checked" 0 0 10 \
-           $(find_all_check_partitions_list))
+           $RETVAL)
+  if [ $? == 0 ]; then
+      while read -r line; do
+          IFS=":" read -r PART_NAME PART_OTHER << EOF
+$line
+EOF
+        echo $PART_NAME >> /tmp/x
+        case $cmd in
+        *$PART_NAME*) echo execute $PART_NAME >> /tmp/x
+        esac
+      done <<< $COMMANDVAL;
+  fi
 }
 
 install_to() {

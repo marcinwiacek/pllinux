@@ -166,6 +166,14 @@ Good AI created artifacts must be clear for humans, technicaly perfect and witho
 
 If you want to discuss it, you can always ping me.
 
+**Does it have sense to build another OS?**
+
+Especially young people should learn, how to make different things... in other case they won't be able to control, what is provided by AI.
+
+You can go to the project, where everything is done in six days or... go a little different path and be part of something audited for years
+(I speak about other elements now). The last way seems to be better, because system allows for implementhing things never available for NixOS, Debian,
+Omarchy, Arch or Ubuntu.
+
 **Contact**
 
 Use for example GitHub or marcin ( at ) mwiacek ( dot ) com. I'm not answering very fast, but in the end it always happens.
