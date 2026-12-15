@@ -168,7 +168,8 @@ If you want to discuss it, you can always ping me.
 
 **Does it have sense to build another OS?**
 
-Especially young people should learn, how to make different things... in other case they won't be able to control, what is provided by AI.
+Especially young people should learn, how to make different things... in other case they will be never able to control, what is provided by AI
+(and this will be probably very usefull as long as we will see ARM, Risc-V or X86).
 
 You can go to the project, where everything is done in six days or... go a little different path and be part of something audited for years
 (I speak about other elements now). The last way seems to be better, because system allows for implementhing things never available for NixOS, Debian,
