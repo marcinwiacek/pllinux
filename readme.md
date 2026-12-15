@@ -4,7 +4,9 @@
 professional like GNU) for Intel and AMD CPU clones. This has been
 brewing since April..."*
 
-This is project with operating system built around Linux kernel and Bubblewrap (bwrap) with extra separating apps in the main filesystem (something like in NixOS, but done differently) - known and audited tools are merged without known problems.
+This is project with operating system built around Linux kernel and Bubblewrap (bwrap) with extra separating apps in the main filesystem (something like in NixOS, but done differently).
+
+Known, liked and audited tools are merged here without different typical problems.
 
 **ISO files**
 
@@ -13,7 +15,7 @@ This is project with operating system built around Linux kernel and Bubblewrap (
 
 **Starting ISO**
 
-VirtualBox seems to have abandomed, but... gives the best results now.
+VirtualBox seems to be abandomed (news from Dec 2026), but... gives the best results now.
 
 You can try to use Qemu in UEFI mode too:
 
@@ -59,7 +61,7 @@ When you still think, this is just utopia, look on screens below - is it possibl
 
 * Phase 1 (in progress) - preparing stable core infrastructure and platform
 * Phase 2 - implementing nice end-user tools (web browser, editor, IDE, games etc.) looking at least so good like in Lunduke OS
-* Phase 3 - going into the future
+* Phase 3 - going into deep future
 
 **Plans**
 
@@ -122,7 +124,7 @@ encryption for main filesystem.
   * 9 July 2026 - package manager and [first package online in the freshmeat.net / sourceforge.net](https://sourceforge.net/projects/pllinux/files/)
   * 22 June 2026 - making GitHub repo public (with tested script for distribution building)
   * 16 April 2026 - start
-  
+
 **Building and starting system from the partition (in the host system)**
 
   1. install Debian "Trixie" (build script is created inside it; probably any last Debian/Ubuntu distribution should work without changes)
@@ -150,6 +152,10 @@ should be enough, when it's not from the lowest entry level (16GB or typical cor
 
 Note: it can need xorriso (**sudo apt-get install xorriso**) and eventually some Grub packages (**sudo apt-get install grub-pc-bin**)
 
+**Building packages from PLLinux itself**
+
+Some elements already written and available in package **doit** ([see Milestone 16](file_yj_milestone16.md))
+
 **How can I help?**
 
   1. proposing new ideas - it's never too late for them
@@ -160,20 +166,22 @@ Note: it can need xorriso (**sudo apt-get install xorriso**) and eventually some
 
 **Is generative AI allowed here?**
 
-We have tons of marketing and sloop now, but... even the best AI currently it's just like pen or hammer - can be used good or bad.
+We have tons of marketing and sloop now, but... even the best AI currently it's just like pen or hammer - can be used in good or bad way.
 
-Good AI created artifacts must be clear for humans, technicaly perfect and without license problems. And good AI models to be included must be really uesefull and the best OFFLINE - we don't want to increase technology dependency from concrete company or country.
+Good AI created artifacts must be clear for humans, technicaly good/perfect and without license problems. And internal AI models in packages must be really usefull and the best OFFLINE - we don't want to increase technology dependency from concrete company or country.
 
 If you want to discuss it, you can always ping me.
 
 **Does it have sense to build another OS?**
 
-Especially young people should learn, how to make different things... in other case they will be never able to control, what is provided by AI
-(and this will be probably very usefull as long as we will see ARM, Risc-V or X86).
+Especially young people should learn, how to make different things... in other case they will be never able to check and control, what is provided by AI
+(and this knowledge will be probably very usefull as long as we will see ARM, Risc-V or X86).
 
-You can go to the project, where everything is done in six days or... go a little different path and be part of something audited for years
-(I speak about other elements now). The last way seems to be better, because system allows for implementhing things never available for NixOS, Debian,
-Omarchy, Arch or Ubuntu.
+You can join project, where everything is done in six days or... go a little different path and be part of something audited for years (I speak about components now). The last way seems to be better - this system allows for implementhing things never available or possible in NixOS, Debian, Omarchy, Arch or Ubuntu.
+
+**Why not Rust or systemd?**
+
+I answered many times, will answer again - good solution must prove with numbers and maturity, that it's really good.
 
 **Contact**
 
