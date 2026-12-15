@@ -1145,6 +1145,10 @@ EOF
 
 find_all_check_partitions_list() {
     COMMANDVAL=""
+    MOUNTS=$(mount | grep "on / ") # can contain name of current partition
+  case $MOUNTS in
+    tmpfs*) MOUNTS=$(mount | grep "on /lib64 ") # contains name of current partition in sandbox
+  esac
     disks=$(parted -l -m 2> /dev/null)
     while read -r line; do
       if [ "$line" != "" ] && [ "$line" != "BYT;" ]; then
@@ -1164,19 +1168,30 @@ EOF
             *crypto_LUKS*) PART_SYSTEM="LUKS"
           esac
         fi
-            if [ "$PART_SYSTEM" != "" ]; then
+        if [ "$PART_SYSTEM" != "" ]; then
               case $PART_SYSTEM in
               LUKS)
                 echo  "${DISK_NAME}p$PART_NUMBER"
-                echo  \"${PART_SIZE}_LUKS\"
-                COMMANDVAL="${COMMANDVAL}fsck.ext4 ${DISK_NAME}p$PART_NUMBER\n"
+                case $MOUNTS in
+                ${DISK_NAME}p$PART_NUMBER*)
+                  echo  \"${PART_SIZE}_LUKS_current\"
+                  COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER forcefsck\n" ;;
+                *) echo  \"${PART_SIZE}_LUKS\"
+                  COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER check ${DISK_NAME}p$PART_NUMBER\n"
+                esac
                 echo "on "
                 listnr=$(($listnr+1))
                 ;;
               ext4)
                 echo  "${DISK_NAME}p$PART_NUMBER"
-                echo  \"${PART_SIZE}_$PART_SYSTEM\"
-                COMMANDVAL="${COMMANDVAL}fsck.ext4 ${DISK_NAME}p$PART_NUMBER\n"
+                case $MOUNTS in
+                ${DISK_NAME}p$PART_NUMBER*)
+                  echo  \"${PART_SIZE}_${PART_SYSTEM}_current\"
+                  COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER forcefsck\n" ;;
+                *)
+                  echo  \"${PART_SIZE}_$PART_SYSTEM\"
+                  COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER fsck.ext4 ${DISK_NAME}p$PART_NUMBER\n"
+                esac
                 echo "on "
                 listnr=$(($listnr+1))
                 ;;
@@ -1184,7 +1199,7 @@ EOF
                 echo  "${DISK_NAME}p$PART_NUMBER"
                 echo  \"${PART_SIZE}_$PART_SYSTEM\"
                 echo "on "
-                COMMANDVAL="${COMMANDVAL}fsck.fat ${DISK_NAME}p$PART_NUMBER\n"
+                COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER fsck.fat ${DISK_NAME}p$PART_NUMBER\n"
                 listnr=$(($listnr+1))
               esac
             fi
