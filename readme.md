@@ -4,12 +4,37 @@
 professional like GNU) for Intel and AMD CPU clones. This has been
 brewing since April..."*
 
-This is project with operating system built around Linux kernel and Bubblewrap (bwrap) with extra separating apps in the main filesystem (something like in NixOS, but done differently).
+This is project with operating system built around Linux kernel and Bubblewrap (bwrap) with extra separating apps in the main filesystem (something like in NixOS, but done differently) - known and audited tools are merged without known problems.
 
 **ISO files**
 
-* [Download on mwiacek.com](https://mwiacek.com/zips/pllinux) contains ISO files (updated from time to time)
+* [Download on mwiacek.com](https://mwiacek.com/zips/pllinux) (updated from time to time)
 * [Release notes to Technology Preview from 29 Nov 2026](file_yk_tp_release_notes.md)
+
+**Starting ISO**
+
+VirtualBox seems to have abandomed, but... gives the best results now.
+
+You can try to use Qemu in UEFI mode too:
+
+**qemu-system-x86_64 -cdrom iso.iso -m 4098 -bios /usr/share/OVMF/OVMF_CODE.fd**
+
+(Note: it will be much slower)
+
+Sep 2026: [pllinux script](doit/in/pllinux/pllinux) can clone partition created inside ISO into new ext4 partition (there is available partitioning, formatting and copying, in the future there will be of course added support for setting up UEFI menu and fat32 UEFI partition)
+
+Dec 2026: full installation procedure is working (with/without LUKS)
+
+**Size**
+
+16 Jun 2026: PLLINUX filesystem needs 127MB and place for compiling 27GB.
+
+![Memory](docfiles/2026/jun_memory.png)
+
+8 Sep 2026: quite funtional system needs around 320MB in disk (it can be bigger with extra packages), place for compiling 28,5GB  (this is mainly for saving some elements for example for kernel compilation and doesn't include few GB in /tmp, where majority of things is compiled) 
+and around 140MB in RAM after start
+
+28 Nov: ISO hast got ca. 1,9 GB.
 
 **Important points**
 
@@ -22,7 +47,7 @@ upgrades and rollbacks are much easier, etc.
   6. providing real support for people with disabilities
   7. using modern version of tools (for example wget2 instead of wget) and leaving various decisions to the user without forcing them to anything - if utils-rs will be packaged, there will be always proposed original GNU utils as well, etc.
 
-When this is not enough, I invite to reading short text [Why PLLinux?](https://mwiacek.com/www/?q=node/642).
+When this is not enough, I invite to reading short text [Why PLLinux?](https://mwiacek.com/www/?q=node/642) or reading some more detailed info in the [Technology Preview Release notes](file_yk_tp_release_notes.md).
 
 When you still think, this is just utopia, look on screens below - is it possible with your Linux?
 
@@ -30,9 +55,11 @@ When you still think, this is just utopia, look on screens below - is it possibl
 
 ![Memory](docfiles/2026/jun_mc_user.png)
 
-![Memory](docfiles/2026/jul_app.png)
+**Project phases**
 
-(last screen was done from the host)
+* Phase 1 (in progress) - preparing stable core infrastructure and platform
+* Phase 2 - implementing nice end-user tools (web browser, editor, IDE, games etc.) looking at least so good like in Lunduke OS
+* Phase 3 - going into the future
 
 **Plans**
 
@@ -54,20 +81,22 @@ Currently in early alpha. Some things are done and many still todo:
  * [Milestone 14 - Wayland or X11? Improving old ideas, /bin/sh hell](file_ym_milestone14.md)
  * [Milestone 15 - one step back, two forward](file_yl_milestone15.md)
  * [Technology Preview Release notes](file_yk_tp_release_notes.md)
- * [Milestone 16 - let's start real development](file_yj_milestone16.md)
- * Milestone 17 - dbus? AppArmor? SeLinux? more packages, matrioszka (compiling PLLinux from PLLinux) and reliable offline builds from host (with docker?),
+ * [Milestone 16 - let's start real development, sound](file_yj_milestone16.md)
+ * Milestone 17 - real hardware tests, compatibility with AMD/Intel/Nvidia, Yubiko and smart cards compatibility, etc.
+ * Milestone 18 - dbus? AppArmor? SeLinux? more packages, matrioszka (compiling PLLinux from PLLinux) and reliable offline builds from host (with docker?),
 checking signatures, etc.
- * Milestone 18 - installation with Secure Boot, firmware and CPU microcode, CVE database, etc.
- * Milestone 19 - packages with optional config (for example installing some localization only or removing a files),
+ * Milestone 19 - installation with Secure Boot, firmware and CPU microcode, CVE database, etc.
+ * Milestone 20 - packages with optional config (for example installing some localization only or removing a files),
 impossible things (like deleting to trash or firewall per process), quotas, managed installation, SMART logging, schedule "older than", etc.
- * Milestone 20 - predictable network devices names, limiting CPU, RAM, bandwidth with user sessions, BASH completion, etc.
- * Milestone 21 - graphic apps, etc.
- * Milestone 22 - big party?
+ * Milestone 21 - predictable network devices names, limiting CPU, RAM, bandwidth with user sessions, BASH completion, etc.
+ * Milestone 22 - graphic apps, etc.
+ * Milestone 23 - using modern technology for example to provide speed-to-text options or translating texts (possibly with some OFFLINE generative AI models)
+ * Milestone 24 - opening some research for future optimalizations (is it possible to decrease context switches number? Can be kernel size decreased? etc.)
+ * Milestone 25 - big party?
 
 This can change without earlier notice.
 
-One note: main author of PLLINUX was preparing Open Source software before year 2000 (additionally was working for companies like Google, HP, 
-banks or telecommunication providers) and various gaps in current builds are connected mainly with time available for the project.
+One note: main author of PLLINUX was preparing Open Source software before year 2000 (additionally was working for companies like Google, HP, banks or telecommunication providers) and various gaps in current builds are connected mainly with time available for the project.
 
 **Important dates**
 
@@ -106,48 +135,36 @@ encryption for main filesystem.
   8. execute **update-grub** command
   9. restart and have fun (users: root/root, user/user, user2/user2)
 
-Notes: 
+Notes:
 
   * Secure Boot needs to be disabled now (in the future it will be added)
   * UEFI required (be realistic: not sure, if anybody needs old BIOS support)
   * creating the whole system doesn't need very expensive hardware - even few years old laptop, mini PC or desktop
-should be enough, when it's not from the lowest entry level (16GB or typical correctly working Intel i5 / i7 / i9 or Ryzen 5 / 7 
-system allows for creating everything max. in few hours and I'm using for example [GEM12](https://mwiacek.com/www/?q=node/628))
+should be enough, when it's not from the lowest entry level (16GB or typical correctly working Intel i5 / i7 / i9 or Ryzen 5 / 7 system allows for creating everything max. in few hours and I'm using for example [GEM12](https://mwiacek.com/www/?q=node/628))
 
-**Building and starting ISO from the system partition (in the host system)**
+**Building ISO from the system partition (in the host system)**
 
   1. prepare PLLinux system partition using instructions from the previous chapter (**Building and starting system...**)
   2. setup "isofile" param in the [build script doit.sh](doit/doit.sh)
   4. run [build script doit.sh](doit/doit.sh) with the iso "package" inside
 
-Try to boot created iso... for example with Qemu in UEFI mode:
-
-**qemu-system-x86_64 -cdrom iso.iso -m 4098 -bios /usr/share/OVMF/OVMF_CODE.fd**
-
-In this moment (Sep 2026) [pllinux script](doit/in/pllinux/pllinux) can clone partition created inside ISO into new ext4 partition (there is available
-partitioning, formatting and copying, in the future there will be of course added support for setting up UEFI menu and fat32 UEFI partition)
-
 Note: it can need xorriso (**sudo apt-get install xorriso**) and eventually some Grub packages (**sudo apt-get install grub-pc-bin**)
 
-**Size**
-
-16 Jun 2026: PLLINUX filesystem needs 127MB and place for compiling 27GB.
-
-![Memory](docfiles/2026/jun_memory.png)
-
-8 Sep 2026: quite funtional system needs around 320MB in disk (it can be bigger with extra packages), place for compiling 28,5GB 
-(this is mainly for saving some elements for example for kernel compilation and doesn't include few GB in /tmp, where majority of things is compiled) 
-and around 140MB in RAM after start
-
-28 Nov: ISO hast got ca. 1,9 GB.
-
-**How can you help?**
+**How can I help?**
 
   1. proposing new ideas - it's never too late for them
   2. showing this project to other people - good party must be big & nothing helps more than testers, users and developers
   3. submitting bugs - project is very early stage, but don't be shy, when have something to say
   4. further updates for existing dynamic loader or making other development - always welcome (mainly C or Bash shell scripting now)
   5. packaging software - always welcome (mainly Bash shell scripting now)
+
+**Is generative AI allowed here?**
+
+We have tons of marketing and sloop now, but... even the best AI currently it's just like pen or hammer - can be used good or bad.
+
+Good AI created artifacts must be clear for humans, technicaly perfect and without license problems. And good AI models to be included must be really uesefull and the best OFFLINE - we don't want to increase technology dependency from concrete company or country.
+
+If you want to discuss it, you can always ping me.
 
 **Contact**
 
