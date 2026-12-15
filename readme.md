@@ -178,7 +178,7 @@ Especially young people should learn, how to make different things... in other c
 (and this knowledge will be probably very usefull as long as we will see ARM, Risc-V or X86).
 
 You can join project, where everything is done in six days or... go a little different path and be part of something audited for years (I speak about components now). The last way seems to be better - this system allows for implementhing things never available or possible in NixOS, Debian, Omarchy, Arch or Ubuntu
-(example: we will not discuss for weeks or months, if file or variable should have name a or b, but will do try all possible options).
+(example: we will not discuss for weeks or months, if file or variable should have name a or b, but will just try all possible options).
 
 **Why not Rust or systemd?**
 
