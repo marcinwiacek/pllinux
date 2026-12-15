@@ -95,6 +95,7 @@ fi
 /app/nftables/current/sbin/nft -f /etc/network/nftables/inet-filter.nft
 
 # automatic loading kernel modules for found hardware
+echo -n "Loading kernel modules"
 ALREADY_DONE=""
 LIST=$(/app/busybox/current/bin/find /sys/*/ \
         -name 'modalias' \
@@ -105,11 +106,13 @@ while read -r line; do
   *$MODULE_ID* ) ;;
   *) case $MODULE_ID in
      *:*)
+       echo -n "."
        ALREADY_DONE="${ALREADY_DONE}\n$MODULE_ID"
        INFO=$(/app/kmod/current/sbin/modprobe -v $MODULE_ID 2> /dev/null)
      esac
   esac
 done <<< $LIST
+echo
 
 # setting config from user
 /app/pllinux/current/pllinux BOOT
@@ -137,4 +140,4 @@ done <<< $LIST
 
 #when something crash, let's dump it into /tmp with process ID and exec name
 #with kernel 6... not found
-/app/busybox/current/sbin/sysctl kernel.core_pattern=/tmp/core.%e.%p | true
+/app/busybox/current/sbin/sysctl -e kernel.core_pattern=/tmp/core.%e.%p | true
