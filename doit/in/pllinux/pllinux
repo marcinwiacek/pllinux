@@ -1172,34 +1172,34 @@ EOF
         if [ "$PART_SYSTEM" != "" ]; then
               case $PART_SYSTEM in
               LUKS)
-                RETVAL=" $RETVAL${DISK_NAME}p$PART_NUMBER"
+                RETVAL="$RETVAL ${DISK_NAME}p$PART_NUMBER"
                 case $MOUNTS in
                 ${DISK_NAME}p$PART_NUMBER*)
-                  RETVAL=" $RETVAL${PART_SIZE}_LUKS_current"
+                  RETVAL="$RETVAL ${PART_SIZE}_LUKS_current"
                   COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER forcefsck\n" ;;
-                *) RETVAL=" $RETVAL${PART_SIZE}_LUKS"
+                *) RETVAL="$RETVAL ${PART_SIZE}_LUKS"
                   COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER check ${DISK_NAME}p$PART_NUMBER\n"
                 esac
-                RETVAL=" ${RETVAL}on"
+                RETVAL="${RETVAL} on"
                 listnr=$(($listnr+1))
                 ;;
               ext4)
-                RETVAL=" ${RETVAL}${DISK_NAME}p$PART_NUMBER"
+                RETVAL="${RETVAL} ${DISK_NAME}p$PART_NUMBER"
                 case $MOUNTS in
                 ${DISK_NAME}p$PART_NUMBER*)
-                  RETVAL=" ${RETVAL}${PART_SIZE}_${PART_SYSTEM}_current"
+                  RETVAL="${RETVAL} ${PART_SIZE}_${PART_SYSTEM}_current"
                   COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER forcefsck\n" ;;
                 *)
-                  RETVAL=" ${RETVAL}${PART_SIZE}_$PART_SYSTEM"
+                  RETVAL="${RETVAL} ${PART_SIZE}_$PART_SYSTEM"
                   COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER fsck.ext4 ${DISK_NAME}p$PART_NUMBER\n"
                 esac
-                RETVAL=" ${RETVAL}on"
+                RETVAL="${RETVAL} on"
                 listnr=$(($listnr+1))
                 ;;
               fat32)
-                RETVAL=" ${RETVAL}${DISK_NAME}p$PART_NUMBER"
-                RETVAL=" ${RETVAL}${PART_SIZE}_$PART_SYSTEM"
-                RETVAL=" ${RETVAL}on"
+                RETVAL="${RETVAL} ${DISK_NAME}p$PART_NUMBER"
+                RETVAL="${RETVAL} ${PART_SIZE}_$PART_SYSTEM"
+                RETVAL="${RETVAL} on"
                 COMMANDVAL="${COMMANDVAL}${DISK_NAME}p$PART_NUMBER fsck.fat ${DISK_NAME}p$PART_NUMBER\n"
                 listnr=$(($listnr+1))
               esac
@@ -1218,15 +1218,26 @@ find_all_check_partitions() {
          --checklist "Select, what should be checked" 0 0 10 \
            $RETVAL)
   if [ $? == 0 ]; then
+  echo "$cmd" >> /tmp/abcdef
+  echo "$COMMANDVAL" >> /tmp/abcdef
+        clear
       while read -r line; do
-          IFS=":" read -r PART_NAME PART_OTHER << EOF
+          IFS=" " read -r PART_NAME PART_OTHER << EOF
 $line
 EOF
-        echo $PART_NAME >> /tmp/x
-        case $cmd in
-        *$PART_NAME*) echo execute $PART_NAME >> /tmp/x
+        case " $cmd " in
+        *$PART_NAME*) 
+#           echo "executing $PART_NAME"
+           case $PART_OTHER in
+           forcefsck) ;;
+           check*) ;;
+           *) #echo "$PART_OTHER"
+              eval $PART_OTHER
+           esac
         esac
       done <<< $COMMANDVAL;
+            echo Press Enter to continue.
+            read x
   fi
 }
 
@@ -2938,6 +2949,9 @@ apps_old_new() {
   listnr=1
   RETVAL=""
   for APP_NAME in $(ls ${DIR}app); do
+    case $APP_NAME in
+    *-dev) ;;
+    *)
         CURRENT=$(realpath ${DIR}app/${APP_NAME}/current)
         for APP_VERSION in $(ls ${DIR}app/${APP_NAME}); do
           if [ $APP_VERSION != "current" ]; then
@@ -2953,6 +2967,7 @@ apps_old_new() {
             listnr=$(($listnr+1))
           fi
         done
+    esac
   done
   RETVAL=$(echo -e "$RETVAL" | sort -r)
 }
@@ -2970,7 +2985,7 @@ set_system_apps() {
       4) 
          apps_old_new
            dialog --backtitle "PLLinux\apps\show old-new info" --cr-wrap --msgbox \
-              "Here you can check when was modified your software (packaging date is in the package version)\n\n$RETVAL" 100 70 ;;
+              "Here you can check when was modified your software (packaging date is in the package version). Dev packages are not showed, because their date is always the same to date of normal package\n\n$RETVAL" 100 70 ;;
 
       esac
     else
@@ -3624,12 +3639,11 @@ uefi_list() {
       mount -t vfat $EFIPART $ROOTBOOT
     fi
   fi
-  
-    MOUNTS=$(mount | grep "on / ") # can contain name of current partition
+
+  MOUNTS=$(mount | grep "on / ") # can contain name of current partition
   case $MOUNTS in
     tmpfs*) MOUNTS=$(mount | grep "on /lib64 ") # contains name of current partition in sandbox
   esac
-
 
   BOOTORDER=""
   while read -r line; do
