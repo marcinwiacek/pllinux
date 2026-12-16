@@ -6,7 +6,7 @@ brewing since April..."*
 
 This is project with operating system built around Linux kernel and Bubblewrap (bwrap) with extra separating apps in the main filesystem (something like in NixOS, but done differently).
 
-Known, liked and audited tools are merged without different typical problems. The goal is that you can download and start ready to use software (without magic shell commands or any tricks) or everything can be compiled on your own PC, if you want (with just few clicks).
+Well known and audited tools are merged without different typical problems. The goal is that you can download and start ready to use software (without magic shell commands or any tricks) or everything can be compiled on your own PC, if you want (with just few clicks).
 
 New device? System will just configure it or download driver (like with Windows Update). Standard options for setting  fonts or arranging desktop icons? Not hidden anymore. Big SSD or huge amount of expensive RAM? Not required for making daily tasks.
 
