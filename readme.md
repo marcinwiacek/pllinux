@@ -67,7 +67,7 @@ When you still think, this is just utopia, look on screens below - is it possibl
 
 **Plans**
 
-Currently in early alpha. Some things are done and many still todo:
+Currently in early alpha. Some things are already done and some still todo:
 
  * [Milestone 0 - more deep initial info](file_yz_milestone0.md)
  * [Milestone 1 - development environment, booting process, filesystem structure, core components, rebooting](file_yy_milestone1.md)
