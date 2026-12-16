@@ -6,9 +6,9 @@ brewing since April..."*
 
 This is project with operating system built around Linux kernel and Bubblewrap (bwrap) with extra separating apps in the main filesystem (something like in NixOS, but done differently).
 
-Well known and audited tools are merged without different typical problems. The goal is that you can download and start ready to use software (without magic shell commands or any tricks) or everything can be compiled on your own PC, if you want (with few clicks and pause for coffee).
+Well known and audited tools are merged without different typical problems. The goal is that you can download and start ready to use software (without magic shell commands and any tricks) or everything can be compiled on your own PC, if you want (with few clicks and pause for coffee).
 
-New device? System will just configure it or download driver (like with Windows Update). Standard options for setting  fonts or arranging desktop icons? Not hidden anymore. Big SSD or huge amount of expensive RAM? Not required for daily tasks.
+New device? System will just configure it or download driver (like with Windows Update). Standard options for setting fonts or arranging desktop icons? Not hidden anymore. Big SSD or huge amount of expensive RAM? Not required for daily tasks.
 
 **ISO files**
 
@@ -171,9 +171,9 @@ Some elements already written and available in package **doit** ([see Milestone 
 
 **Is generative AI allowed here?**
 
-We have tons of marketing and sloop now, but... even the best AI currently it's just like pen or hammer - can be used in good or bad way.
+We have tons of marketing and sloop now, but... even the best AI  it's currently just like pen or hammer - can be used in good or bad way.
 
-Good AI created things must be clear for humans, technicaly good/perfect and without license problems. And internal AI models must be really usefull and the best OFFLINE - we don't want to increase economic/technology dependency from concrete company or country.
+AI created things must be clear for humans, technicaly good/perfect and without license problems. And internal AI models must be really usefull and the best OFFLINE - we don't want to increase economic/technology dependency from concrete company or country.
 
 If you want to discuss it, you can always ping me.
 
@@ -181,7 +181,13 @@ If you want to discuss it, you can always ping me.
 
 Especially young people should learn, how to make different things... in other case they will be never able to check and control, what is provided by AI (and this knowledge will be probably very usefull as long we will see ARM, Risc-V or X86).
 
-You can join project, where everything is done in six days or... go a little different path and be part of something audited for years (I speak about PLLinux components now). The last way seems to be better - this system allows for implementhing things never available/possible in the NixOS, Debian, Omarchy, Arch or Ubuntu (example: we will not discuss for weeks or months, if file or variable should have name a or b, but will just try all possible options).
+You can join project, where everything is done in six days or... go a little different path and be part of something audited for years (I speak about PLLinux components now). The last way seems to be better and allows for implementhing things never available/possible in the NixOS, Debian, Omarchy, Arch or Ubuntu (example: we will not discuss for weeks or months, if file or variable should have name a or b, but will just try all possible options).
+
+And remember: good engineering work is always good (and good engineers don't need to think about loosing job when they increase their skills every day).
+
+**But it can be copied by AI**
+
+It doesn't matter. Models can't copy human brain(s) staying after PLLinux, and these brains can create something even better especially when will see how good were things already done by them.
 
 **Why not Rust or systemd?**
 
@@ -191,8 +197,8 @@ All things matter: number od dependencies, resources usage, compilation time, ca
 
 **But you don't have code of conduct**
 
-We make engineer work here, not politics. And people normally understand what is bad and what is good. It doesn't need bureaucracy and describing on
-many pages (like software licenses) - bad things are never welcome and this should be enough.
+We make engineer work here, not politics. And people normally understand what is bad and good. It doesn't need bureaucracy and describing on
+many pages (like some software licenses) - bad things are never welcome and this should be enough.
 
 **Contact**
 
