@@ -8,7 +8,7 @@ This is project with operating system built around Linux kernel and Bubblewrap (
 
 Well known and audited tools are merged without different typical problems. The goal is that you can download and start ready to use software (without magic shell commands or any tricks) or everything can be compiled on your own PC, if you want (with few clicks and pause for coffee).
 
-New device? System will just configure it or download driver (like with Windows Update). Standard options for setting  fonts or arranging desktop icons? Not hidden anymore. Big SSD or huge amount of expensive RAM? Not required for making daily tasks.
+New device? System will just configure it or download driver (like with Windows Update). Standard options for setting  fonts or arranging desktop icons? Not hidden anymore. Big SSD or huge amount of expensive RAM? Not required for daily tasks.
 
 **ISO files**
 
@@ -17,9 +17,12 @@ New device? System will just configure it or download driver (like with Windows 
 
 **Starting ISO**
 
-VirtualBox seems to be abandomed (news from Dec 2026), but... gives the best results now.
+Secure Boot needs to be disabled now (in the future it will be added) and UEFI is required (be realistic: not sure, if anybody needs old BIOS support).
+Users and passwords: root/root, user/user, user2/user2, user3/user3.
 
-You can try to use Qemu in UEFI mode too:
+VirtualBox seems to be abandomed (info from Dec 2026), but... gives the best results now.
+
+You can try to use QEMU too:
 
 **qemu-system-x86_64 -cdrom iso.iso -m 4098 -bios /usr/share/OVMF/OVMF_CODE.fd**
 
