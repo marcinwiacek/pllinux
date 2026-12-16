@@ -6,7 +6,9 @@ brewing since April..."*
 
 This is project with operating system built around Linux kernel and Bubblewrap (bwrap) with extra separating apps in the main filesystem (something like in NixOS, but done differently).
 
-Known, liked and audited tools are merged here without different typical problems.
+Known, liked and audited tools are merged without different typical problems. The goal is that you can download and start ready to use software (without magic shell commands or any tricks) or everything can be compiled on your own PC, if you want (with just few clicks).
+
+New device? System will just configure it or download driver (like with Windows Update). Standard options for setting  fonts or arranging desktop icons? Not hidden anymore. Big SSD or huge amount of expensive RAM? Not required for making daily tasks.
 
 **ISO files**
 
@@ -25,7 +27,7 @@ You can try to use Qemu in UEFI mode too:
 
 Sep 2026: [pllinux script](doit/in/pllinux/pllinux) can clone partition created inside ISO into new ext4 partition (there is available partitioning, formatting and copying, in the future there will be of course added support for setting up UEFI menu and fat32 UEFI partition)
 
-Dec 2026: full installation procedure is working (with/without LUKS)
+Oct/Nov/Dec 2026: full installation procedure is working (with/without LUKS)
 
 **Size**
 
@@ -49,7 +51,7 @@ upgrades and rollbacks are much easier, etc.
   6. providing real support for people with disabilities
   7. using modern version of tools (for example wget2 instead of wget) and leaving various decisions to the user without forcing them to anything - if utils-rs will be packaged, there will be always proposed original GNU utils as well, etc.
 
-When this is not enough, I invite to reading short text [Why PLLinux?](https://mwiacek.com/www/?q=node/642) or reading some more detailed info in the [Technology Preview Release notes](file_yk_tp_release_notes.md).
+When this is not enough, I invite to reading short text [Why PLLinux?](https://mwiacek.com/www/?q=node/642) or some more detailed description in the [Technology Preview Release notes](file_yk_tp_release_notes.md).
 
 When you still think, this is just utopia, look on screens below - is it possible with your Linux?
 
@@ -92,7 +94,7 @@ checking signatures, etc.
 impossible things (like deleting to trash or firewall per process), quotas, managed installation, SMART logging, schedule "older than", etc.
  * Milestone 21 - predictable network devices names, limiting CPU, RAM, bandwidth with user sessions, BASH completion, etc.
  * Milestone 22 - graphic apps, etc.
- * Milestone 23 - using modern technology for example to provide speed-to-text options or translating texts (possibly with some OFFLINE generative AI models)
+ * Milestone 23 - using modern technology for example to provide speed-to-text options or translating texts (possibly with some OFFLINE generative AI models, which don't sell the rest of your privacy)
  * Milestone 24 - opening some research for future optimalizations (is it possible to decrease context switches number? Can be kernel size decreased? etc.)
  * Milestone 25 - big party?
 
@@ -142,7 +144,7 @@ Notes:
   * Secure Boot needs to be disabled now (in the future it will be added)
   * UEFI required (be realistic: not sure, if anybody needs old BIOS support)
   * creating the whole system doesn't need very expensive hardware - even few years old laptop, mini PC or desktop
-should be enough, when it's not from the lowest entry level (16GB or typical correctly working Intel i5 / i7 / i9 or Ryzen 5 / 7 system allows for creating everything max. in few hours and I'm using for example [GEM12](https://mwiacek.com/www/?q=node/628))
+should be enough, when it's not from the lowest entry level (16GB or typical correctly working Intel i5 / i7 / i9 or Ryzen 5 / 7 system allows for creating everything max. in few hours/days and I'm using for example [GEM12](https://mwiacek.com/www/?q=node/628))
 
 **Building ISO from the system partition (in the host system)**
 
@@ -162,27 +164,27 @@ Some elements already written and available in package **doit** ([see Milestone 
   2. showing this project to other people - good party must be big & nothing helps more than testers, users and developers
   3. submitting bugs - project is very early stage, but don't be shy, when have something to say
   4. further updates for existing dynamic loader or making other development - always welcome (mainly C or Bash shell scripting now)
-  5. packaging software - always welcome (mainly Bash shell scripting now)
+  5. packaging software - always welcome (needs mainly Bash shell scripting now)
 
 **Is generative AI allowed here?**
 
 We have tons of marketing and sloop now, but... even the best AI currently it's just like pen or hammer - can be used in good or bad way.
 
-Good AI created artifacts must be clear for humans, technicaly good/perfect and without license problems. And internal AI models in packages must be really usefull and the best OFFLINE - we don't want to increase technology dependency from concrete company or country.
+Good AI created things must be clear for humans, technicaly good/perfect and without license problems. And internal AI models must be really usefull and the best OFFLINE - we don't want to increase economic/technology dependency from concrete company or country.
 
 If you want to discuss it, you can always ping me.
 
 **Does it have sense to build another OS?**
 
-Especially young people should learn, how to make different things... in other case they will be never able to check and control, what is provided by AI
-(and this knowledge will be probably very usefull as long as we will see ARM, Risc-V or X86).
+Especially young people should learn, how to make different things... in other case they will be never able to check and control, what is provided by AI (and this knowledge will be probably very usefull as long we will see ARM, Risc-V or X86).
 
-You can join project, where everything is done in six days or... go a little different path and be part of something audited for years (I speak about components now). The last way seems to be better - this system allows for implementhing things never available or possible in NixOS, Debian, Omarchy, Arch or Ubuntu
-(example: we will not discuss for weeks or months, if file or variable should have name a or b, but will just try all possible options).
+You can join project, where everything is done in six days or... go a little different path and be part of something audited for years (I speak about PLLinux components now). The last way seems to be better - this system allows for implementhing things never available/possible in the NixOS, Debian, Omarchy, Arch or Ubuntu (example: we will not discuss for weeks or months, if file or variable should have name a or b, but will just try all possible options).
 
 **Why not Rust or systemd?**
 
-I answered many times, will answer again - good solution must prove with numbers and maturity, that it's really good.
+I answered many times, will answer again - good solution must prove with numbers and maturity, that it's really good & we don't care about marketing here (saying 100x "but it's Rust" will not help in anything).
+
+All things matter: number od dependencies, resources usage, compilation time, carefull using AI, developers reactions for bugs and problems, etc.
 
 **Contact**
 
