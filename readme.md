@@ -184,7 +184,7 @@ You can join project, where everything is done in six days or... go a little dif
 
 I answered many times, will answer again - good solution must prove with numbers and maturity, that it's really good & we don't care about marketing here (saying 100x "but it's Rust" will not help in anything).
 
-All things matter: number od dependencies, resources usage, compilation time, carefull using AI, developers reactions for bugs and problems, etc.
+All things matter: number od dependencies, resources usage, compilation time, carefull using AI, updates frequency, ABI stability, developers reactions for bugs and problems, etc.
 
 **But you don't have code of conduct**
 
