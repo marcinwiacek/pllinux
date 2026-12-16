@@ -187,7 +187,9 @@ And remember: good engineering work is always good (and good engineers don't nee
 
 **But it can be copied by AI**
 
-It doesn't matter. Models can't copy human brain(s) staying after PLLinux, and these brains can create something even better especially when will see how good were things already done by them.
+It doesn't matter.
+
+Note: models can't copy human brain(s) staying after PLLinux, and these brains can create something even better especially when will see how good were things already done by them.
 
 **Why not Rust or systemd?**
 
