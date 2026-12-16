@@ -2205,7 +2205,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "upowe
   ver="1.91.6";
   if should_make upower $ver; then
     download_unpack_source https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.6/upower-v1.91.6.tar.bz2 upower upower-v$ver 1
-    PKG_CONFIG_PATH=/app/libudev-zero-dev/current/lib/pkgconfig meson setup -Dprefix=$output/app/upower/$prefix$ver _build
+    PKG_CONFIG_LIBDIR=/app/libudev-zero-dev/current/lib/pkgconfig meson setup -Dprefix=$output/app/upower/$prefix$ver _build
     meson compile -C _build
     create_app_in_tmp_and_link_it2 upower $prefix$ver
     meson install -C _build
