@@ -1208,7 +1208,6 @@ EOF
         esac
       fi
     done <<< $disks
-    IFS=$IFSORIG
   COMMANDVAL=$(echo -e $COMMANDVAL)
 }
 
@@ -1218,26 +1217,39 @@ find_all_check_partitions() {
          --checklist "Select, what should be checked" 0 0 10 \
            $RETVAL)
   if [ $? == 0 ]; then
-  echo "$cmd" >> /tmp/abcdef
-  echo "$COMMANDVAL" >> /tmp/abcdef
-        clear
-      while read -r line; do
-          IFS=" " read -r PART_NAME PART_OTHER << EOF
+    clear
+    while true; do
+      # <<< redirection seems to make problem with fsck.ext4
+      # how to make the whole thing better?
+      first=1
+      NEWCMD=""
+      while read -r line0; do
+           if [ "$first" = "1" ]; then
+             first=0
+             line=$line0
+           else
+             NEWCMD="$NEWCMD$line0\n"
+           fi
+      done <<< $COMMANDVAL
+      COMMANDVAL=$(echo -e $NEWCMD)
+
+      IFS=" " read -r PART_NAME PART_OTHER << EOF
 $line
 EOF
-        case " $cmd " in
+      case " $cmd " in
         *$PART_NAME*) 
-#           echo "executing $PART_NAME"
            case $PART_OTHER in
            forcefsck) ;;
            check*) ;;
-           *) #echo "$PART_OTHER"
-              eval $PART_OTHER
+           *) eval "$PART_OTHER"
            esac
-        esac
-      done <<< $COMMANDVAL;
-            echo Press Enter to continue.
-            read x
+      esac
+      if [ "$NEWCMD" = "" ]; then
+        break
+      fi
+    done;
+    echo Press Enter to continue.
+    read x
   fi
 }
 

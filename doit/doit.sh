@@ -1050,6 +1050,10 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "mc" ]
     make install
     rm /app/mc/current/libexec/mc/ext.d/misc.sh
     cp $curdir/in/mc/misc.sh /app/mc/current/libexec/mc/ext.d/misc.sh
+    rm /app/mc/current/libexec/mc/ext.d/image.sh
+    cp $curdir/in/mc/image.sh /app/mc/current/libexec/mc/ext.d/image.sh
+    rm /app/mc/current/libexec/mc/ext.d/sound.sh
+    cp $curdir/in/mc/sound.sh /app/mc/current/libexec/mc/ext.d/sound.sh
     cp $curdir/in/mc/mc* /app/mc/current
     set_current_app_clean_strip_cd mc $prefix$ver 1
     # normally without /bin/sh Pipe failed error, when try to view or edit something
