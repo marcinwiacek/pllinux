@@ -186,6 +186,11 @@ I answered many times, will answer again - good solution must prove with numbers
 
 All things matter: number od dependencies, resources usage, compilation time, carefull using AI, developers reactions for bugs and problems, etc.
 
+**But you don't have code of conduct**
+
+We make engineer work here, not politics. And people normally perfectly understand what is bad, what is good and it doesn't need bureaucracy and describing on
+many pages (like software licenses) - bad things are never welcome and this should be enough.
+
 **Contact**
 
 Use for example GitHub or marcin ( at ) mwiacek ( dot ) com. I'm not answering very fast, but in the end it always happens.
