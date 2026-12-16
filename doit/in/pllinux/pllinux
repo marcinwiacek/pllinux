@@ -1239,8 +1239,23 @@ EOF
       case " $cmd " in
         *$PART_NAME*) 
            case $PART_OTHER in
-           forcefsck) ;;
-           check*) ;;
+           forcefsck)
+             echo "Partition $PART_NAME (current) will be checked after reboot"
+             if [ ! -f "/forcefsck" ]; then
+               echo > /forcefsck
+             fi ;;
+           check*)
+              while true; do
+                cryptsetup luksOpen ${PART_NAME} encryptedpartition
+                if [ $? != 0 ]; then
+                  echo error
+                  continue
+                fi
+                break
+              done
+              fsck.ext4 /dev/mapper/encryptedpartition -f
+              cryptsetup luksClose encryptedpartition
+               ;;
            *) eval "$PART_OTHER"
            esac
       esac
