@@ -188,7 +188,7 @@ All things matter: number od dependencies, resources usage, compilation time, ca
 
 **But you don't have code of conduct**
 
-We make engineer work here, not politics. And people normally perfectly understand what is bad, what is good and it doesn't need bureaucracy and describing on
+We make engineer work here, not politics. And people normally understand what is bad and what is good. It doesn't need bureaucracy and describing on
 many pages (like software licenses) - bad things are never welcome and this should be enough.
 
 **Contact**
