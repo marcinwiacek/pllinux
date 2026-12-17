@@ -501,3 +501,37 @@ if [ "$package" == "fs" ] || [ "$package" == "automake" ]; then
     clean_strip 1
   fi
 fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libxml2" ]; then
+#CURRENT
+#no version available problem
+  ver="2.15.4";
+  packagename="libxml2"
+  packagever="$prefix$ver"
+  if should_make libxml2 $ver; then
+    download_unpack_source https://gitlab.gnome.org/GNOME/libxml2/-/archive/v$ver/libxml2-v$ver.tar.bz2 libxml2-v$ver
+    run_in_sandbox "meson setup -Dprefix=/app/libxml2/current --buildtype plain _build -Dlibdir=lib -Dstrip=false -Dlegacy=enabled -Ddebug=true -Dc_std=gnu23"
+    run_in_sandbox "meson compile -C _build"
+#    meson install -C _build
+
+     #    this applies only one version
+     #    cp $curdir/in/libxml2/lib.vers .
+     #        LDFLAGS=-Wl,--version-script=lib.vers \
+     # no need for ./configure after this
+#    ./autogen.sh --prefix=/app/libxml2/current  --exec-prefix=/app/libxml2/current --with-gnu-ld  \
+#        --libdir=/app/libxml2/current/lib --with-legacy --enable-dependency-tracking --enable-aix-soname=both
+     #--with-icu --with-history --with-legacy
+
+#    cmake -DCMAKE_INSTALL_PREFIX=/app/libxml2/current -DCMAKE_BUILD_TYPE=Release .
+
+#    make all -j$cpu_num
+#    create_app_in_tmp_and_link_it2 libxml2 $prefix$ver
+    #2 next lines added specially to handle installing to current
+#    rm /app/libxml2/current
+#    ln -s /app/libxml2/$prefix$ver /app/libxml2/current
+#    make install
+#    cd /app/libxml2/current/lib
+#    ln -s libxml2.so libxml2.so.2
+#    set_current_app_clean_strip_cd2 libxml2 $prefix$ver 1
+#    create_dev_package2 libxml2 $prefix$ver include lib/pkgconfig lib/cmake
+  fi
+fi
