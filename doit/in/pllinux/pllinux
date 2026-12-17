@@ -16,9 +16,9 @@ IFSORIG=$IFS
 # we cannot remove "current" version for these apps
 SYSTEM_APPS="bash:brotli:busybox:bubblewrap:cryptsetup:dialog:dinit:dosfstools:e2fsprogs:efibootmgr:efivar:gcclib:glib:glibc:gmp:gptfdisk:groff:grub"
 SYSTEM_APPS="${SYSTEM_APPS}:initramfs:json-c:kbd"
-SYSTEM_APPS="${SYSTEM_APPS}:kernel:kmod:less:libbsd:libedit:libestr:libfastjson:libmd:libmnl:libnftnl:libselinux:libssh:lm-sensors:lvm2:mc"
+SYSTEM_APPS="${SYSTEM_APPS}:kernel:kmod:less:libbsd:libedit:libestr:libfastjson:libmd:libmnl:libnftnl:libselinux:libssh:lm-sensors:lvm2:libxkbcommon:mc"
 SYSTEM_APPS="${SYSTEM_APPS}:ncurses:ncursesw:nftables:openssl:parted:pciutils"
-SYSTEM_APPS="${SYSTEM_APPS}:pcre2:pllinux:popt:readline:rsync:rsyslog:shim:smartmontools:tzdb:util-linux:wget2:xzutils:zlib:zstd"
+SYSTEM_APPS="${SYSTEM_APPS}:pcre2:pllinux:popt:readline:rsync:rsyslog:slang:shim:smartmontools:tzdb:util-linux:wget2:xzutils:zlib:zstd"
 
 SYSTEM_SERVICES="syslogd:crond:tty2:tty3:tty4:tty5:tty6:tty7:dbus"
 
@@ -753,9 +753,9 @@ format_install2() {
     if [ $? == 0 ]; then
         cmd=$(dialog --stdout --backtitle "PLLinux\\network" --cancel-label "Back" \
       --form "Pls provide params" 0 0 8 \
-      "Partition encryption (1) or no-encryption (0)"          1 1 "0" 1 50 20 0 \
-      "Install/copy all apps (1) or only system apps (0)"      2 1 "1" 2 50 20 0 \
-      "Add new PLLinux startup entry into UEFI boot menu (1)"  3 1 "1" 3 50 20 0 )
+      "LUKS2 partition encryption (1) or no-encryption (0)"                  1 1 "0" 1 70 5 0 \
+      "Install/copy all apps (1) or only system apps (0) - ca. 2,5 or 0,5GB" 2 1 "1" 2 70 5 0 \
+      "Add new PLLinux startup entry into UEFI boot menu (0 or 1)"           3 1 "1" 3 70 5 0 )
       if [ $? == 0 ]; then
         linenr=1
         while read -r line; do
@@ -3247,7 +3247,6 @@ create_new_pllinux_entry() {
   case $BLKID in
     *crypto_LUKS*)
        ${DIR}app/busybox/current/bin/cat <<EOF > /tmp/grub.cfg
-# Recreated by pllinux script
 insmod cryptodisk
 insmod luks2
 insmod gcry_crc
@@ -3280,7 +3279,6 @@ EOF
             gcry_blowfish gcry_camellia gcry_cast5 gcry_des gcry_rijndael gcry_serpent gcry_twofish pbkdf2 ;;
     *)
        ${DIR}app/busybox/current/bin/cat <<EOF > /tmp/grub.cfg
-# Recreated by pllinux script
 search.fs_uuid $ROOT_DEVICE_ID root
 set prefix=(\$root)'/etc'
 configfile \$prefix/grub.conf

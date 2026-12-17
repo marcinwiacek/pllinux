@@ -36,22 +36,6 @@ if [ "$ROOT_DEVICE_ID" != "" ] && [ "$ROOT_DEVICE_ID" != "rsync" ]; then
   fi
 fi
 
-# automatic loading kernel modules for found hardware
-LIST=" "
-while read -r line; do
-  MODULE_ID=$(/app/busybox/current/bin/cat $line 2> /dev/null)
-  case $MODULE_ID in
-  *:*)
-    case $LIST in
-      *$MODULE_ID*) ;;
-      *) LIST="${LIST}$MODULE_ID "
-    esac
-  esac
-done <<< $(/app/busybox/current/bin/find /sys/devices/*/ \
-        -name 'modalias' \
-        -type f )
-$(/app/kmod/current/sbin/modprobe -a $LIST 2> /dev/null)
-
 #setup for handling different scripts and binary files
 #(when something is found in the file, we run correct app giving file as param into it)
 #in the future this config will be moved to pllinux script
@@ -88,27 +72,42 @@ echo 1G > /sys/block/zram0/disksize
 /app/e2fsprogs/current/sbin/mkfs.ext4 /dev/zram0 > /dev/null
 /app/util-linux/current/bin/mount /dev/zram0 /log/tmp -o rw,noatime,nosuid,noexec > /dev/null
 
+#when something crash, let's dump it into /tmp with process ID and exec name
+#with kernel 6... not found
+/app/busybox/current/sbin/sysctl -e kernel.core_pattern=/tmp/core.%e.%p | true
+
 if [ ! -x /app/glibc/current/lib/ld-linux-x86-64.so.2 ]; then
   echo "/app/glibc/current/lib/ld-linux-x86-64.so.2 not executable. Fixing"
   chmod a+x /app/glibc/current/lib/ld-linux-x86-64.so.2
 fi
 
-#export MODPROBE_OPTIONS="-d /app/kernel/current"
-#echo /app/kmod/current/sbin/modprobe > /proc/sys/kernel/modprobe
-#chmod a+w /sys/bus/pci/rescan
-#echo 1 > /sys/bus/pci/rescan
+# firewall rules
+/app/nftables/current/sbin/nft -f /etc/network/nftables/inet-filter.nft
 
 # access to dinit for non-root users
 /app/busybox/current/bin/busybox chmod a+rw /run/dinitctl
+
+# automatic loading kernel modules for found hardware
+LIST=" "
+while read -r line; do
+  MODULE_ID=$(/app/busybox/current/bin/cat $line 2> /dev/null)
+  case $MODULE_ID in
+  *:*)
+    case $LIST in
+      *$MODULE_ID*) ;;
+      *) LIST="${LIST}$MODULE_ID "
+    esac
+  esac
+done <<< $(/app/busybox/current/bin/find /sys/devices/*/ \
+        -name 'modalias' \
+        -type f )
+$(/app/kmod/current/sbin/modprobe -a $LIST 2> /dev/null)
 
 # starts and configures automatic mounting devices (USB pendrives, memory cards, etc.)
 # (enable mdev on request and process already connected devices)
 /app/busybox/current/bin/echo /app/busybox/current/sbin/mdev > /proc/sys/kernel/hotplug
 # fixme: mdev -s seems to make problems when running from ISO
 /app/busybox/current/sbin/mdev -s
-
-# firewall rules
-/app/nftables/current/sbin/nft -f /etc/network/nftables/inet-filter.nft
 
 # setting config from user
 /app/pllinux/current/pllinux BOOT
@@ -132,8 +131,6 @@ fi
 /app/busybox/current/bin/chmod a+rw /dev/snd/*
 
 # sound
-/app/alsa-utils/current/sbin/alsactl -s init
-
-#when something crash, let's dump it into /tmp with process ID and exec name
-#with kernel 6... not found
-/app/busybox/current/sbin/sysctl -e kernel.core_pattern=/tmp/core.%e.%p | true
+if [ -d /app/alsa-utils]; them
+  /app/alsa-utils/current/sbin/alsactl -s init
+fi
