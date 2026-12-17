@@ -5,6 +5,7 @@ https://github.com/joncampbell123/dosbox-x
 PC-98 emulator for X11
 
 **License**
+GPL2.0
 
 **Deps**
 ffmpeg current
