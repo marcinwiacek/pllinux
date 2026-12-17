@@ -753,14 +753,16 @@ format_install2() {
     if [ $? == 0 ]; then
         cmd=$(dialog --stdout --backtitle "PLLinux\\network" --cancel-label "Back" \
       --form "Pls provide params" 0 0 8 \
-      "Partition encryption (1) or no-encryption (0)" 1 1 "0" 1 50 20 0 \
-      "Install/copy all apps (1) or only system apps (0)" 2 1 "1" 2 50 20 0 )
+      "Partition encryption (1) or no-encryption (0)"          1 1 "0" 1 50 20 0 \
+      "Install/copy all apps (1) or only system apps (0)"      2 1 "1" 2 50 20 0 \
+      "Add new PLLinux startup entry into UEFI boot menu (1)"  3 1 "1" 3 50 20 0 )
       if [ $? == 0 ]; then
         linenr=1
         while read -r line; do
           case $linenr in
           1) ENCRYPTION="$line" ;;
           2) ALLAPPS="$line" ;;
+          3) BOOTMENU="$line";;
           esac
           linenr=$(($linenr+1))
         done <<< "$cmd"
@@ -779,6 +781,7 @@ format_install2() {
           fi
           break
         done
+        echo "Filesystem created, let's try to login"
         while true; do
           cryptsetup luksOpen $1 encryptedpartition
           if [ $? != 0 ]; then
@@ -868,28 +871,29 @@ format_install2() {
       fi
       rmdir /mnt/install
 
-      UUID=$(/app/busybox/current/sbin/blkid | grep $1)
-      for PAR in $UUID; do
-        case $PAR in
-        *UUID*)
-          ROOT_DEVICE_ID=${PAR#UUID=\"}
-          ROOT_DEVICE_ID=${ROOT_DEVICE_ID%\"}
-          ;;
-        esac
-      done
+      if [ "$BOOTMENU"="1" ]; then
+        cmd=$1
+        find_efi_fat32_partition
+        # input - efipart and cmd
+        find_new_pllinux_entry_name
+        create_new_pllinux_entry
 
-      echo '#!/bin/sh' > /tmp/42_custom
-      echo 'exec tail -n +3 $0' >> /tmp/42_custom
-      echo menuentry 'PLLINUX2' --class ubuntu --class gnu-linux --class gnu --class os \$menuentry_id_option 'PL22' { >> /tmp/42_custom
-      echo   search.fs_uuid $ROOT_DEVICE_ID root >> /tmp/42_custom
-      echo   echo 'Loading PLLINUX ...' >> tmp/42_custom
-      echo   linux /app/kernel/current/bzImage root=UUID=$ROOT_DEVICE_ID rw >> /tmp/42_custom
-      echo   initrd /app/initramfs/current/initramfs.gz >> /tmp/42_custom
-      echo } >> /tmp/42_custom
+        echo New UEFI boot menu option has got name $NEW_NAME
+      else
+        echo '#!/bin/sh' > /tmp/42_custom
+        echo 'exec tail -n +3 $0' >> /tmp/42_custom
+        echo menuentry 'PLLINUX2' --class ubuntu --class gnu-linux --class gnu --class os \$menuentry_id_option 'PL22' { >> /tmp/42_custom
+        echo   search.fs_uuid $ROOT_DEVICE_ID root >> /tmp/42_custom
+        echo   echo 'Loading PLLINUX ...' >> tmp/42_custom
+        echo   linux /app/kernel/current/bzImage root=UUID=$ROOT_DEVICE_ID rw >> /tmp/42_custom
+        echo   initrd /app/initramfs/current/initramfs.gz >> /tmp/42_custom
+        echo } >> /tmp/42_custom
 
-      chmod a+x /tmp/42_custom
+        chmod a+x /tmp/42_custom
 
-      echo System cloned into $1 partition. Example GRUB file for starting it saved in the /tmp/42_custom file.
+        echo System cloned into $1 partition. Example GRUB file for starting it saved in the /tmp/42_custom file.
+      fi
+
       echo Press Enter to continue.
       read x
     fi
@@ -930,15 +934,15 @@ EOF
           PART_FLAGS=""
         fi
 
-line2=$(blkid | grep $1p$PART_NUMBER)
-                    IFS=" "
-                    for PARAM in $line2; do
-                      case $PARAM in
-                        *LABEL=*)
-                           PART_FLAGS="$PART_FLAGS $PARAM"
-                      esac
-                    done
-                    IFS=$IFSORIG
+        line2=$(blkid | grep $1p$PART_NUMBER)
+        IFS=" "
+        for PARAM in $line2; do
+          case $PARAM in
+            *LABEL=*)
+                PART_FLAGS="$PART_FLAGS $PARAM"
+          esac
+        done
+        IFS=$IFSORIG
 
         if [ "$PART_SYSTEM" = "" ]; then
           case $(blkid | grep "$1p$PART_NUMBER") in
@@ -1287,7 +1291,7 @@ install_to() {
 $line
 EOF
       case $DEV_NAME in
-        /dev/zram*) ;;
+        /dev/zram*|/dev/sr*) ;;
         *) list="$list $listnr $DEV_NAME "
            listnr=$(($listnr+1))
       esac
@@ -1318,7 +1322,7 @@ EOF
 $line
 EOF
           case $DEV_NAME in
-           /dev/zram*) ;;
+           /dev/zram*|/dev/sr*) ;;
            *)  if [ "$listnr" == "$cmd" ]; then
                  DEVDEV=$DEV_NAME
                  defnum=$listnr
@@ -3151,75 +3155,8 @@ EOF
   done <<< "$disks"
 }
 
-new_pllinux_entry() {
-  find_efi_fat32_partition
-  if [ "$EFIPART" == "" ]; then
-    dialog --backtitle "PLLinux\device manager\UEFI info \(dmidecode\)" --msgbox "EFI boot partition not detected" 100 90
-    return
-#  elif [ "$(efibootmgr)" == "" ]; then
-#    dialog --backtitle "PLLinux\device manager\UEFI info \(dmidecode\)" --msgbox "No info about EFI boot menu. No support in kernel or not mounted efivarfs or no support for UEFI" 100 90
-#    return
-  fi
-
-  MOUNTS=$(mount | grep "on / ") # can contain name of current partition
-  case $MOUNTS in
-    tmpfs*) MOUNTS=$(mount | grep "on /lib64 ") # contains name of current partition in sandbox
-  esac
-
-  blkid_disks=$(blkid)
-
-  list=""
-  listnr=1
-  while read -r line; do
-    case $line in
-      BYT*) ;;
-      /dev*) IFS=":" read -r DEV_NAME OTHER << EOF
-$line
-EOF
-        ;;
-     *) if [ "$line" != "" ]; then
-          IFS=":" read -r PART_NUMBER PART_START PART_END PART_SIZE PART_SYSTEM PART_OTHER PART_FLAGS << EOF
-$line
-EOF
-           case $DEV_NAME in
-           /dev/zram*) ;;
-           *)
-            while read -r line2; do
-              case $line2 in
-                *${DEV_NAME}p${PART_NUMBER}*)
-                  system=""
-                  case $line2 in
-                    *crypto_LUKS*) system="(luks)" ;;
-                    *) if [ "$PART_SYSTEM" = "ext4" ]; then system="(ext4)"; fi
-                  esac
-                  if [ "$system" != "" ]; then
-                    list="$list ${DEV_NAME}p${PART_NUMBER} ${PART_SIZE}$system"
-                    case $MOUNTS in
-                      ${DEV_NAME}p${PART_NUMBER}*) list="$list(current)"
-                    esac
-                    IFS=" "
-                    for PARAM in $line2; do
-                      case $PARAM in
-                        *LABEL=*)
-                           list="$list\($PARAM\)"
-                      esac
-                    done
-                    IFS=$IFSORIG
-                  fi
-              esac
-            done <<< "$blkid_disks"
-          esac
-       fi
-    esac
-  done <<< "$disks"
-
-  cmd=$(dialog --stdout --backtitle "PLLinux" --cancel-label "Back" \
-       --menu "EFI partition $EFIPART, list of Linux partitions below" 0 0 24 \
-       $list)
-  if [ $? != 0 ]; then
-    return
-  fi
-
+# input - efipart and cmd
+find_new_pllinux_entry_name() {
   ROOTBOOT="/tmp/EFI"
   if [ -d $ROOTBOOT ]; then
     umount $ROOTBOOT
@@ -3274,12 +3211,9 @@ EOF
 
   umount $ROOTBOOT
   rm -r $ROOTBOOT
+}
 
-  dialog --yesno "Are you sure to setup:\n\n1.EFI partition $EFIPART\n2.EFI boot menu ($NEW_NAME)\n3.default Grub config on the $cmd partition ${ROOT_DEVICE_ID}?\n\nTHIS IS LAST WARNING" 20 40
-  if [ $? != 0 ]; then
-    return
-  fi
-
+create_new_pllinux_entry() {
   if [ -d $ROOTBOOT ]; then
     umount $ROOTBOOT
     rm -r $ROOTBOOT
@@ -3290,7 +3224,6 @@ EOF
        mkdir $ROOTPART
        case $BLKID in
          *crypto_LUKS*)
-            clear
             while true; do
               cryptsetup luksOpen $cmd encryptedpartition
               if [ $? != 0 ]; then
@@ -3416,6 +3349,86 @@ EOF
   /app/util-linux/current/bin/mount mount -t efivarfs /sys/firmware/efi/efivars
   efibootmgr -d $EFIPART -c -L "$NEW_NAME" -l /EFI/$NEW_NAME/shimx64.efi > /dev/null
   umount /sys/firmware/efi/efivars
+}
+
+# display dialog and (if confirmed) creates new PLLinux UEFI boot entry
+new_pllinux_entry() {
+  find_efi_fat32_partition
+  if [ "$EFIPART" == "" ]; then
+    dialog --backtitle "PLLinux\device manager\UEFI info \(dmidecode\)" --msgbox "EFI boot partition not detected" 100 90
+    return
+#  elif [ "$(efibootmgr)" == "" ]; then
+#    dialog --backtitle "PLLinux\device manager\UEFI info \(dmidecode\)" --msgbox "No info about EFI boot menu. No support in kernel or not mounted efivarfs or no support for UEFI" 100 90
+#    return
+  fi
+
+  MOUNTS=$(mount | grep "on / ") # can contain name of current partition
+  case $MOUNTS in
+    tmpfs*) MOUNTS=$(mount | grep "on /lib64 ") # contains name of current partition in sandbox
+  esac
+
+  blkid_disks=$(blkid)
+
+  list=""
+  listnr=1
+  while read -r line; do
+    case $line in
+      BYT*) ;;
+      /dev*) IFS=":" read -r DEV_NAME OTHER << EOF
+$line
+EOF
+        ;;
+     *) if [ "$line" != "" ]; then
+          IFS=":" read -r PART_NUMBER PART_START PART_END PART_SIZE PART_SYSTEM PART_OTHER PART_FLAGS << EOF
+$line
+EOF
+           case $DEV_NAME in
+           /dev/zram*) ;;
+           *)
+            while read -r line2; do
+              case $line2 in
+                *${DEV_NAME}p${PART_NUMBER}*)
+                  system=""
+                  case $line2 in
+                    *crypto_LUKS*) system="(luks)" ;;
+                    *) if [ "$PART_SYSTEM" = "ext4" ]; then system="(ext4)"; fi
+                  esac
+                  if [ "$system" != "" ]; then
+                    list="$list ${DEV_NAME}p${PART_NUMBER} ${PART_SIZE}$system"
+                    case $MOUNTS in
+                      ${DEV_NAME}p${PART_NUMBER}*) list="$list(current)"
+                    esac
+                    IFS=" "
+                    for PARAM in $line2; do
+                      case $PARAM in
+                        *LABEL=*)
+                           list="$list\($PARAM\)"
+                      esac
+                    done
+                    IFS=$IFSORIG
+                  fi
+              esac
+            done <<< "$blkid_disks"
+          esac
+       fi
+    esac
+  done <<< "$disks"
+
+  cmd=$(dialog --stdout --backtitle "PLLinux" --cancel-label "Back" \
+       --menu "EFI partition $EFIPART, list of Linux partitions below" 0 0 24 \
+       $list)
+  if [ $? != 0 ]; then
+    return
+  fi
+
+  find_new_pllinux_entry_name
+
+  dialog --yesno "Are you sure to setup:\n\n1.EFI partition $EFIPART\n2.EFI boot menu ($NEW_NAME)\n3.default Grub config on the $cmd partition ${ROOT_DEVICE_ID}?\n\nTHIS IS LAST WARNING" 20 40
+  if [ $? != 0 ]; then
+    return
+  fi
+            clear
+  create_new_pllinux_entry
 }
 
 uefi_entry() {
