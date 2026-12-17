@@ -5,7 +5,7 @@
 
 if [ -z "$ACTION" ]; then echo "Script should be run from mdev"; exit 1; fi
 
-#logger -p info -t kern "Mount action: $ACTION $MDEV"
+#logger -p info -t kern "Mount action: -$ACTION-$MDEV-"
 #echo "Mount action: $ACTION $MDEV" >> /tmp/mount
 
 if [ "$ACTION" == "remove" ]; then
@@ -16,7 +16,8 @@ elif [ "$ACTION" == "add" ] || [ "$ACTION" == "change" ]; then
   if [ "$DEVICE_INFO" = "" ]; then
     if [ -d "/mnt/$MDEV" ]; then
       # this happens with CDROM /dev/sr0
-      /app/util-linux/current/bin/umount -l "/mnt/$MDEV" || true
+      # echo forcing >> /tmp/mount
+      /app/util-linux/current/bin/umount -f "/mnt/$MDEV" || true
       /app/busybox/current/bin/rmdir "/mnt/$MDEV" || true
     fi
   elif [ $MDEV != "sda" ]; then
@@ -39,8 +40,10 @@ elif [ "$ACTION" == "add" ] || [ "$ACTION" == "change" ]; then
             /app/util-linux/current/bin/mount -t auto -o ro,noatime,nodiratime,nodev,noexec,nosuid /dev/$MDEV /mnt/$MDEV
           else
             #fixme - need to use remount?
-            /app/util-linux/current/bin/umount -f "/mnt/$MDEV" || true
-            /app/util-linux/current/bin/mount -t auto -o ro,noatime,nodiratime,nodev,noexec,nosuid /dev/$MDEV /mnt/$MDEV
+#            echo umount and mount >> /tmp/mount
+            /app/util-linux/current/bin/mount -o remount /dev/$MDEV /mnt/$MDEV
+#            /app/util-linux/current/bin/umount -f "/mnt/$MDEV" || true
+#            /app/util-linux/current/bin/mount -t auto -o ro,noatime,nodiratime,nodev,noexec,nosuid /dev/$MDEV /mnt/$MDEV
           fi
           /app/busybox/current/bin/chmod a+rwx "/mnt/$MDEV" || true
           /app/util-linux/current/bin/mount --make-rshared /mnt/$MDEV

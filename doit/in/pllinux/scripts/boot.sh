@@ -50,12 +50,12 @@ echo ':perl1:M::#!/usr/bin/perl::/app/perl/current/bin/perl:' > register
 echo ':perl2:M::#! /usr/bin/perl::/app/perl/current/bin/perl:' > register
 echo ':perl3:M::#!/usr/local/bin/perl::/app/perl/current/bin/perl:' > register
 
-# allow propagating /mnt mount into bwrap sandboxes
-/app/util-linux/current/bin/mount --make-shared /mnt
+# firewall rules
+/app/nftables/current/sbin/nft -f /etc/network/nftables/inet-filter.nft
 
-#now starts few boring mounts
-#/app/util-linux/current/bin/mount tmpfs -t tmpfs -o rw,noatime,nosuid,noexec,mode=1777 /tmp
-#/app/util-linux/current/bin/mount tmpfs -t tmpfs -o rw,noatime,nosuid,noexec,nodev /tmp
+# few boring mounts
+# /app/util-linux/current/bin/mount tmpfs -t tmpfs -o rw,noatime,nosuid,noexec,mode=1777 /tmp
+# /app/util-linux/current/bin/mount tmpfs -t tmpfs -o rw,noatime,nosuid,noexec,nodev /tmp
 /app/util-linux/current/bin/mount tmpfs -t tmpfs -o rw,noatime,nosuid,nodev /tmp
 /app/busybox/current/bin/chmod a+t /tmp
 
@@ -65,27 +65,29 @@ mkdir /dev/pts
 mkdir /dev/shm
 /app/util-linux/current/bin/mount tmpfs -t tmpfs -o rw,nosuid,nodev /dev/shm
 
-#/app/util-linux/current/bin/mount tmpfs -t tmpfs -o rw,noatime,nosuid,noexec,mode=1777 /log/tmp
-#in theory zram0 should compress everything automatically
+# /app/util-linux/current/bin/mount tmpfs -t tmpfs -o rw,noatime,nosuid,noexec,mode=1777 /log/tmp
+# in theory zram0 should compress everything automatically
 echo lz4 > /sys/block/zram0/comp_algorithm
 echo 1G > /sys/block/zram0/disksize
 /app/e2fsprogs/current/sbin/mkfs.ext4 /dev/zram0 > /dev/null
 /app/util-linux/current/bin/mount /dev/zram0 /log/tmp -o rw,noatime,nosuid,noexec > /dev/null
 
-#when something crash, let's dump it into /tmp with process ID and exec name
-#with kernel 6... not found
-/app/busybox/current/sbin/sysctl -e kernel.core_pattern=/tmp/core.%e.%p | true
+# allow propagating /mnt mount into bwrap sandboxes
+/app/util-linux/current/bin/mount --make-shared /mnt
+
+# access to dinit for non-root users
+/app/busybox/current/bin/busybox chmod a+rw /run/dinitctl
 
 if [ ! -x /app/glibc/current/lib/ld-linux-x86-64.so.2 ]; then
   echo "/app/glibc/current/lib/ld-linux-x86-64.so.2 not executable. Fixing"
   chmod a+x /app/glibc/current/lib/ld-linux-x86-64.so.2
 fi
 
-# firewall rules
-/app/nftables/current/sbin/nft -f /etc/network/nftables/inet-filter.nft
-
-# access to dinit for non-root users
-/app/busybox/current/bin/busybox chmod a+rw /run/dinitctl
+# starts and configures automatic mounting devices (USB pendrives, memory cards, etc.)
+# (enable mdev on request and process already connected devices)
+/app/busybox/current/bin/echo /app/busybox/current/sbin/mdev > /proc/sys/kernel/hotplug
+# fixme: mdev -s seems to make problems when running from ISO
+/app/busybox/current/sbin/mdev -s
 
 # automatic loading kernel modules for found hardware
 LIST=" "
@@ -98,22 +100,14 @@ while read -r line; do
       *) LIST="${LIST}$MODULE_ID "
     esac
   esac
-done <<< $(/app/busybox/current/bin/find /sys/devices/*/ \
-        -name 'modalias' \
-        -type f )
+done <<< $(/app/busybox/current/bin/find /sys/devices/*/ -name 'modalias' -type f )
 $(/app/kmod/current/sbin/modprobe -a $LIST 2> /dev/null)
-
-# starts and configures automatic mounting devices (USB pendrives, memory cards, etc.)
-# (enable mdev on request and process already connected devices)
-/app/busybox/current/bin/echo /app/busybox/current/sbin/mdev > /proc/sys/kernel/hotplug
-# fixme: mdev -s seems to make problems when running from ISO
-/app/busybox/current/sbin/mdev -s
 
 # setting config from user
 /app/pllinux/current/pllinux BOOT
 
 # just permissions - need to setup it after pllinux (it can load graphic card modules)
-# in near future it should be reviewed
+# in near future it should be reviewed and done from mdev?
 #/app/busybox/current/bin/chmod a+rwx /dev/null
 #/app/busybox/current/bin/mknod -m a+rw /dev/null c 1 3
 #/app/busybox/current/bin/chown root:root /dev/null
@@ -131,6 +125,10 @@ $(/app/kmod/current/sbin/modprobe -a $LIST 2> /dev/null)
 /app/busybox/current/bin/chmod a+rw /dev/snd/*
 
 # sound
-if [ -d /app/alsa-utils]; them
+if [ -d "/app/alsa-utils" ]; then
   /app/alsa-utils/current/sbin/alsactl -s init
 fi
+
+# when something crash, let's dump it into /tmp with process ID and exec name
+# with kernel 6... not found error
+/app/busybox/current/sbin/sysctl -e kernel.core_pattern=/tmp/core.%e.%p | true

@@ -4007,7 +4007,7 @@ EOF
        3 "Background tasks running in specified time for all users (crond)" \
        4 "Background tasks running after specified period of time (todo)" \
        5 "Background services (dinit)" \
-       6 "Boot menu (todo)" \
+       6 "Boot menu for current system (todo)" \
        7 "Devices (info, power options, partitioning, etc.)" \
        8 "Disk usage" \
        9 "File interpreters (associations) and shebang support (todo)" \
