@@ -5,6 +5,7 @@ https://www.samba.org/ftp/tdb/ or https://tdb.samba.org/
 Simple database API.
 
 **License**
+LGPL3.0+
 
 **PATH**
 bin
