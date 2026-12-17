@@ -1240,7 +1240,8 @@ EOF
         *$PART_NAME*) 
            case $PART_OTHER in
            forcefsck)
-             echo "Partition $PART_NAME (current) will be checked after reboot"
+             echo "pllinux $VER ($VER)"
+             echo "$PART_NAME: current will be checked after reboot"
              if [ ! -f "/forcefsck" ]; then
                echo > /forcefsck
              fi ;;

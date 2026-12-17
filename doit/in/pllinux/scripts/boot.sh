@@ -36,6 +36,22 @@ if [ "$ROOT_DEVICE_ID" != "" ] && [ "$ROOT_DEVICE_ID" != "rsync" ]; then
   fi
 fi
 
+# automatic loading kernel modules for found hardware
+LIST=" "
+while read -r line; do
+  MODULE_ID=$(/app/busybox/current/bin/cat $line 2> /dev/null)
+  case $MODULE_ID in
+  *:*)
+    case $LIST in
+      *$MODULE_ID*) ;;
+      *) LIST="${LIST}$MODULE_ID "
+    esac
+  esac
+done <<< $(/app/busybox/current/bin/find /sys/devices/*/ \
+        -name 'modalias' \
+        -type f )
+$(/app/kmod/current/sbin/modprobe -a $LIST 2> /dev/null)
+
 #setup for handling different scripts and binary files
 #(when something is found in the file, we run correct app giving file as param into it)
 #in the future this config will be moved to pllinux script
@@ -93,26 +109,6 @@ fi
 
 # firewall rules
 /app/nftables/current/sbin/nft -f /etc/network/nftables/inet-filter.nft
-
-# automatic loading kernel modules for found hardware
-echo -n "Loading kernel modules"
-ALREADY_DONE=""
-LIST=$(/app/busybox/current/bin/find /sys/*/ \
-        -name 'modalias' \
-        -type f -exec /app/busybox/current/bin/sh -c 'echo {}' \; )
-while read -r line; do
-  MODULE_ID=$(/app/busybox/current/bin/cat $line 2> /dev/null)
-  case $ALREADY_DONE in
-  *$MODULE_ID* ) ;;
-  *) case $MODULE_ID in
-     *:*)
-       echo -n "."
-       ALREADY_DONE="${ALREADY_DONE}\n$MODULE_ID"
-       INFO=$(/app/kmod/current/sbin/modprobe -v $MODULE_ID 2> /dev/null)
-     esac
-  esac
-done <<< $LIST
-echo
 
 # setting config from user
 /app/pllinux/current/pllinux BOOT
