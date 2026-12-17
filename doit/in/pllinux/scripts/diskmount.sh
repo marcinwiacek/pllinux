@@ -20,13 +20,15 @@ elif [ "$ACTION" == "add" ] || [ "$ACTION" == "change" ]; then
       /app/util-linux/current/bin/umount -f "/mnt/$MDEV" || true
       /app/busybox/current/bin/rmdir "/mnt/$MDEV" || true
     fi
-  elif [ $MDEV != "sda" ]; then
-    for PARAM in $DEVICE_INFO
-    do
-      FS=${PARAM#TYPE=\"}
-      FS=${FS%\"}
-      case $FS in
-        ext2|ext3|ext4|exfat|vfat)
+  else
+    case $MDEV in
+    *1|*2|*3|*4|*5|*6|*7|*8|*9)
+      for PARAM in $DEVICE_INFO
+      do
+        FS=${PARAM#TYPE=\"}
+        FS=${FS%\"}
+        case $FS in
+        ext2|ext3|ext4|exfat|vfat|ntfs)
           /app/busybox/current/bin/mkdir -p "/mnt/$MDEV" || true
           /app/util-linux/current/bin/umount -f "/mnt/$MDEV" || true
           /app/util-linux/current/bin/mount -t $FS -o rw,noatime,nodiratime,nodev,noexec,nosuid,sync /dev/$MDEV /mnt/$MDEV
@@ -48,10 +50,11 @@ elif [ "$ACTION" == "add" ] || [ "$ACTION" == "change" ]; then
           /app/busybox/current/bin/chmod a+rwx "/mnt/$MDEV" || true
           /app/util-linux/current/bin/mount --make-rshared /mnt/$MDEV
         ;;
-        ntfs)
-          # needs ntfs-3g
-          ;;
-      esac
-    done
+#        ntfs)
+#          # needs ntfs-3g
+#          ;;
+        esac
+      done
+    esac
   fi
 fi

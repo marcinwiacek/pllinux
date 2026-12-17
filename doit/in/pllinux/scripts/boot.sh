@@ -36,6 +36,23 @@ if [ "$ROOT_DEVICE_ID" != "" ] && [ "$ROOT_DEVICE_ID" != "rsync" ]; then
   fi
 fi
 
+# automatic loading kernel modules for found hardware
+LIST=" "
+LIST_MOD=" "
+while read -r line; do
+  MODULE_ID=$(/app/busybox/current/bin/cat $line 2> /dev/null)
+  case $MODULE_ID in
+  *:*) case $LIST in
+         *$MODULE_ID*) ;;
+         *) LIST="${LIST}$MODULE_ID "
+            LISTMOD="${LIST_MOD}$line "
+       esac
+       ;;
+  *) LISTMOD="${LIST_MOD}$line "
+  esac
+done <<< $(/app/busybox/current/bin/find -L /sys/bus/* -maxdepth 3 -name modalias )
+$(/app/kmod/current/sbin/modprobe -a $LIST 2> /dev/null)
+
 #setup for handling different scripts and binary files
 #(when something is found in the file, we run correct app giving file as param into it)
 #in the future this config will be moved to pllinux script
@@ -90,18 +107,18 @@ fi
 /app/busybox/current/sbin/mdev -s
 
 # automatic loading kernel modules for found hardware
-LIST=" "
+# we do it second time because of USB (only?)
+LIST2=""
 while read -r line; do
-  MODULE_ID=$(/app/busybox/current/bin/cat $line 2> /dev/null)
-  case $MODULE_ID in
-  *:*)
-    case $LIST in
-      *$MODULE_ID*) ;;
-      *) LIST="${LIST}$MODULE_ID "
-    esac
+  case $LIST_MOD in
+  *$line*) ;;
+  *) MODULE_ID=$(/app/busybox/current/bin/cat $line 2> /dev/null)
+     case $MODULE_ID in
+     *:*) LIST2="${LIST2}$MODULE_ID "
+     esac
   esac
-done <<< $(/app/busybox/current/bin/find /sys/devices/*/ -name 'modalias' -type f )
-$(/app/kmod/current/sbin/modprobe -a $LIST 2> /dev/null)
+done <<< $(/app/busybox/current/bin/find -L /sys/bus/* -maxdepth 3 -name modalias )
+$(/app/kmod/current/sbin/modprobe -a $LIST2 2> /dev/null)
 
 # setting config from user
 /app/pllinux/current/pllinux BOOT
