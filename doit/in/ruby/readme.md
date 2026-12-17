@@ -5,6 +5,7 @@ https://www.ruby-lang.org/en/
 Programming language
 
 **License**
+https://en.wikipedia.org/wiki/Ruby_License
 
 **PATH**
 bin
