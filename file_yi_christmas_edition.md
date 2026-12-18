@@ -8,9 +8,7 @@
 4. contains updated list of packages and compressed man files
 5. works with ALSA (we have sound)
 6. was tested with some DOS apps (dosbox-x engine allows for playing with classics)
-
 7. can use Android modem
-8. works with WIFI
 
 and contains many other improvements.
 
