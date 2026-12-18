@@ -66,6 +66,7 @@ echo ':sh2:M::#! /bin/sh::/app/busybox/current/bin/sh:' > register # in MC binar
 echo ':perl1:M::#!/usr/bin/perl::/app/perl/current/bin/perl:' > register
 echo ':perl2:M::#! /usr/bin/perl::/app/perl/current/bin/perl:' > register
 echo ':perl3:M::#!/usr/local/bin/perl::/app/perl/current/bin/perl:' > register
+echo ':python:M::#!/usr/bin/python3::/app/python/current/bin/python3:' > register
 
 # firewall rules
 /app/nftables/current/sbin/nft -f /etc/network/nftables/inet-filter.nft

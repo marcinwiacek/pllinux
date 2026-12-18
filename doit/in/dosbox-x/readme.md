@@ -40,3 +40,4 @@ glib current
 libxau current
 libxdmcp current
 pcre2 current
+libslirp current

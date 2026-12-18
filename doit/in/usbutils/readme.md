@@ -12,3 +12,7 @@ bin
 
 **Man**
 share/man/man1:share/man/man8
+
+**Deps**
+libusb current
+libudev-zero current

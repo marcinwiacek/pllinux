@@ -12,3 +12,6 @@ bin
 
 **Man**
 man8
+
+**Deps**
+libnl current

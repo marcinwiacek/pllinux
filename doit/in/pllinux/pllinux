@@ -175,7 +175,7 @@ EOF
       #fixme: adding start to non-system services
       IFS=":"
       for modname in $SYSTEM_SERVICES; do
-        if [ -f "$modname" ]; then
+        if [ ! -f "$modname" ]; then
           case $SERVICES_STOP in
             *$modname*)
               /app/dinit/current/bin/dinitctl stop $modname > /dev/null

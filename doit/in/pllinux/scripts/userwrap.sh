@@ -170,15 +170,15 @@ else
       IFS=" " read -r APP_NAME APP_VER << EOF
 $DEP
 EOF
-      if [ ! -d "/app/${APP_NAME}/${APP_VER}" ]; then
-        echo "You don't have app ${APP_NAME} ${APP_VER} in the /app (from dependency). Skipping. Some apps can not work."
-      else
+      if [ -d "/app/${APP_NAME}/${APP_VER}" ]; then
+#        echo "You don't have app ${APP_NAME} ${APP_VER} in the /app (from dependency). Skipping. Some apps can not work."
+#      else
         PARAMS="$PARAMS --ro-bind app/${APP_NAME}/${APP_VER} app/${APP_NAME}/${APP_VER} "
       fi
     fi
   done
 fi
-if [ $2 != "" ]; then shell=$2; fi
+if [ "$2" != "" ]; then shell=$2; fi
 PARAMS="$PARAMS --setenv TZ Europe/Warsaw "
 PARAMS="$PARAMS --setenv PATH $path "
 PARAMS="$PARAMS --setenv SHELL $shell "
