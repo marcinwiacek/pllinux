@@ -151,22 +151,28 @@ EOF
            IFS=$IFSORIG
          fi ;;
       CD_ROM*)
-        if [ -f "/sys/block/sr0/events_poll_msecs" ]; then
-          echo $PARAM_VALUE > /sys/block/sr0/events_poll_msecs  #CDROM needs to be polled
+        if [ "$1" = "1" ]; then
+          if [ -f "/sys/block/sr0/events_poll_msecs" ]; then
+            echo $PARAM_VALUE > /sys/block/sr0/events_poll_msecs  #CDROM needs to be polled
+          fi
         fi
       esac
     done < $DIR$CFGFILE
 
-    #fixme: adding start to non-system services
     if [ "$1" = "1" ]; then
+      #fixme: adding start to non-system services
       IFS=":"
       for modname in $SYSTEM_SERVICES; do
-        case $SERVICES_STOP in
-          *$modname*)
-            /app/dinit/current/bin/dinitctl stop $modname > /dev/null
-            ;;
-          *) /app/dinit/current/bin/dinitctl start $modname
-        esac
+        if [ -f "$modname" ]; then
+          case $SERVICES_STOP in
+            *$modname*)
+              /app/dinit/current/bin/dinitctl stop $modname > /dev/null
+              ;;
+            *) /app/dinit/current/bin/dinitctl start $modname
+          esac
+        else
+          echo Service $modname not found
+        fi
       done
       IFS=$IFSORIG
 
@@ -1132,7 +1138,7 @@ EOF
               done
               mkdir /tmp/partition
               mount /dev/mapper/encryptedpartition /tmp/partition
-              e4defrag -v /dev/mapper/encryptedpartition
+              e4defrag /dev/mapper/encryptedpartition
               umount /tmp/partition
               cryptsetup luksClose encryptedpartition
               echo Press Enter to continue
