@@ -7,6 +7,9 @@ PC-98 emulator for X11
 **License**
 GPL2.0
 
+**PATH**
+bin
+
 **Deps**
 ffmpeg current
 alsa-lib current

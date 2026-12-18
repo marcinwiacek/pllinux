@@ -6,7 +6,7 @@
 if [ -z "$ACTION" ]; then echo "Script should be run from mdev"; exit 1; fi
 
 #logger -p info -t kern "Mount action: -$ACTION-$MDEV-"
-#echo "Mount action: $ACTION $MDEV" >> /tmp/mount
+#echo "Mount action: -$ACTION-$MDEV-" >> /tmp/mount
 
 if [ "$ACTION" == "remove" ]; then
   /app/util-linux/current/bin/umount -f "/mnt/$MDEV" || true
@@ -34,14 +34,13 @@ elif [ "$ACTION" == "add" ] || [ "$ACTION" == "change" ]; then
           /app/util-linux/current/bin/mount -t $FS -o rw,noatime,nodiratime,nodev,noexec,nosuid,sync /dev/$MDEV /mnt/$MDEV
           /app/busybox/current/bin/chmod a+rwx "/mnt/$MDEV" || true
           /app/util-linux/current/bin/mount --make-rshared /mnt/$MDEV
-        ;;
+          ;;
         iso9660)
           MOUNT=$(/app/util-linux/current/bin/mount | /app/busybox/current/bin/grep /dev/$MDEV)
           if [ "$MOUNT" == "" ]; then
             /app/busybox/current/bin/mkdir -p "/mnt/$MDEV" || true
             /app/util-linux/current/bin/mount -t auto -o ro,noatime,nodiratime,nodev,noexec,nosuid /dev/$MDEV /mnt/$MDEV
           else
-            #fixme - need to use remount?
 #            echo umount and mount >> /tmp/mount
             /app/util-linux/current/bin/mount -o remount /dev/$MDEV /mnt/$MDEV
 #            /app/util-linux/current/bin/umount -f "/mnt/$MDEV" || true
@@ -49,10 +48,6 @@ elif [ "$ACTION" == "add" ] || [ "$ACTION" == "change" ]; then
           fi
           /app/busybox/current/bin/chmod a+rwx "/mnt/$MDEV" || true
           /app/util-linux/current/bin/mount --make-rshared /mnt/$MDEV
-        ;;
-#        ntfs)
-#          # needs ntfs-3g
-#          ;;
         esac
       done
     esac
