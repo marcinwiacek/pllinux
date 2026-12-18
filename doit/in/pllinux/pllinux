@@ -34,6 +34,10 @@ NET_ETH_IP4=""
 NET_ETH_IP4_GATEWAY=""
 NET_ETH_IP4_NETMASK=""
 NET_ETH_START=0
+NET_USB_IP4=""
+NET_USB_IP4_GATEWAY=""
+NET_USB_IP4_NETMASK=""
+NET_USB_START=0
 
 FIRST_SAVE=1
 
@@ -137,6 +141,14 @@ EOF
         NET_ETH_IP4_GATEWAY="$PARAM_VALUE" ;;
       NET_ETH_IP4_NETMASK)
         NET_ETH_IP4_NETMASK="$PARAM_VALUE" ;;
+      NET_USB_START*)
+        NET_USB_START="$PARAM_VALUE";;
+      NET_USB_IP4)
+        NET_USB_IP4="$PARAM_VALUE" ;;
+      NET_USB_IP4_GATEWAY)
+        NET_USB_IP4_GATEWAY="$PARAM_VALUE" ;;
+      NET_USB_IP4_NETMASK)
+        NET_USB_IP4_NETMASK="$PARAM_VALUE" ;;
       SERVICES_STOP*)
         SERVICES_STOP=$PARAM_VALUE ;;
       KERNEL_MODULES_START*)
@@ -3122,12 +3134,26 @@ network() {
     NET_ETH_IP4_NETMASK="$CONF_FILE_VALUE"
     get_value_from_conf_file "NET_ETH_IP4_GATEWAY" "192.168.1.255"
     NET_ETH_IP4_GATEWAY="$CONF_FILE_VALUE"
+
+    get_value_from_conf_file "NET_USB_START" "0"
+    NET_USB_START="$CONF_FILE_VALUE"
+    get_value_from_conf_file "NET_USB_IP4" ""
+    NET_USB_IP4="$CONF_FILE_VALUE"
+    get_value_from_conf_file "NET_USB_IP4_NETMASK" "255.255.255.0"
+    NET_USB_IP4_NETMASK="$CONF_FILE_VALUE"
+    get_value_from_conf_file "NET_USB_IP4_GATEWAY" "192.168.1.255"
+    NET_USB_IP4_GATEWAY="$CONF_FILE_VALUE"
+
     cmd=$(dialog --stdout --backtitle "PLLinux\\network" --cancel-label "Back" \
-      --form "Pls provide params" 0 0 8 \
+      --form "Pls provide params" 0 0 20 \
       "Enabling eth0 in system startup (0 or 1)" 1 1 "$NET_ETH_START" 1 50 20 0 \
       "IP4 address for eth0 (empty = DHCP)" 2 1 "$NET_ETH_IP4" 2 50 20 0 \
       "IP4 address netmask (ignored with DHCP)" 3 1 "$NET_ETH_IP4_NETMASK" 3 50 20 0 \
-      "IP4 gateway (ignored with DHCP)" 4 1 "$NET_ETH_IP4_GATEWAY" 4 50 20 0 )
+      "IP4 gateway (ignored with DHCP)" 4 1 "$NET_ETH_IP4_GATEWAY" 4 50 20 0 \
+      "Enabling usb0 in system startup (0 or 1)" 6 1 "$NET_USB_START" 6 50 20 0 \
+      "IP4 address for usb0 (empty = DHCP)" 7 1 "$NET_USB_IP4" 7 50 20 0 \
+      "IP4 address netmask (ignored with DHCP)" 8 1 "$NET_USB_IP4_NETMASK" 8 50 20 0 \
+      "IP4 gateway (ignored with DHCP)" 9 1 "$NET_USB_IP4_GATEWAY" 9 50 20 0 )
     if [ $? == 0 ]; then
         linenr=1
         while read -r line; do
@@ -3139,9 +3165,17 @@ network() {
              change_value_in_conf_file "NET_ETH_IP4_NETMASK" "$line" ;;
           4) NET_ETH_IP4_GATEWAY="$line"
              change_value_in_conf_file "NET_ETH_IP4_GATEWAY" "$line" ;;
+          6) change_value_in_conf_file "NET_USB_START" "$line" ;;
+          7) NET_USB_IP4="$line"
+             change_value_in_conf_file "NET_USB_IP4" "$line" ;;
+          8) NET_USB_IP4_NETMASK="$line"
+             change_value_in_conf_file "NET_USB_IP4_NETMASK" "$line" ;;
+          9) NET_USB_IP4_GATEWAY="$line"
+             change_value_in_conf_file "NET_USB_IP4_GATEWAY" "$line" ;;
           esac
           linenr=$(($linenr+1))
         done <<< "$cmd"
+        network_change_config_file "$NET_ETH_IP4" "$NET_ETH_IP4_NETMASK" "$NET_ETH_IP4_GATEWAY"
         network_change_config_file "$NET_ETH_IP4" "$NET_ETH_IP4_NETMASK" "$NET_ETH_IP4_GATEWAY"
     fi
 }
