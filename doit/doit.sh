@@ -2704,8 +2704,9 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "netwo
     download_unpack_source https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/archive/1.58.1/NetworkManager-1.58.1.tar.bz2 networkmanager NetworkManager-$ver 1
     PKG_CONFIG_PATH=/app/gobject-retrospection/current/lib/pkgconfig:/app/libndp/current/lib/pkgconfig \
       meson setup -Dprefix=/app/networkmanager/$prefix$ver  --buildtype release _build \
-        -Dsystemdsystemunitdir="no" -Dsystemdsystemgeneratordir="no" -Dclat=false -Dlibaudit=no
-#        -Dsystemd_journal=false -Dsession_tracking=no -Dsuspend_resume=auto \
+        -Dsystemdsystemunitdir="no" -Dsystemdsystemgeneratordir="no" -Dclat=false -Dlibaudit=no -Dpolkit=false \
+        -Dcrypto=gnutls -Dppp=false -Dmodem_manager=false -Dovs=false -Dnmtui=false -Dnm_cloud_setup=false -Dnbft=false
+        -Dsystemd_journal=false -Dsession_tracking=no -Dsuspend_resume=auto -Ddhcpcd=false -Dlibdir=lib
     meson compile -C _build
     create_app_in_tmp_and_link_it2 networkmanager $prefix$ver
     meson install -C _build
