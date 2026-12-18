@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="dosbox-x"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="gobject-introspection"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -2675,6 +2675,40 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "lerc"
     create_dev_package2 lerc $prefix$ver include lib/pkgconfig
   fi
 fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "dhcpcd" ]; then
+  ver="10.5.3";
+  if should_make dhcpcd $ver; then
+    download_unpack_source https://github.com/NetworkConfiguration/dhcpcd/archive/refs/tags/v10.5.3.tar.gz dhcpcd dhcpcd-$ver 1
+    ./configure --prefix=/app/dhcpcd/$prefix$ver --disable-static --dbdir=/app/dhcpcd/$prefix$ver/db
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 dhcpcd $prefix$ver
+    make install
+    set_current_app_clean_strip_cd2 dhcpcd $prefix$ver 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libndp" ]; then
+  ver="1.9";
+  if should_make libndp $ver; then
+    download_unpack_source https://github.com/jpirko/libndp/archive/refs/tags/v1.9.tar.gz libndp libndp-$ver 1
+    ./autogen.sh
+    ./configure --prefix=/app/libndp/$prefix$ver --disable-static
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 libndp $prefix$ver
+    make install
+    set_current_app_clean_strip_cd2 libndp $prefix$ver 1
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "networkmanager" ]; then
+  ver="1.58.1";
+  if should_make networkmanager $ver; then
+    download_unpack_source https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/archive/1.58.1/NetworkManager-1.58.1.tar.bz2 networkmanager NetworkManager-$ver 1
+    PKG_CONFIG_PATH=/app/libndp/current/lib/pkgconfig meson setup -Dprefix=/app/networkmanager/$prefix$ver  --buildtype release _build
+    meson compile -C _build
+    create_app_in_tmp_and_link_it2 networkmanager $prefix$ver
+    meson install -C _build
+    set_current_app_clean_strip_cd2 networkmanager $prefix$ver 1
+  fi
+fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "jbigkit" ]; then
   ver="2.2";
   if should_make jbigkit $ver; then
@@ -3689,7 +3723,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "dosbo
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "dosbox-staging" ]; then
   ver="0.83.1";
-  ver="0.83.0";
+  ver="0.83.0"; #problems with compiling
   ver="0.82.2";
   if should_make dosbox-staging $ver; then
 #sudo apt install ccache build-essential libasound2-dev libatomic1 libpng-dev \
