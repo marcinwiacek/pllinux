@@ -981,10 +981,10 @@ EOF
               RETVAL="${RETVAL}\"Partition $PART_NUMBER (${PART_SIZE}, ${PART_SYSTEM}${PART_FLAGS}) - optimize dirs\" "
               COMMANDVAL="${COMMANDVAL}fsck.ext4 -f -D $1p$PART_NUMBER\n"
               listnr=$(($listnr+1))
-#              RETVAL="${RETVAL}$listnr "
-#              RETVAL="${RETVAL}\"Partition $PART_NUMBER (${PART_SIZE}, ${PART_SYSTEM}${PART_FLAGS}) - defragment filesystem\" "
-#              COMMANDVAL="${COMMANDVAL}e4defrag -v $1p$PART_NUMBER\n"
-#              listnr=$(($listnr+1))
+              RETVAL="${RETVAL}$listnr "
+              RETVAL="${RETVAL}\"Partition $PART_NUMBER (${PART_SIZE}, ${PART_SYSTEM}${PART_FLAGS}) - defragment filesystem\" "
+              COMMANDVAL="${COMMANDVAL}defrag $1p$PART_NUMBER\n"
+              listnr=$(($listnr+1))
               ;;
             fat32)
               RETVAL="${RETVAL}$listnr "
@@ -997,10 +997,10 @@ EOF
               RETVAL="${RETVAL}\"Partition $PART_NUMBER (${PART_SIZE}, ${PART_SYSTEM}${PART_FLAGS}) - check filesystem\" "
               COMMANDVAL="${COMMANDVAL}check $1p$PART_NUMBER\n"
               listnr=$(($listnr+1))
-#              RETVAL="${RETVAL}$listnr "
-#              RETVAL="${RETVAL}\"Partition $PART_NUMBER (${PART_SIZE}, ${PART_SYSTEM}${PART_FLAGS}) - defragment filesystem\" "
-#              COMMANDVAL="${COMMANDVAL}luksdefrag $1p$PART_NUMBER\n"
-#              listnr=$(($listnr+1))
+              RETVAL="${RETVAL}$listnr "
+              RETVAL="${RETVAL}\"Partition $PART_NUMBER (${PART_SIZE}, ${PART_SYSTEM}${PART_FLAGS}) - defragment filesystem\" "
+              COMMANDVAL="${COMMANDVAL}luksdefrag $1p$PART_NUMBER\n"
+              listnr=$(($listnr+1))
               RETVAL="${RETVAL}$listnr "
               RETVAL="${RETVAL}\"Partition $PART_NUMBER (${PART_SIZE}, ${PART_SYSTEM}${PART_FLAGS}) - change password\" "
               COMMANDVAL="${COMMANDVAL}cryptsetup luksChangeKey $1p$PART_NUMBER\n"  #todo multislot situation
@@ -1078,7 +1078,7 @@ EOF
     process_one_disk_install_list "$1" "$DEV_NAME" "$3"
     abc=$(echo dialog --stdout --backtitle \"$TITLE\" --cancel-label "Back" \
                --default-item $listnr3 \
-           --menu \"Disk $1$CURRINFO\" 0 0 6 \
+           --menu \"Disk $1$CURRINFO\" 0 0 20 \
            1 \"SMART disk info \(smartctl\)\" \
            2 \"Disk partitioning \(cfdisk\)\" \
            $RETVAL )
@@ -1131,12 +1131,18 @@ EOF
                 break
               done
               mkdir /tmp/partition
-#              echo > /etc/mtab
               mount /dev/mapper/encryptedpartition /tmp/partition
               e4defrag -v /dev/mapper/encryptedpartition
-#              rm /etc/mtab
               umount /tmp/partition
               cryptsetup luksClose encryptedpartition
+              echo Press Enter to continue
+              read x ;;
+           defrag*)
+              clear
+              mkdir /tmp/partition
+              mount ${CMDCOMMAND:7} /tmp/partition
+              e4defrag ${CMDCOMMAND:7}
+              umount /tmp/partition
               echo Press Enter to continue
               read x ;;
            *) clear
