@@ -3091,37 +3091,33 @@ swap_file() {
 }
 
 network_change_config_file() {
-  linenum=0
-  if [ "$1" = "" ]; then
-    if [ -f ${DIR}etc/network/interfaces ]; then
-      file_content=$(cat ${DIR}etc/network/interfaces)
-      while read -r line; do
-        if [ "$line" = "auto eth0" ]; then linenum=$(($linenum+1)); fi
-        if [ "$line" = "iface eth0 inet dhcp" ]; then linenum=$(($linenum+1)); fi
-      done <<< "$file_content"
-    fi
-    if [ "$linenum" != 2 ]; then
-      echo "#created by script pllinux" > ${DIR}etc/network/interfaces
-      echo "auto eth0" >> ${DIR}etc/network/interfaces
-      echo "iface eth0 inet dhcp" >> ${DIR}etc/network/interfaces
-    fi
+  if [ -f ${DIR}etc/network/interfaces ]; then
+    file_content=$(cat ${DIR}etc/network/interfaces)
   else
-    if [ -f ${DIR}etc/network/interfaces ]; then
-      file_content=$(/app/busybox/current/bin/cat ${DIR}etc/network/interfaces)
-      while read -r line; do
-        if [ "$line" = "iface eth0 inet static" ]; then linenum=$(($linenum+1)); fi
-        if [ "$line" = "address $1" ]; then linenum=$(($linenum+1)); fi
-        if [ "$line" = "netmask $2" ]; then linenum=$(($linenum+1)); fi
-        if [ "$line" = "gateway $3" ]; then linenum=$(($linenum+1)); fi
-      done <<< "$file_content"
-    fi
-    if [ "$linenum" != 4 ]; then
-      echo "#created by script pllinux" > ${DIR}etc/network/interfaces
-      echo "iface eth0 inet static" >> ${DIR}etc/network/interfaces
-      echo "address $1" >> ${DIR}etc/network/interfaces
-      echo "netmask $2" >> ${DIR}etc/network/interfaces
-      echo "gateway $3" >> ${DIR}etc/network/interfaces
-    fi
+    file_content=""
+  fi
+  new_file_content="#created by script pllinux\n"
+  if [ "$1" = "" ]; then
+    new_file_content="${new_file_content}auto eth0\n"
+    new_file_content="${new_file_content}iface eth0 inet dhcp\n"
+  else
+    new_file_content="${new_file_content}iface eth0 inet static\n"
+    new_file_content="${new_file_content}address $1\n"
+    new_file_content="${new_file_content}netmask $2\n"
+    new_file_content="${new_file_content}gateway $3\n"
+  fi
+  if [ "$4" = "" ]; then
+    new_file_content="${new_file_content}auto usb0\n"
+    new_file_content="${new_file_content}iface usb0 inet dhcp\n"
+  else
+    new_file_content="${new_file_content}iface usb0 inet static\n"
+    new_file_content="${new_file_content}address $4\n"
+    new_file_content="${new_file_content}netmask $5\n"
+    new_file_content="${new_file_content}gateway $6\n"
+  fi
+  new_file_content=$(echo -e $new_file_content)
+  if [ "$file_content" != "$new_file_content" ]; then
+    echo "$new_file_content" > ${DIR}etc/network/interfaces
   fi
 }
 
@@ -3165,18 +3161,17 @@ network() {
              change_value_in_conf_file "NET_ETH_IP4_NETMASK" "$line" ;;
           4) NET_ETH_IP4_GATEWAY="$line"
              change_value_in_conf_file "NET_ETH_IP4_GATEWAY" "$line" ;;
-          6) change_value_in_conf_file "NET_USB_START" "$line" ;;
-          7) NET_USB_IP4="$line"
+          5) change_value_in_conf_file "NET_USB_START" "$line" ;;
+          6) NET_USB_IP4="$line"
              change_value_in_conf_file "NET_USB_IP4" "$line" ;;
-          8) NET_USB_IP4_NETMASK="$line"
+          7) NET_USB_IP4_NETMASK="$line"
              change_value_in_conf_file "NET_USB_IP4_NETMASK" "$line" ;;
-          9) NET_USB_IP4_GATEWAY="$line"
+          8) NET_USB_IP4_GATEWAY="$line"
              change_value_in_conf_file "NET_USB_IP4_GATEWAY" "$line" ;;
           esac
           linenr=$(($linenr+1))
         done <<< "$cmd"
-        network_change_config_file "$NET_ETH_IP4" "$NET_ETH_IP4_NETMASK" "$NET_ETH_IP4_GATEWAY"
-        network_change_config_file "$NET_ETH_IP4" "$NET_ETH_IP4_NETMASK" "$NET_ETH_IP4_GATEWAY"
+        network_change_config_file "$NET_ETH_IP4" "$NET_ETH_IP4_NETMASK" "$NET_ETH_IP4_GATEWAY" "$NET_USB_IP4" "$NET_USB_IP4_NETMASK" "$NET_USB_IP4_GATEWAY"
     fi
 }
 
@@ -4014,17 +4009,27 @@ while true; do
 
   NET_ETH_STATUS="$(ip link show | grep eth0)"
   case $NET_ETH_STATUS in
-    *UP*) NET_ETH_ENABLED="up" ;;
-    *) NET_ETH_ENABLED="down" ;;
+    *UP*) NET_ETH_ENABLED="eth0 up" ;;
+    *) NET_ETH_ENABLED="eth0 down" ;;
   esac
-
   get_value_from_conf_file "NET_ETH_START" "0"
-  NET_ETH_START="start manually"
-  if [ "$CONF_FILE_VALUE" = 1 ]; then NET_ETH_START="on system start"; fi
-
+  NET_ETH_START="manually"
+  if [ "$CONF_FILE_VALUE" = 1 ]; then NET_ETH_START="automatically"; fi
   get_value_from_conf_file "NET_ETH_IP4" ""
   NET_ETH_IP4="IP4 $CONF_FILE_VALUE"
   if [ "$CONF_FILE_VALUE" = "" ]; then NET_ETH_IP4="IP4 DHCP"; fi
+
+  NET_USB_STATUS="$(ip link show | grep usb0)"
+  case $NET_USB_STATUS in
+    *UP*) NET_USB_ENABLED="usb0 up" ;;
+    *) NET_USB_ENABLED="usb0 down" ;;
+  esac
+  get_value_from_conf_file "NET_USB_START" "0"
+  NET_USB_START="manually"
+  if [ "$CONF_FILE_VALUE" = 1 ]; then NET_USB_START="automatically"; fi
+  get_value_from_conf_file "NET_USB_IP4" ""
+  NET_USB_IP4="IP4 $CONF_FILE_VALUE"
+  if [ "$CONF_FILE_VALUE" = "" ]; then NET_USB_IP4="IP4 DHCP"; fi
 
   DISK=$(df -h)
   while read -r line; do
@@ -4073,7 +4078,7 @@ EOF
        20 "App language (todo)                   - $LANG" \
        21 "Main filesystem check on next reboot  - $FSCK" \
        22 "Keyboard and font (setfont, loadkeys) - $KEYB, $FONT" \
-       23 "Network (ip)                          - $NET_ETH_ENABLED, $NET_ETH_START, $NET_ETH_IP4" \
+       23 "Network (ip)                          - $NET_ETH_ENABLED, $NET_ETH_START, $NET_ETH_IP4, $NET_USB_ENABLED, $NET_USB_START, $NET_USB_IP4" \
        24 "Swap file (swapon,off, mkswap)        - $SWAP_ON_OFF" \
        25 "Timezone                              - $TIMEZONE" \
        26 "Install or clone system to other partition" \
