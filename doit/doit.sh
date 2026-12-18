@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="usbutils"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="libusb"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -2243,6 +2243,18 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "lm-se
     rm /app/lm-sensors/$prefix$ver/lib/*.a
     set_current_app_clean_strip_cd2 lm-sensors $prefix$ver 1
     create_dev_package2 lm-sensors $prefix$ver include man/man3
+  fi
+fi
+if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "libusb" ]; then
+  ver="1.0.30";
+  if should_make libusb $ver; then
+    download_unpack_source https://github.com/libusb/libusb/archive/refs/tags/v1.0.30.tar.gz libusb libusb-$ver 1
+    ./autogen.sh
+    ./configure --prefix=/app/libusb/$prefix$ver --disable-static
+    make all -j$cpu_num
+    create_app_in_tmp_and_link_it2 libusb $prefix$ver
+    make install
+    set_current_app_clean_strip_cd2 libusb $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "usbutils" ]; then
