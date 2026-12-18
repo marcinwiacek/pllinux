@@ -39,3 +39,4 @@ libx11 current
 glib current
 libxcb current
 pcre2 current
+libdecor current

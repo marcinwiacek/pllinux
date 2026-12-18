@@ -10,6 +10,9 @@ GPL2.0
 **PATH**
 bin
 
+**Man**
+share/man/man1
+
 **Deps**
 ffmpeg current
 alsa-lib current
