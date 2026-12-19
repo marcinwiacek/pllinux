@@ -6,10 +6,14 @@ brewing since April..."*
 
 This is project with operating system built around Linux kernel and Bubblewrap (bwrap) with extra separating apps in the main filesystem (something like in NixOS, but done differently).
 
-The main goal is to create stable, independent from politics and strange decisions platform, which could be good start point for future developments (AI maybe too).
+The main goal is to create stable, independent from politic and strange decisions platform, which could be good start point for future developments (AI maybe too).
 Well known and audited tools are merged here without different typical problems. You can download and start ready to use software (without magic shell commands and any tricks) or compile everything on your own PC, if you want (with few clicks and pause for coffee).
 
-New device? System will just configure it or download driver (like with Windows Update). Standard options for setting fonts or arranging desktop icons? Not hidden anymore. Big SSD or huge amount of expensive RAM? Not required for daily tasks.
+New device? System will just configure it or download driver (like with Windows Update). 
+
+Standard options for setting fonts or arranging desktop icons? Not hidden anymore. 
+
+Big SSD or huge amount of expensive RAM? Not required for daily tasks.
 
 **ISO files**
 
