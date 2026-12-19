@@ -88,7 +88,7 @@ Currently in early alpha. Some things are already done and some still todo:
  * [Milestone 14 - Wayland or X11? Improving old ideas, /bin/sh hell](file_ym_milestone14.md)
  * [Milestone 15 - one step back, two forward](file_yl_milestone15.md)
  * [Technology Preview Release notes](file_yk_tp_release_notes.md)
- * [Milestone 16 - let's start real development, sound](file_yj_milestone16.md)
+ * [Milestone 16 - let's start real development, sound, network fun](file_yj_milestone16.md)
  * Milestone 17 - real hardware tests, compatibility with AMD/Intel/Nvidia, Yubiko and smart cards compatibility, etc.
  * Milestone 18 - dbus? AppArmor? SeLinux? more packages, matrioszka (compiling PLLinux from PLLinux) and reliable offline builds from host (with docker?),
 checking signatures, etc.

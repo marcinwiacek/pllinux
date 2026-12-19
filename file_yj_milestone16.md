@@ -95,7 +95,7 @@ Initial PLLinux implementation was done with busybox and IP4 DHCP server. It wor
 And now:
 
 1. dhclient known from old Ubuntu is end-of-life
-2. dhcpcd seems to short-term solution (it could eventually cover games together with iw)
+2. dhcpcd seems to short-term solution (it could eventually cover things together with iw)
 3. NetworkManager seems to be the most complete, but doesn't work on first shot
 
 [Prev page](file_yk_tp_release_notes.md) [Next page]
