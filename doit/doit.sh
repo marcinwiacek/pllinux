@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="readline"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="dosbox-x"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -3710,13 +3710,12 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "dosbo
 #libsdl2-dev
   ver="2026.12.01";
   if should_make dosbox-x $ver; then
-#fluidsynth has got problem with UP symbol from readline.
     download_unpack_source https://github.com/joncampbell123/dosbox-x/archive/refs/tags/dosbox-x-v$ver.tar.gz dosbox-x dosbox-x-dosbox-x-v$ver 1
     PKG_CONFIG_PATH=/app/sdl/3.0.0-/lib/pkgconfig ./autogen.sh
     PKG_CONFIG_PATH=/app/sdl/3.0.0-/lib/pkgconfig ./configure --prefix=/app/dosbox-x/$prefix$ver \
        --with-sdl2-exec-prefix=/app/sdl/3.0.0-/ \
        --with-sdl2-prefix=/app/sdl/3.0.0- \
-       --enable-sdl2   --disable-sdl --disable-libfluidsynth
+       --enable-sdl2   --disable-sdl
     make all -j$cpu_num
     create_app_in_tmp_and_link_it2 dosbox-x $prefix$ver
     make install
@@ -3760,7 +3759,6 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "mt32e
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "fluidsynth" ]; then
   ver="2.6.4";
-#this is using readline and has got problem with finding UP symbol
   if should_make fluidsynth $ver; then
     download_unpack_source https://github.com/FluidSynth/fluidsynth/archive/refs/tags/v2.6.4.tar.gz fluidsynth fluidsynth-$ver 1
     PKG_CONFIG_PATH=/app/readline-dev/current/lib/pkgconfig cmake -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_INSTALL_PREFIX:PATH=/app/fluidsynth/$prefix$ver \
