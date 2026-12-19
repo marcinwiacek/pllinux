@@ -1838,6 +1838,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "glib"
     mkdir ../$prefix$ver-compile
     ln -s ../$prefix$ver-compile _build
     meson setup -Dprefix=/app/glib/current --libdir=lib --buildtype minsize _build
+return
     meson compile -C _build
     create_app_in_tmp_and_link_it glib $prefix$ver
     meson install -C _build
@@ -2725,7 +2726,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "netwo
         -Dsystemd_journal=false -Dsession_tracking=no -Dsuspend_resume=auto -Ddhcpcd=false -Dlibdir=lib \
         -Dsystem_ca_path=/app/ccadb/current/files -Dudev_dir=no -Dselinux=false -Dreadline=libreadline -Druntime_dir=/run \
         -Dmodprobe=/app/kmod/current/sbin/modprobe -Dfirewalld_zone=false -Dconfig_logging_backend_default=syslog
-return
+#-Ddbus_conf_dir=/app/networkmanager/$prefix$ver/dbus
     meson compile -C _build
     create_app_in_tmp_and_link_it2 networkmanager $prefix$ver
     meson install -C _build

@@ -13,6 +13,9 @@ bin:sbin
 **Man**
 share/man/man1:share/man/man5:share/man/man7:share/man/man8
 
+**dbus**
+share/dbus-1/system.d
+
 **Deps**
 glib current
 readline current

@@ -121,6 +121,10 @@ while read -r line; do
 done <<< $(/app/busybox/current/bin/find -L /sys/bus/* -maxdepth 3 -name modalias )
 $(/app/kmod/current/sbin/modprobe -a $LIST2 2> /dev/null)
 
+# short story - glib GDBUS needs system DBUS in this location
+chmod a+rwx /run/dbus
+mkdir /run/dbus
+
 # setting config from user
 /app/pllinux/current/pllinux BOOT
 
