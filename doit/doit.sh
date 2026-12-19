@@ -259,6 +259,9 @@ create_app_in_tmp_and_link_it2() {
   rm -r -f /tmp/installit2 2> /dev/null
   mkdir /tmp/installit2
   rm -r -f $output/app/$packagename/$version 2> /dev/null
+  if [ -d $output/app/$packagename/$version ]; then
+    sudo rm -r -f $output/app/$packagename/$version 2> /dev/null
+  fi
   [ -d $output/app/$packagename ] || mkdir $output/app/$packagename
   ln -s /tmp/installit2 $output/app/$packagename/$version
 }
@@ -2720,7 +2723,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "netwo
         -Dsystemdsystemunitdir="no" -Dsystemdsystemgeneratordir="no" -Dclat=false -Dlibaudit=no -Dpolkit=false \
         -Dcrypto=gnutls -Dppp=false -Dmodem_manager=false -Dovs=false -Dnm_cloud_setup=false -Dnbft=false \
         -Dsystemd_journal=false -Dsession_tracking=no -Dsuspend_resume=auto -Ddhcpcd=false -Dlibdir=lib \
-        -Dsystem_ca_path=/app/ccadb/current/files
+        -Dsystem_ca_path=/app/ccadb/current/files -Dudev_dir=no -Dselinux=false -Dreadline=libreadline -Druntime_dir=/run \
+        -Dmodprobe=/app/kmod/current/sbin/modprobe -Dfirewalld_zone=false -Dconfig_logging_backend_default=syslog
     meson compile -C _build
     create_app_in_tmp_and_link_it2 networkmanager $prefix$ver
     meson install -C _build
