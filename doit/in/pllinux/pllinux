@@ -192,7 +192,8 @@ EOF
         /app/kbd/current/bin/setfont -C /dev/tty$DEVDEV $FONT 2> /dev/null
       done
 
-      network_change_config_file "$NET_ETH_IP4" "$NET_ETH_IP4_NETMASK" "$NET_ETH_IP4_GATEWAY"
+        ip link set lo up
+#      network_change_config_file "$NET_ETH_IP4" "$NET_ETH_IP4_NETMASK" "$NET_ETH_IP4_GATEWAY"
       if [ "$NET_ETH_START" = 1 ]; then
         ip link set eth0 up
       fi
@@ -1332,11 +1333,11 @@ EOF
       fi
       cmd=$(dialog --stdout --backtitle "PLLinux\install to other disk" --cancel-label "Back" \
            --default-item $defnum \
-           --menu "Install PLLinux to other partition or disk.\n\nSystem needs:\n\n1.UEFI FAT32 partition with boot flag for boot files (can be used existing one, about 6MB free space required)$INFOPART\n\n2.partition for main filesystem (it will be formatted to EXT4)\n\nSelect disk first" 0 0 6 $list )
+           --menu "Install PLLinux to other partition or disk.\n\nSystem needs:\n\n1.UEFI FAT32 partition with boot flag for boot files (can be used existing one, about 6MB free space required)$INFOPART\n\n2.partition for main filesystem (it will be formatted to EXT4)\n\nSelect disk first" 0 0 12 $list )
     else
       cmd=$(dialog --stdout --backtitle "PLLinux\device manager\disk info" --cancel-label "Back" \
            --default-item $defnum \
-           --menu "Disk management" 0 0 6 $list )
+           --menu "Disk management" 0 0 12 $list )
     fi
     if [ $? == 0 ]; then
       if [ "$cmd" = "1" ]; then
@@ -2863,7 +2864,7 @@ devices() {
       3) dialog --cr-wrap --backtitle "PLLinux\device manager\CPU\(lscpu\)" --msgbox "$(lscpu)" 100 90 ;;
       4) install_to 0 ;;
       5) dialog --cr-wrap --backtitle "PLLinux\device manager\network interfaces \(ip\)" --msgbox "$(get-edid | parse-edid)" 100 90 ;;
-      7) dialog --cr-wrap --backtitle "PLLinux\device manager\network interfaces \(ip\)" --msgbox "$(ip link show)" 100 90 ;;
+      7) dialog --cr-wrap --backtitle "PLLinux\device manager\network interfaces \(ip\)" --msgbox "$(ip link show && echo && ifconfig)" 100 90 ;;
       8) dialog --cr-wrap --backtitle "PLLinux\device manager\PCI info \(lspci\)" --msgbox "$(lspci -t -vvv && echo && lspci -vvv)" 100 90 ;;
       12) dialog --cr-wrap --backtitle "PLLinux\device manager\RAM info \(decode-dimms\)" --msgbox "$(free -h && echo && decode-dimms)" 100 90 ;;
       14) dialog --cr-wrap --backtitle "PLLinux\device manager\sensors info \(sensors\)" --msgbox "$(sensors)" 100 90 ;;
@@ -3096,7 +3097,7 @@ network_change_config_file() {
   else
     file_content=""
   fi
-  new_file_content="#created by script pllinux\n"
+  new_file_content="#created by script pllinux\nauto lo\niface lo inet loopback\n"
   if [ "$1" = "" ]; then
     new_file_content="${new_file_content}auto eth0\n"
     new_file_content="${new_file_content}iface eth0 inet dhcp\n"
@@ -4063,26 +4064,27 @@ EOF
        4 "Background tasks running after specified period of time (todo)" \
        5 "Background services (dinit)" \
        6 "Boot menu for current system (todo)" \
-       7 "Devices (info, power options, partitioning, etc.)" \
-       8 "Disk usage" \
-       9 "File interpreters (associations) and shebang support (todo)" \
-       10 "Network firewall (nftables) (todo)" \
-       11 "Task manager (top, q to quit)" \
-       12 "Time (todo)" \
-       14 "Kernel (dmesg, modprobe, modinfo, sysctl, etc.)" \
-       15 "Own extra partition mounting in /mnt (todo)" \
-       16 "System logs saved in files (syslogd)" \
-       17 "Users (adduser, deluser, etc.)" \
-       18 "User groups" \
-       19 "X11/Wayland graphic environments (todo)" \
-       20 "App language (todo)                   - $LANG" \
-       21 "Main filesystem check on next reboot  - $FSCK" \
-       22 "Keyboard and font (setfont, loadkeys) - $KEYB, $FONT" \
-       23 "Network (ip)                          - $NET_ETH_ENABLED, $NET_ETH_START, $NET_ETH_IP4, $NET_USB_ENABLED, $NET_USB_START, $NET_USB_IP4" \
-       24 "Swap file (swapon,off, mkswap)        - $SWAP_ON_OFF" \
-       25 "Timezone                              - $TIMEZONE" \
-       26 "Install or clone system to other partition" \
-       27 "UEFI boot menu and FAT32 partition" )
+       7 "DBUS (ctrl+c will terminate)" \
+       8 "Devices (info, power options, partitioning, etc.)" \
+       9 "Disk usage" \
+       10 "File interpreters (associations) and shebang support (todo)" \
+       11 "Network firewall (nftables) (todo)" \
+       12 "Task manager (top, q to quit)" \
+       14 "Time (todo)" \
+       15 "Kernel (dmesg, modprobe, modinfo, sysctl, etc.)" \
+       16 "Own extra partition mounting in /mnt (todo)" \
+       17 "System logs saved in files (syslogd)" \
+       18 "Users (adduser, deluser, etc.)" \
+       19 "User groups" \
+       20 "X11/Wayland graphic environments (todo)" \
+       21 "App language (todo)                   - $LANG" \
+       22 "Main filesystem check on next reboot  - $FSCK" \
+       23 "Keyboard and font (setfont, loadkeys) - $KEYB, $FONT" \
+       24 "Network (ip)                          - $NET_ETH_ENABLED, $NET_ETH_START, $NET_ETH_IP4, $NET_USB_ENABLED, $NET_USB_START, $NET_USB_IP4" \
+       25 "Swap file (swapon,off, mkswap)        - $SWAP_ON_OFF" \
+       26 "Timezone                              - $TIMEZONE" \
+       27 "Install or clone system to other partition" \
+       28 "UEFI boot menu and FAT32 partition" )
   if [ $? == 0 ]; then
     mainmenunum="$cmd"
     case $cmd in
@@ -4090,26 +4092,30 @@ EOF
     3) tasks "crontab" ;;
     5) services ;;
     6) current_boot_menu ;;
-    7) devices ;;
-    8) main_disk_usage ;;
-    11) top ;;
-    14) kernel_options ;;
-    16) logs ;;
-    17) set_users ;;
-    18) groups ;;
-    21) if [ -f "/forcefsck" ]; then
+    7) clear
+       dbus-monitor --session
+#       dbus-monitor --system
+       ;;
+    8) devices ;;
+    9) main_disk_usage ;;
+    12) top ;;
+    15) kernel_options ;;
+    17) logs ;;
+    18) set_users ;;
+    19) groups ;;
+    22) if [ -f "/forcefsck" ]; then
           rm /forcefsck
         else
           echo > /forcefsck
         fi ;;
-    22) NEW_KEYB="$KEYB"
+    23) NEW_KEYB="$KEYB"
         NEW_FONT="$FONT"
         set_keyboard_font_general_or_user "" ;;
-    23) network ;;
-    24) swap_file ;;
-    25) set_time_zone ;;
-    26) install_to 1 ;;
-    27) uefi ;;
+    24) network ;;
+    25) swap_file ;;
+    26) set_time_zone ;;
+    27) install_to 1 ;;
+    28) uefi ;;
     esac
   else
     break
