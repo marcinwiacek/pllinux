@@ -32,16 +32,20 @@ do_view_action() {
     so|elf)
         FNAME=$MC_EXT_FILENAME
         while true; do
-          FNAME2=$(readlink ${FNAME})
-          if [ "$FNAME2" != "" ]; then
-            echo "$FNAME: symlink to $FNAME2"
-            NEW_PATH=${FNAME2%/*}
-            if [ "$NEW_PATH" != "$FNAME2" ]; then
-              cd $NEW_PATH
-              FNAME=${FNAME2##*/}
-            else
-              FNAME=$FNAME2
-            fi
+          FNAME_PATH=${FNAME%/*}
+          case $FNAME_PATH in
+          */*) cd $FNAME_PATH
+          esac
+          FNAME_LINK=$(readlink ${FNAME})
+          if [ "$FNAME_LINK" != "" ]; then
+            echo "$FNAME: symlink to $FNAME_LINK"
+            NEW_PATH=${FNAME_LINK%/*}
+            case $NEW_PATH in
+            */*) cd $NEW_PATH
+                 FNAME=${FNAME_LINK##*/}
+                 ;;
+              *) FNAME=$FNAME_LINK
+            esac
           else
             break
           fi
