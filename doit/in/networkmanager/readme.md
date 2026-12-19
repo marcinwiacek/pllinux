@@ -31,3 +31,10 @@ libunistring current
 nettle current
 gmp current
 gcclib current
+ncurses current
+curl current
+libpsl current
+libndp current
+nghttp2 current
+libssh2 current
+openssl current

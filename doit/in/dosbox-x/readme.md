@@ -41,3 +41,14 @@ libxau current
 libxdmcp current
 pcre2 current
 libslirp current
+fluidsynth current
+libsndfile current
+pulseaudio current
+pipewire current
+dbus current
+readline current
+flac current
+libvorbis current
+opus current
+libogg current
+ncurses current
