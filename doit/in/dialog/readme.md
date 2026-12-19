@@ -2,7 +2,7 @@
 https://invisible-island.net/dialog/
 
 **Description**
-Core part of PLLINUX. Ncurses based tool for creating text dialogs and interfaces.
+Core part of PLLINUX. Ncurses based tool for creating text dialogs and interfaces (similiar to newt)
 
 **License**
 LGPL2.1

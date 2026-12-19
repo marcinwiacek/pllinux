@@ -38,3 +38,5 @@ libndp current
 nghttp2 current
 libssh2 current
 openssl current
+newt current
+slang current

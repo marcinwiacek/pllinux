@@ -2,7 +2,7 @@
 https://gitlab.com/newt-ui/newt
 
 **Description**
-Creating text dialog boxes in scripts.
+Creating text dialog boxes in scripts (similiar to dialog).
 
 **License**
 GPL2
@@ -12,3 +12,7 @@ bin
 
 **Man**
 share/man/man1
+
+**Deps**
+slang current
+popt current
