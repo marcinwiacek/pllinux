@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="dhcpcd"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="networkmanager"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -2705,12 +2705,16 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "netwo
       meson setup -Dprefix=/app/networkmanager/$prefix$ver  --buildtype release _build \
         -Dsystemdsystemunitdir="no" -Dsystemdsystemgeneratordir="no" -Dclat=false -Dlibaudit=no -Dpolkit=false \
         -Dcrypto=gnutls -Dppp=false -Dmodem_manager=false -Dovs=false -Dnmtui=false -Dnm_cloud_setup=false -Dnbft=false \
-        -Dsystemd_journal=false -Dsession_tracking=no -Dsuspend_resume=auto -Ddhcpcd=false -Dlibdir=lib
+        -Dsystemd_journal=false -Dsession_tracking=no -Dsuspend_resume=auto -Ddhcpcd=false -Dlibdir=lib \
+        -Dsystem_ca_path=/app/ccadb/current/files
     meson compile -C _build
     create_app_in_tmp_and_link_it2 networkmanager $prefix$ver
     meson install -C _build
     remove_duplicates_cd /app/networkmanager/$prefix$ver/share/man/man1
     remove_duplicates_cd /app/networkmanager/$prefix$ver/share/man/man5
+    mv /app/networkmanager/$prefix$ver/etc /app/networkmanager/$prefix$ver/etc.orig
+    mkdir /app/networkmanager/$prefix$ver/etc
+    ln -s /etc/network/networkmanager /app/networkmanager/$prefix$ver/etc/NetworkManager
     set_current_app_clean_strip_cd2 networkmanager $prefix$ver 1
   fi
 fi

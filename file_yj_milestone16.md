@@ -87,6 +87,15 @@ PLLinux in the end see progress also in other screens, for example it's finally 
 
 The biggest question in this area is: is source not modified because source it's perfect or because project is abandomed or... is PLLinux packaging lazy?
 
-# CPU microcode
+# Network fun
+
+List of supported devices is growing - next in the queue is RNDIS (Android USB tethering) and Wifi.
+
+Initial PLLinux implementation was done with busybox and IP4 DHCP server. It worked with eth0, but was not able to find anything with usb0 (yes, I have rndis_host and cdc_ether modules).
+And now:
+
+1. dhclient known from old Ubuntu is end-of-life
+2. dhcpcd seems to short-term solution (it could eventually cover games together with iw)
+3. NetworkManager seems to be the most complete, but doesn't work on first shot
 
 [Prev page](file_yk_tp_release_notes.md) [Next page]
