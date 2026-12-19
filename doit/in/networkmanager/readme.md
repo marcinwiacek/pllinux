@@ -12,3 +12,22 @@ bin:sbin
 
 **Man**
 share/man/man1:share/man/man5:share/man/man7:share/man/man8
+
+**Deps**
+glib current
+readline current
+libudev-zero current
+gnutls current
+zlib current
+util-linux current
+libselinux current
+libffi current
+pcre2 current
+p11-kit current
+brotli current
+zstd current
+libidn2 current
+libunistring current
+nettle current
+gmp current
+gcclib current
