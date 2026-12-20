@@ -29,6 +29,9 @@ for APP_NAME in $APP_LIST; do
       elif [ "$line" = "**Vulkan-modules**" ]; then
         sectionprocess=1
         destpath="etc/vulkan"
+      elif [ "$line" = "**dbus**" ]; then
+        sectionprocess=1
+        destpath="etc/dbus.d/system.d"
       elif [ "$line" = "" ]; then
         sectionprocess=0;
       elif [ "$sectionprocess" = 1 ]; then

@@ -1,0 +1,12 @@
+# NetworkManager
+
+type = bgprocess
+command = /app/networkmanager/current/sbin/NetworkManager
+pid-file = /run/NetworkManager/NetworkManager.pid
+restart = true
+termsignal = TERM
+smooth-recovery = true
+options = starts-log
+log-type = buffer
+
+after=syslogd

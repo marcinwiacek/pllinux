@@ -20,7 +20,7 @@ SYSTEM_APPS="${SYSTEM_APPS}:kernel:kmod:less:libbsd:libedit:libestr:libfastjson:
 SYSTEM_APPS="${SYSTEM_APPS}:ncurses:ncursesw:nftables:openssl:parted:pciutils"
 SYSTEM_APPS="${SYSTEM_APPS}:pcre2:pllinux:popt:readline:rsync:rsyslog:slang:shim:smartmontools:tzdb:util-linux:wget2:xzutils:zlib:zstd"
 
-SYSTEM_SERVICES="syslogd:crond:tty2:tty3:tty4:tty5:tty6:tty7:dbus"
+SYSTEM_SERVICES="syslogd:crond:tty2:tty3:tty4:tty5:tty6:tty7:dbus:NetworkManager:nm-dispatcher"
 
 # these modules can hang system during unloading
 REMOVE_MODULE_BLACK_LIST="vmwgfx"
@@ -2269,27 +2269,37 @@ single_service() {
       if [ "$SERVICE_NAME" = "tty1" ] || [ "$SERVICE_NAME" = "syslogd" ]; then
         cmd=$(dialog --stdout --backtitle "PLLinux\background services\\$1" --cancel-label "Back" \
          --menu "Welcome to the PLLinux configuration" 0 0 8 \
-         1 restart 4 "internal log" 5 "history from /log/*/daemon_services syslogd file (if exists, q to quit)" )
+         1 "history from /log/*/daemon_services syslogd file (if exists, q to quit)" \
+         2 restart 4 "internal catlog from dinitctl" )
       else
         cmd=$(dialog --stdout --backtitle "PLLinux\background services\\$1" --cancel-label "Back" \
          --menu "Welcome to the PLLinux configuration" 0 0 8 \
-         1 restart 2 "stop and don't load after system restart" 4 "internal log" 5 "history from /log/*/daemon_services syslogd file (if exists, q to quit)" )
+         1 "history from /log/*/daemon_services syslogd file (if exists, q to quit)" \
+         2 restart 3 "stop and don't load after system restart" 5 "internal catlog from dinitctl" )
       fi
       ;;
     *STOPPED* )
       cmd=$(dialog --stdout --backtitle "PLLinux\background services\\$1" --cancel-label "Back" \
          --menu "Welcome to the PLLinux configuration" 0 0 8 \
-         3 "start and load after system restart" 4 "internal log" 5 "history from /log/*/daemon_services syslogd file (if exists, q to quit)" )
+         1 "history from /log/*/daemon_services syslogd file (if exists, q to quit)" \
+         4 "start and load after system restart" 5 "internal catlog from dinitctl" )
     esac
     if [ $? = 0 ]; then
       case $cmd in
-      1) cmd2=$(dinitctl restart $1)
+      1) FNAME=""
+         if [ -f "/log/daemon_services" ]; then FNAME="/log/daemon_services"; fi
+         if [ -f "/log/tmp/daemon_services" ]; then FNAME="/log/tmp/daemon_services"; fi
+         if [ "$FNAME" != "" ]; then
+           clear
+           cat $FNAME | grep $1 | less
+         fi ;;
+      2) cmd2=$(dinitctl restart $1)
          dialog --msgbox "$cmd2" 20 100 ;;
-      2) cmd2=$(dinitctl stop $1)
+      3) cmd2=$(dinitctl stop $1)
          dialog --msgbox "$cmd2" 20 100
          get_value_from_conf_file SERVICES_STOP ""
          change_value_in_conf_file SERVICES_STOP "$CONF_FILE_VALUE:$1" ;;
-      3) cmd2=$(dinitctl start $1)
+      4) cmd2=$(dinitctl start $1)
          dialog --msgbox "$cmd2" 20 100
          get_value_from_conf_file SERVICES_STOP ""
          NEW_VALUE=""
@@ -2300,15 +2310,8 @@ single_service() {
            fi
          done
          change_value_in_conf_file SERVICES_STOP "$NEW_VALUE" ;;
-      4) cmd2=$(dinitctl catlog $1)
-         dialog --msgbox "$cmd2" 20 100 ;;
-      5) FNAME=""
-         if [ -f "/log/daemon_services" ]; then FNAME="/log/daemon_services"; fi
-         if [ -f "/log/tmp/daemon_services" ]; then FNAME="/log/tmp/daemon_services"; fi
-         if [ "$FNAME" != "" ]; then
-           clear
-           cat $FNAME | grep $1 | less
-         fi
+      5) cmd2=$(dinitctl catlog $1)
+         dialog --msgbox "$cmd2" 20 100
       esac
     else
       break;
@@ -4064,7 +4067,7 @@ EOF
        4 "Background tasks running after specified period of time (todo)" \
        5 "Background services (dinit)" \
        6 "Boot menu for current system (todo)" \
-       7 "DBUS (ctrl+c will terminate)" \
+       7 "DBUS for the whole system (ctrl+c will terminate)" \
        8 "Devices (info, power options, partitioning, etc.)" \
        9 "Disk usage" \
        10 "File interpreters (associations) and shebang support (todo)" \
@@ -4093,8 +4096,8 @@ EOF
     5) services ;;
     6) current_boot_menu ;;
     7) clear
-       dbus-monitor --session
-#       dbus-monitor --system
+#       dbus-monitor --session
+       dbus-monitor --system
        ;;
     8) devices ;;
     9) main_disk_usage ;;

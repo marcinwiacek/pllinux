@@ -2,7 +2,7 @@
 
 type = bgprocess
 command = /app/dbus/current/bin/dbus-daemon --config-file=/etc/dbus.d/system.conf --syslog
-pid-file = /run/dbus.pid
+pid-file = /run/dbus/dbus.pid
 restart = true
 termsignal = TERM
 smooth-recovery = true

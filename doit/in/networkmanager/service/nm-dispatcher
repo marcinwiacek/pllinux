@@ -1,0 +1,11 @@
+# NetworkManager dispatcher / helper
+
+type = process
+command = /app/networkmanager/current/libexec/nm-dispatcher
+restart = true
+termsignal = TERM
+smooth-recovery = true
+options = starts-log
+log-type = buffer
+
+after=syslogd

@@ -74,12 +74,13 @@ export HOME=/home/root/app
 export TERMINFO=/app/ncurses/current/share/terminfo
 export TZDIR=/app/tzdb/current/usr/share/zoneinfo
 #export MODPROBE_OPTIONS="-d /app/kernel/current"
-LAUNCH=$(/app/dbus/current/bin/dbus-launch)
-echo $LAUNCH
-IFS=$IFSORIG
-read -r line <<< $LAUNCH
-export $line
+
+#LAUNCH=$(/app/dbus/current/bin/dbus-launch)
+#IFS=$IFSORIG
+#read -r line <<< $LAUNCH
+#export $line
 #export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/system_dbus_socket
+
 mkdir $HOME 2> /dev/null
 
 # red [time] user:folder #
