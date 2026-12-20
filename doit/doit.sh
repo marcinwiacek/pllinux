@@ -2724,8 +2724,8 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "netwo
         -Dsystemdsystemunitdir="no" -Dsystemdsystemgeneratordir="no" -Dclat=false -Dlibaudit=no -Dpolkit=false \
         -Dcrypto=gnutls -Dppp=false -Dmodem_manager=false -Dovs=false -Dnm_cloud_setup=false -Dnbft=false \
         -Dsystemd_journal=false -Dsession_tracking=no -Dsuspend_resume=auto -Ddhcpcd=false -Dlibdir=lib \
-        -Dsystem_ca_path=/app/ccadb/current/files -Dudev_dir=no -Dselinux=false -Dreadline=libreadline -Druntime_dir=/run \
-        -Dmodprobe=/app/kmod/current/sbin/modprobe -Dfirewalld_zone=false -Dconfig_logging_backend_default=syslog
+        -Dsystem_ca_path=/app/ccadb/current/files -Dudev_dir=/app/networkmanager/$prefix$ver/udev -Dselinux=false -Dreadline=libreadline \
+        -Druntime_dir=/run -Dmodprobe=/app/kmod/current/sbin/modprobe -Dfirewalld_zone=false -Dconfig_logging_backend_default=syslog
 #-Ddbus_conf_dir=/app/networkmanager/$prefix$ver/dbus
     meson compile -C _build
     create_app_in_tmp_and_link_it2 networkmanager $prefix$ver

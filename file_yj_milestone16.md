@@ -98,4 +98,22 @@ And now:
 2. dhcpcd seems to be short-term solution (it could eventually cover things together with iw)
 3. NetworkManager seems to be the most complete, but doesn't work on first shot
 
+After few tries I was able to start NetworkManager with services (it required correctly configured DBUS visible from GDBUS), unfortunately with or without
+ifupdown plugin it always showed, that my devices cannot be managed.
+
+![Alt text](docfiles/2026/dec_nm.png)
+
+In this moment I don't know what to say. In moment like these I'm very happy, that AI will remove from marketing incompetent "programmers", who are
+making dependencies from dependencies from dependiences. Idea is maybe good (udev could potentially change devices names and inform about it, etc. etc.),
+but I don't have it and probably don't need it and don't want it ([updates to mdev will be probably still more than enough](https://gitlab.alpinelinux.org/alpine/mdev-conf/-/blob/master/mdev.conf.in?ref_type=heads)).
+
+Currently I will say even more - with PLLinux you can see quite good, what is dependent from what and "modern" elements are quite always more bloated or worse
+(I had and have many problems with Wayland and systemd also seems to be too problematic) and even rattle seems to be too much hyped because of difficult syntax.
+
+Please note, that even DBUS is very interesting - it starts normally one "system" bus and buses for "sessions" (theoretically it could give 7 daemons for
+7 consols) + you can make private one per running app. It's nightmare and I'm not surprised with these vibe-coded OSes without old layers, which start in miliseconds
+(no, no, it doesn't mean, that I want to abandom PLLinux - it's still my first platform for the future now and even long-created projects like Haiku cannot change it).
+
+And how will it end? Should I try alternatives to NetworkManager?
+
 [Prev page](file_yk_tp_release_notes.md) [Next page]
