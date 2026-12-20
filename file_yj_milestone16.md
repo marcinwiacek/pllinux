@@ -115,7 +115,7 @@ Please note, that even DBUS looks very interesting after this research - it star
 7 consols) + you can make private one per running app. It's nightmare and I'm not surprised with these vibe-coded OSes without old layers, which start in miliseconds
 (no, no, it doesn't mean, that I want to abandom PLLinux - it's still my first platform for the future now and even long-created projects like Haiku cannot change it).
 
-And how will it end? Should I try alternatives to NetworkManager?
+And how will it end? Should I try alternatives to NetworkManager? Or try eudev?
 
 So many questions and no answers.
 
