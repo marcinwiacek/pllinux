@@ -103,16 +103,21 @@ ifupdown plugin it always showed, that my devices cannot be managed.
 
 ![Alt text](docfiles/2026/dec_nm.png)
 
-In this moment I don't know what to say. In moment like these I'm very happy, that AI will remove from marketing incompetent "programmers", who are
-making dependencies from dependencies from dependiences. Idea is maybe good (udev could potentially change devices names and inform about it, etc. etc.),
-but I don't have it and probably don't need it and don't want it ([updates to mdev will be probably still more than enough](https://gitlab.alpinelinux.org/alpine/mdev-conf/-/blob/master/mdev.conf.in?ref_type=heads)).
+![Alt text](docfiles/2026/dec_nm2.png)
 
-Currently I will say even more - with PLLinux you can see quite good, what is dependent from what and "modern" elements are quite always more bloated or worse
-(I had and have many problems with Wayland and systemd seems to be too problematic) and even rattle seems to be too much hyped although have difficult syntax and it looks partially for me like
-something with added unit tests + unclear explanation (additionally people found already some bugs inside).
+In this moment I don't know what to say. In moments like these I'm partially happy, that AI will remove from market some incompetent "programmers", who are
+making dependencies from dependencies from dependiences. Idea with udev is maybe good (it could potentially change devices names and inform about it, etc. etc.),
+but I don't have it, probably don't need it and don't want it ([updates to mdev will be probably still more than enough](https://gitlab.alpinelinux.org/alpine/mdev-conf/-/blob/master/mdev.conf.in?ref_type=heads)).
 
-Please note, that even DBUS looks very interesting after this research - it starts normally one "system" bus and buses for "sessions" (theoretically it could give 7 extra daemons for
-7 consols) + you can make private one per running app. It's nightmare and I'm not surprised with these vibe-coded OSes without old layers, which start in miliseconds
+Currently I will say even more:
+
+1. with PLLinux you can see quite good, what is dependent from what
+2. "modern" elements are quite always more bloated or worse (I had and have many problems with Wayland and systemd seems to be too problematic)
+and even rattle seems to be too much hyped although has got difficult syntax and it looks partially for me like
+something with added unit tests + unclear explanations (additionally people found already some bugs inside).
+
+Please note, that even DBUS looks very interesting from this perspective - it starts normally one "system" bus and buses for "sessions" (theoretically it could give 1+7 daemons for
+7 consols) + you can make private buses per every running app. It's nightmare and I'm not surprised with vibe-coded OSes without old layers, which start in miliseconds
 (no, no, it doesn't mean, that I want to abandom PLLinux - it's still my first platform for the future now and even long-created projects like Haiku cannot change it).
 
 And how will it end? Should I try alternatives to NetworkManager? Or try eudev?
