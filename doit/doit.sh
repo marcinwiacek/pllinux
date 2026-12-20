@@ -2735,6 +2735,9 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "netwo
     mv /app/networkmanager/$prefix$ver/etc /app/networkmanager/$prefix$ver/etc.orig
     mkdir /app/networkmanager/$prefix$ver/etc
     ln -s /etc/network/networkmanager /app/networkmanager/$prefix$ver/etc/NetworkManager
+    mkdir /app/networkmanager/$prefix$ver/service
+    rsync -a $curdir/in/networkmanager/service /app/networkmanager/$prefix$ver/service
+    #fixme: root group/user to lib/NetworkManager/1.58.1/* and /etc/network/NetworkManager/system-connections/*
     set_current_app_clean_strip_cd2 networkmanager $prefix$ver 1
   fi
 fi
