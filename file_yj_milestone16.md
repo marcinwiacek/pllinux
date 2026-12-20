@@ -98,8 +98,8 @@ And now:
 2. dhcpcd seems to be short-term solution (it could eventually cover things together with iw)
 3. NetworkManager seems to be the most complete, but doesn't work on first shot
 
-After few tries I was able to start NetworkManager with services (it required correctly configured DBUS visible from GDBUS), unfortunately with or without
-ifupdown plugin it always showed, that my devices cannot be managed.
+After few tries I was able to start NetworkManager with 2 services (it just required correctly configured DBUS visible from GDBUS), unfortunately with or without
+ifupdown plugin it always shows, that my devices cannot be managed. And the reason is:
 
 ![Alt text](docfiles/2026/dec_nm.png)
 
