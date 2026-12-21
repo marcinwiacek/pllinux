@@ -19,7 +19,7 @@ share/dbus-1/system.d
 **Deps**
 glib current
 readline current
-libudev-zero current
+eudev current
 gnutls current
 zlib current
 util-linux current

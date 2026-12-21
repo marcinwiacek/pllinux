@@ -1,4 +1,7 @@
 #!/app/busybox/current/bin/sh
+# Started from ifup from busybox
+# Ignored by NetworkManager
+
 # file from busybox source package (GPL2) with original info: "edited by Tim Riker <Tim@Rikers.org>" (no GPL2 info in the header)
 # currently part of PLLINUX - called by udhcpc from busybox for interfaces with "dhcp" config
 

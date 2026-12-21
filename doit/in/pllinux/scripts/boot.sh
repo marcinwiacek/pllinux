@@ -122,8 +122,8 @@ done <<< $(/app/busybox/current/bin/find -L /sys/bus/* -maxdepth 3 -name modalia
 $(/app/kmod/current/sbin/modprobe -a $LIST2 2> /dev/null)
 
 # short story - glib GDBUS needs system DBUS in this location
-chmod a+rwx /run/dbus
 mkdir /run/dbus
+chmod a+rwx /run/dbus
 
 # setting config from user
 /app/pllinux/current/pllinux BOOT
@@ -154,3 +154,6 @@ fi
 # when something crash, let's dump it into /tmp with process ID and exec name
 # with kernel 6... not found error
 /app/busybox/current/sbin/sysctl -e kernel.core_pattern=/tmp/core.%e.%p | true
+
+echo 500 > /proc/sys/kernel/printk_ratelimit
+echo 1000 > /proc/sys/kernel/printk_ratelimit_burst

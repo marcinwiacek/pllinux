@@ -10,7 +10,7 @@ Compiled from source with static linking and some path and minor config changes 
 GPL2
 
 **PATH**
-bin:sbin
+.:bin:sbin
 
 **SHELL**
 bin/sh

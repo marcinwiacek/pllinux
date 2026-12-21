@@ -2726,6 +2726,9 @@ if [ "$package" == "fs2" ] || [ "$package" == "eudev" ]; then
     make -j$cpu_num
     create_app_in_tmp_and_link_it2 eudev $prefix$ver
     make install
+    mv /app/eudev/$prefix$ver/lib/udev/rules.d /app/eudev/$prefix$ver/lib/udev/rules.d.orig
+    mkdir /app/eudev/$prefix$ver/service
+    cp $curdir/in/eudev/service/* /app/eudev/$prefix$ver/service
     set_current_app_clean_strip_cd2 eudev $prefix$ver 1
   fi
 fi

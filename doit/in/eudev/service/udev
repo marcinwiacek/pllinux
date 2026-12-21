@@ -1,0 +1,12 @@
+# udev from eudev package (in PLLinux required for NetworkManager)
+
+type = bgprocess
+command = /app/eudev/current/sbin/udevd -d && /app/eudev/current/bin/udevadm trigger
+pid-file = /run/udev/control
+restart = true
+termsignal = TERM
+smooth-recovery = true
+options = starts-log
+log-type = buffer
+
+after=syslogd

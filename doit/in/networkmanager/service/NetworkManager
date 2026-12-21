@@ -1,4 +1,4 @@
-# NetworkManager
+# NetworkManager from package networkmanager
 
 type = bgprocess
 command = /app/networkmanager/current/sbin/NetworkManager
@@ -10,3 +10,5 @@ options = starts-log
 log-type = buffer
 
 after=syslogd
+after=dbus
+after=udev
