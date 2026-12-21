@@ -125,6 +125,13 @@ $(/app/kmod/current/sbin/modprobe -a $LIST2 2> /dev/null)
 mkdir /run/dbus
 chmod a+rwx /run/dbus
 
+/app/dinit/current/bin/dinitctl start syslogd
+/app/dinit/current/bin/dinitctl start udev
+/app/eudev/current/bin/udevadm trigger
+/app/dinit/current/bin/dinitctl start dbus
+/app/dinit/current/bin/dinitctl start nm-dispatcher
+/app/dinit/current/bin/dinitctl start NetworkManager
+
 # setting config from user
 /app/pllinux/current/pllinux BOOT
 
