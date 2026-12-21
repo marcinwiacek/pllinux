@@ -1,2 +1,2 @@
 #!/app/busybox/current/bin/sh
-/app/networkmanager/current/bin/nmcli device disable $1
+/app/networkmanager/current/bin/nmcli device disconnect $1

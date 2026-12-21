@@ -1,2 +1,2 @@
 #!/app/busybox/current/bin/sh
-/app/networkmanager/current/bin/nmcli device enable $1
+/app/networkmanager/current/bin/nmcli device connect $1
