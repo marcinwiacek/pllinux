@@ -124,4 +124,13 @@ And how will it end? Should I try alternatives to NetworkManager? Or try eudev?
 
 So many questions and no answers.
 
+Happily udev is available without systemd in the eudev project. After starting it even without default rules (a lot of them!) I have many files in my /run
+and example below is very small part.
+
+![Alt text](docfiles/2026/dec_udev.png)
+
+Somebody could say, that this is modern, but... creating and updating 200-600 pseudo files needs some resources. I understand, that kernel was written for years
+and some features exposed in /sys could be not enough, but... wasn't really possible to create better universal way of registering to some events
+without all this stuff? (for example updating pseudo files in the /sys)
+
 [Prev page](file_yk_tp_release_notes.md) [Next page]
