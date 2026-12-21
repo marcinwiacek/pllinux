@@ -136,7 +136,7 @@ without all this stuff? (for example updating pseudo files in the /sys)
 Some extra work allowed me to configure everything, but...
 
 1. ifdown compatibility mode doesn't allow for have disabled connection in the start - seems, that config option is missed
-2. NetworkManager makes me connection files even in this situation - maybe this can be changed with config?
+2. NetworkManager makes me connection files even in this ifdown situation - maybe this can be changed with config?
 3. rndis still doesn't work for me - I highly suspect VirtualBox now (problem happens in "normal" Debian too)
 
 [Prev page](file_yk_tp_release_notes.md) [Next page]
