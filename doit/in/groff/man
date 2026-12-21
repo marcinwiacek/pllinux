@@ -78,5 +78,17 @@ if [ $FOUND_PATH = " " ]; then
   echo "$1 not found."
 else
   echo "$1 not found. Some other pages with this string:"
-  echo "$FOUND_PATH"
+  FOUND_PATH=${FOUND_PATH//.xz/}
+  FOUND_PATH=${FOUND_PATH//.gz/}
+  FOUND_PATH=${FOUND_PATH//.1 / }
+  FOUND_PATH=${FOUND_PATH//.2 / }
+  FOUND_PATH=${FOUND_PATH//.3 / }
+  FOUND_PATH=${FOUND_PATH//.4 / }
+  FOUND_PATH=${FOUND_PATH//.5 / }
+  FOUND_PATH=${FOUND_PATH//.6 / }
+  FOUND_PATH=${FOUND_PATH//.7 / }
+  FOUND_PATH=${FOUND_PATH//.8 / }
+  FOUND_PATH=${FOUND_PATH//.9 / }
+  FOUND_PATH=${FOUND_PATH// /   }
+  echo "${FOUND_PATH}"
 fi
