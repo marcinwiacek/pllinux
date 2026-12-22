@@ -1,5 +1,5 @@
 #!/app/busybox/current/bin/sh
-# Script run from ifdown from busybox (sym-linked from /etc/network/if-down) - should clean settings on network device
+# Script run from ifdown from busybox (sym-linked from /etc/network/if-down.d) - should clean settings on network device
 # Ignored with NetworkManager
 # For removing in the future
 
