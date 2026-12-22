@@ -1,2 +1,3 @@
 #!/app/busybox/current/bin/sh
 /app/networkmanager/current/bin/nmcli device disconnect $1
+/app/networkmanager/current/bin/nmcli device set $1 managed down
