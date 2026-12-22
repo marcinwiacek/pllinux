@@ -125,12 +125,18 @@ $(/app/kmod/current/sbin/modprobe -a $LIST2 2> /dev/null)
 mkdir /run/dbus
 chmod a+rwx /run/dbus
 
+mkdir /run/NetworkManager
+ln -s /etc/network/networkmanager/devices /run/NetworkManager/devices
+
 /app/dinit/current/bin/dinitctl start syslogd
 /app/dinit/current/bin/dinitctl start udev
 /app/eudev/current/bin/udevadm trigger
 /app/dinit/current/bin/dinitctl start dbus
 /app/dinit/current/bin/dinitctl start nm-dispatcher
 /app/dinit/current/bin/dinitctl start NetworkManager
+/app/busybox/current/ifdown eth0 2> /dev/null
+/app/busybox/current/ifdown usb0 2> /dev/null
+/app/busybox/current/ifdown lo 2> /dev/null
 
 # setting config from user
 /app/pllinux/current/pllinux BOOT
