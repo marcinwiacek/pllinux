@@ -112,6 +112,7 @@ One note: main author of PLLINUX was preparing Open Source software before year 
 
 **Important dates**
 
+  * 22 Dec 2026 - few big "mature" elements finally working like should (dbus, udev, NetworkManager) and PLLinux is becoming real system
   * 13 Dec 2026 - it's possible to run DOS programs
   * 11 Dec 2026 - first sound (with ALSA, Pipewire still not ready)
   * 1 Dec 2026 - first packages preparation inside system (bash, pciutils)
