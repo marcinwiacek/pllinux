@@ -2510,12 +2510,12 @@ kernel_module() {
     MODULEDESCRIPTION=""
     while read -r line2; do
       case $line2 in
-      description*) MODULEDESCRIPTION="\n\n$line2\n" ;;
+      description*) MODULEDESCRIPTION="\n\n${line2//\"/}\n" ;;
       depends*) if [ "$line2" != "depends:" ]; then
         DEPENDS=$line2;
         #MODULEDESCRIPTION="$MODULEDESCRIPTION\n$line2\n";
         fi ;;
-      parm*) MODULEDESCRIPTION="$MODULEDESCRIPTION\n$line2" ;;
+      parm*) MODULEDESCRIPTION="$MODULEDESCRIPTION\n${line2//\"/}" ;;
       esac
     done <<< $(modinfo $SINGLE_MOD_NAME)
 
@@ -2878,17 +2878,17 @@ devices() {
        2 \"CD-ROM change detection/polling - $CD_ROM\" \
        3 \"CPU \(lscpu\)\" \
        4 \"Disks \(smartctl, hdparm, cfdisk, fsck, etc.\)\" \
-       5 \"Display/monitor info \(read-edid\)\" \
+       5 \"Display/monitor info \(get-edid, parse-edid\)\" \
        6 \"Mouse and touchpad\" \
-       7 \"Network interfaces \(ip\)\" \
+       7 \"Network interfaces \(ifconfig, ip, nmcli\)\" \
        8 \"PCI \(lspci\)\" \
        9 \"Power options \(acpid, kernel options, etc.\)\" \
        10 \"Power source \(battery, charging, etc.\)\" \
        11 \"Printers\" \
        12 \"RAM \(decode-dimms, free\)\" \
        14 \"Sensors \(sensors\)\" \
-       15 \"Sound\" \
-       16 \"USB\" \
+       15 \"Sound \(amixer, alsactl\)\" \
+       16 \"USB \(lsusb, usb-devices\)\" \
        17 \"UEFI \(dmidecode\)\")
     cmd=$(eval $abc)
     if [ $? = 0 ]; then
@@ -2896,13 +2896,18 @@ devices() {
       case $cmd in
       3) dialog --cr-wrap --backtitle "PLLinux\device manager\CPU\(lscpu\)" --msgbox "$(lscpu)" 100 90 ;;
       4) install_to 0 ;;
-      5) dialog --cr-wrap --backtitle "PLLinux\device manager\network interfaces \(ip\)" --msgbox "$(get-edid | parse-edid)" 100 90 ;;
-      7) dialog --cr-wrap --backtitle "PLLinux\device manager\network interfaces \(ip\)" --msgbox "$(ip link show && echo "---------" && ifconfig && echo "---------" && nmcli && echo "---------" && nmcli device show && echo "---------" && nmcli connection show)" 100 90 ;;
-      8) dialog --cr-wrap --backtitle "PLLinux\device manager\PCI info \(lspci\)" --msgbox "$(lspci -t -vvv && echo && lspci -vvv)" 100 90 ;;
-      12) dialog --cr-wrap --backtitle "PLLinux\device manager\RAM info \(decode-dimms\)" --msgbox "$(free -h && echo && decode-dimms)" 100 90 ;;
+      5) dialog --cr-wrap --backtitle "PLLinux\device manager\network interfaces \(get-edid, parse-edid\)" --msgbox \
+               "$(get-edid | parse-edid)" 100 90 ;;
+      7) dialog --cr-wrap --backtitle "PLLinux\device manager\network interfaces \(ip, ipconfig, nmcli\)" --msgbox \
+               "$(echo "-- ifconfig --" && ifconfig && echo "-- ip link show --" && ip link show && echo "-- nmcli --" && nmcli && \
+                  echo "-- nmcli device show --" && nmcli device show && echo "-- nmcli connection show --" && nmcli connection show)" 100 90 ;;
+      8) dialog --cr-wrap --backtitle "PLLinux\device manager\PCI info \(lspci\)" --msgbox \
+               "$(lspci -t -vvv && echo && lspci -vvv)" 100 90 ;;
+      12) dialog --no-collapse --backtitle "PLLinux\device manager\RAM info \(decode-dimms\)" --msgbox \
+               "$(free -h && echo && decode-dimms)" 100 90 ;;
       14) dialog --cr-wrap --backtitle "PLLinux\device manager\sensors info \(sensors\)" --msgbox "$(sensors)" 100 90 ;;
-      15) dialog --backtitle "PLLinux\device manager\sound \(alsactl, amixer\)" --msgbox "$(amixer && alsactl info)" 100 90 ;;
-      16) dialog --cr-wrap --backtitle "PLLinux\device manager\USB \(lsusb\)" --msgbox "$(lsusb && usb-devices)" 100 90 ;;
+      15) dialog --backtitle "PLLinux\device manager\sound \(amixer, alsactl\)" --msgbox "$(amixer && alsactl info)" 100 90 ;;
+      16) dialog --cr-wrap --backtitle "PLLinux\device manager\USB \(lsusb, usbdevices\)" --msgbox "$(lsusb && usb-devices)" 100 90 ;;
       17) dialog --cr-wrap --backtitle "PLLinux\device manager\UEFI info \(dmidecode\)" --msgbox "$(dmidecode)" 100 90 ;;
       esac
     else
@@ -4106,7 +4111,7 @@ EOF
        4 "Background tasks running after specified period of time (todo)" \
        5 "Background services (dinit)" \
        6 "Boot menu for current system (todo)" \
-       7 "DBUS for the whole system (ctrl+c will terminate)" \
+       7 "DBUS messages for the whole system (dbus-monitor, ctrl+c will terminate and return to shell)" \
        8 "Devices (info, power options, partitioning, etc.)" \
        9 "Disk usage" \
        10 "File interpreters (associations) and shebang support (todo)" \
@@ -4116,17 +4121,18 @@ EOF
        15 "Time (todo)" \
        16 "Kernel (dmesg, modprobe, modinfo, sysctl, etc.)" \
        17 "Own extra partition mounting in /mnt (todo)" \
-       18 "System logs saved in files (syslogd)" \
-       19 "Users (adduser, deluser, etc.)" \
-       20 "User groups" \
-       21 "X11/Wayland graphic environments (todo)" \
-       22 "App language (todo)                   - $LANG" \
-       23 "Main filesystem check on next reboot  - $FSCK" \
-       24 "Keyboard and font (setfont, loadkeys) - $KEYB, $FONT" \
-       25 "Swap file (swapon,off, mkswap)        - $SWAP_ON_OFF" \
-       26 "Timezone                              - $TIMEZONE" \
-       27 "Install or clone system to other partition" \
-       28 "UEFI boot menu and FAT32 partition" )
+       18 "Sound mixer (alsamixer)" \
+       19 "System logs saved in files (syslogd)" \
+       20 "Users (adduser, deluser, etc.)" \
+       21 "User groups" \
+       22 "X11/Wayland graphic environments (todo)" \
+       23 "App language (todo)                   - $LANG" \
+       24 "Main filesystem check on next reboot  - $FSCK" \
+       25 "Keyboard and font (setfont, loadkeys) - $KEYB, $FONT" \
+       26 "Swap file (swapon,off, mkswap)        - $SWAP_ON_OFF" \
+       27 "Timezone                              - $TIMEZONE" \
+       28 "Install or clone system to other partition" \
+       29 "UEFI boot menu and FAT32 partition" )
   if [ $? == 0 ]; then
     mainmenunum="$cmd"
 #    24) network ;;
@@ -4144,21 +4150,22 @@ EOF
     11) nmtui ;;
     14) top ;;
     16) kernel_options ;;
-    18) logs ;;
-    19) set_users ;;
-    20) groups ;;
-    23) if [ -f "/forcefsck" ]; then
+    18) alsamixer ;;
+    19) logs ;;
+    20) set_users ;;
+    21) groups ;;
+    24) if [ -f "/forcefsck" ]; then
           rm /forcefsck
         else
           echo > /forcefsck
         fi ;;
-    24) NEW_KEYB="$KEYB"
+    25) NEW_KEYB="$KEYB"
         NEW_FONT="$FONT"
         set_keyboard_font_general_or_user "" ;;
-    25) swap_file ;;
-    26) set_time_zone ;;
-    27) install_to 1 ;;
-    28) uefi ;;
+    26) swap_file ;;
+    27) set_time_zone ;;
+    28) install_to 1 ;;
+    29) uefi ;;
     esac
   else
     break
