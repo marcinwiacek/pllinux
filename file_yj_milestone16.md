@@ -139,4 +139,6 @@ Some extra work allowed me to configure everything, but...
 2. NetworkManager makes me connection files even in this ifdown situation - maybe this can be changed with config?
 3. rndis still doesn't work for me - I highly suspect VirtualBox now (problem happens in "normal" Debian too)
 
+Problems were resolved after few days.
+
 [Prev page](file_yk_tp_release_notes.md) [Next page]
