@@ -146,18 +146,18 @@ ln -s /etc/network/networkmanager/devices /run/NetworkManager/devices
 #/app/busybox/current/bin/chmod a+rwx /dev/null
 #/app/busybox/current/bin/mknod -m a+rw /dev/null c 1 3
 #/app/busybox/current/bin/chown root:root /dev/null
-/app/busybox/current/bin/chmod a+rw /dev/null
-/app/busybox/current/bin/chmod a+rw /dev/zero
-/app/busybox/current/bin/chmod a+rw /dev/full
-/app/busybox/current/bin/chmod a+rw /dev/input/*
-/app/busybox/current/bin/chmod a+rw /dev/tty*
-/app/busybox/current/bin/chmod a+rw /dev/fb0
-/app/busybox/current/bin/chmod a+rw /dev/ptmx
-/app/busybox/current/bin/chmod a+rwx /dev/dri
-/app/busybox/current/bin/chmod a+rwx /dev/dri/card0
-/app/busybox/current/bin/chmod a+rwx /dev/dri/renderD128
-/app/busybox/current/bin/chmod a+rwx /dev/snd
-/app/busybox/current/bin/chmod a+rw /dev/snd/*
+#/app/busybox/current/bin/chmod a+rw /dev/null
+#/app/busybox/current/bin/chmod a+rw /dev/zero
+#/app/busybox/current/bin/chmod a+rw /dev/full
+#/app/busybox/current/bin/chmod a+rw /dev/input/*
+#/app/busybox/current/bin/chmod a+rw /dev/tty*
+#/app/busybox/current/bin/chmod a+rw /dev/fb0
+#/app/busybox/current/bin/chmod a+rw /dev/ptmx
+#/app/busybox/current/bin/chmod a+rwx /dev/dri
+#/app/busybox/current/bin/chmod a+rwx /dev/dri/card0
+#/app/busybox/current/bin/chmod a+rwx /dev/dri/renderD128
+#/app/busybox/current/bin/chmod a+rwx /dev/snd
+#/app/busybox/current/bin/chmod a+rw /dev/snd/*
 
 # sound
 if [ -d "/app/alsa-utils" ]; then
