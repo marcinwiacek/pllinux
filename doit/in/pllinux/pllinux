@@ -3074,8 +3074,8 @@ apps_old_new() {
 set_system_apps() {
   while true; do
     cmd=$(dialog --stdout --backtitle "PLLinux\apps" --cancel-label "Back" --menu "Manage apps in the /app" 0 0 8 \
-       1 "Install from repo" 2 "Install from file"  3 Delete 4 "Show old-new info" \
-       5 "Locale for new installed/updated app  - all" )
+       1 "Install from repo" 2 "Install from file"  3 Delete 4 "Show old-new info" 5 "Show possible updates for package sources" \
+       6 "Locale for new installed/updated app  - all" )
     if [ $? = 0 ]; then
       case $cmd in
       1) install_system_apps ;;
@@ -3085,12 +3085,61 @@ set_system_apps() {
          apps_old_new
            dialog --backtitle "PLLinux\apps\show old-new info" --cr-wrap --msgbox \
               "Here you can check when was modified your software (packaging date is in the package version). Dev packages are not showed, because their date is always the same to date of normal package\n\n$RETVAL" 100 70 ;;
+      5) 
+         clear
+         apps_possible_updates
+           dialog --backtitle "PLLinux\apps\show old-new info" --cr-wrap --msgbox \
+              "Here you can check when was modified your software (packaging date is in the package version). Dev packages are not showed, because their date is always the same to date of normal package\n\n$RETVAL" 100 70 ;;
 
       esac
     else
       break;
     fi
   done
+}
+
+apps_possible_updates() {
+  listnr=1
+  RETVAL=""
+  for APP_NAME in $(ls ${DIR}app); do
+    case $APP_NAME in
+    *-dev) ;;
+    *)
+        CURRENT=$(realpath ${DIR}app/${APP_NAME}/current)
+        for APP_VERSION in $(ls ${DIR}app/${APP_NAME}); do
+          if [ $APP_VERSION != "current" ]; then
+            find_value_from_readme "${DIR}app/${APP_NAME}/${APP_VERSION}" "Updates-contains"
+            if [ "$valueFromReadme" = "" ]; then
+              find_value_from_readme "${DIR}app/${APP_NAME}/${APP_VERSION}" "Updates-last"
+#              if [ "$valueFromReadme" = "" ]; then
+                valueFromReadme="unknown"
+#              else
+#                wget -O /tmp/xyz "$valueFromReadme"
+#                echo searching last ${APP_VERSION:7} on the $valueFromReadme >> /tmp/x
+#                INFO=$(cat /tmp/xyz | grep ${APP_VERSION:7})
+#              fi
+            else
+              wget -O /tmp/xyz "$valueFromReadme"
+              echo searching ${APP_VERSION:7} on the $valueFromReadme >> /tmp/x
+              INFO=$(cat /tmp/xyz | grep ${APP_VERSION:7})
+              if [ "$INFO" = "" ]; then
+                valueFromReadme="yes"
+              else
+                valueFromReadme="no"
+              fi
+            fi
+            if [ "$CURRENT" = "${DIR}app/${APP_NAME}/${APP_VERSION}" ]; then
+              RETVAL="$RETVAL$valueFromReadme - ${APP_NAME}:${APP_VERSION} - current\n"
+            else
+              RETVAL="$RETVAL$valueFromReadme - ${APP_NAME}:${APP_VERSION}\n"
+            fi
+            listnr=$(($listnr+1))
+          fi
+        done
+    esac
+  done
+  rm /tmp/xyz
+  RETVAL=$(echo -e "$RETVAL" | sort -r)
 }
 
 swap_file() {
