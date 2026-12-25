@@ -3074,7 +3074,7 @@ apps_old_new() {
 set_system_apps() {
   while true; do
     cmd=$(dialog --stdout --backtitle "PLLinux\apps" --cancel-label "Back" --menu "Manage apps in the /app" 0 0 8 \
-       1 "Install from repo" 2 "Install from file"  3 Delete 4 "Show old-new info" 5 "Show possible updates for package sources" \
+       1 "Install from repo" 2 "Install from file"  3 Delete 4 "Show old-new info" 5 "Show possible updates for package sources (needs network)" \
        6 "Locale for new installed/updated app  - all" )
     if [ $? = 0 ]; then
       case $cmd in
@@ -3089,7 +3089,7 @@ set_system_apps() {
          clear
          apps_possible_updates
            dialog --backtitle "PLLinux\apps\show old-new info" --cr-wrap --msgbox \
-              "Connect to project pages and try to find, if there is new source code version released (yes in the list below).\n\n$RETVAL" 100 70 ;;
+              "Connect to project pages and try to find, if there is new source code version released (yes in the list below). Possible false positives or negatives.\n\n$RETVAL" 100 90 ;;
 
       esac
     else
@@ -3108,6 +3108,11 @@ apps_possible_updates() {
         CURRENT=$(realpath ${DIR}app/${APP_NAME}/current)
         for APP_VERSION in $(ls ${DIR}app/${APP_NAME}); do
           if [ $APP_VERSION != "current" ]; then
+            find_value_from_readme "${DIR}app/${APP_NAME}/${APP_VERSION}" "Last"
+            if [ "$valueFromReadme" = "" ]; then
+              valueFromReadme="unknown"
+            fi
+            lastSrc="$valueFromReadme"
             find_value_from_readme "${DIR}app/${APP_NAME}/${APP_VERSION}" "Updates-contains"
             if [ "$valueFromReadme" = "" ]; then
               find_value_from_readme "${DIR}app/${APP_NAME}/${APP_VERSION}" "Updates-last"
@@ -3135,9 +3140,9 @@ EOF
               fi
             fi
             if [ "$CURRENT" = "${DIR}app/${APP_NAME}/${APP_VERSION}" ]; then
-              RETVAL="$RETVAL$valueFromReadme - ${APP_NAME}:${APP_VERSION} - current\n"
+              RETVAL="$RETVAL$valueFromReadme ($lastSrc) - ${APP_NAME}:${APP_VERSION} - current\n"
             else
-              RETVAL="$RETVAL$valueFromReadme - ${APP_NAME}:${APP_VERSION}\n"
+              RETVAL="$RETVAL$valueFromReadme ($lastSrc) - ${APP_NAME}:${APP_VERSION}\n"
             fi
             listnr=$(($listnr+1))
           fi
