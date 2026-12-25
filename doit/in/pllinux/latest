@@ -1,5 +1,7 @@
+bash#bash-#https://ftp.gnu.org/gnu/bash/?C=M;O=D
 coreutils#coreutils-#https://ftp.gnu.org/gnu/coreutils/?C=M;O=D
 efivar#efivar-#https://github.com/rhboot/efivar/releases/latest
+eudev#Release #https://github.com/eudev-project/eudev/releases/latest
 kernel##https://www.kernel.org/
 libxft#libXft-#https://gitlab.freedesktop.org/xorg/lib/libxft/-/tags
 tzdb#tzdb-#https://data.iana.org/time-zones/releases/?C=M;O=D

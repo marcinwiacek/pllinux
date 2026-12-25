@@ -3120,15 +3120,16 @@ apps_possible_updates() {
                 IFS="#" read -r APP_NAME GREP URL << EOF
 ${line}
 EOF
-                wget -O /tmp/xyz "$URL"
-                INFO=$(cat /tmp/xyz | grep ${GREP})
+                wget -nv -O /tmp/xyz "$URL"
                 if [ "$GREP" != "" ]; then
+                  INFO=$(cat /tmp/xyz | grep ${GREP})
                   read -r line <<< $INFO
                   case $line in
                   *${GREP}${APP_VERSION:7}*) valueFromReadme="no" ;;
                   *) valueFromReadme="yes"
                   esac
                 else
+                  INFO=$(cat /tmp/xyz | grep ${APP_VERSION:7})
                   if [ "$INFO" != "" ]; then
                     valueFromReadme="no"
                   else
