@@ -3089,7 +3089,7 @@ set_system_apps() {
          clear
          apps_possible_updates
            dialog --backtitle "PLLinux\apps\show old-new info" --cr-wrap --msgbox \
-              "Connect to project pages and try to find, if there is new source code version released.\n\n$RETVAL" 100 70 ;;
+              "Connect to project pages and try to find, if there is new source code version released (yes in the list below).\n\n$RETVAL" 100 70 ;;
 
       esac
     else
@@ -4078,6 +4078,11 @@ kernel_options() {
     fi
 }
 
+#cleanup() {
+#  killall dbus-monitor
+#  exit
+#}
+
 CFGFILE="etc/pllinux/pllinux.conf"
 if [ "$1" = "BOOT" ]; then
   set_general_config 1
@@ -4197,6 +4202,7 @@ EOF
     5) services ;;
     6) current_boot_menu ;;
     7) clear
+#       trap cleanup SIGINT
 #       dbus-monitor --session
        dbus-monitor --system
        ;;
