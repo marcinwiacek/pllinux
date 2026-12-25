@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="xinit"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="tzdb"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -161,6 +161,7 @@ set_current_app_clean_strip_cd() {
   packagename=$1
   version=$2
   stripapp=$3
+  addtoreadme=$4
 
   if [ -d "/tmp/installit" ]; then
     pathtoapp="/tmp/installit"
@@ -186,6 +187,9 @@ set_current_app_clean_strip_cd() {
     echo "" >> $pathtoapp/readme.md
   else
     rm $pathtoapp/readme.md 2> /dev/null
+  fi
+  if [ "$addtoreadme" != "" ]; then
+    echo -e "$addtoreadme" >> $pathtoapp/readme.md
   fi
   echo "**Last**" >> $pathtoapp/readme.md
   echo "$LATEST_FILE_UPDATE" >> $pathtoapp/readme.md
@@ -274,6 +278,7 @@ set_current_app_clean_strip_cd2() {
   packagename=$1
   version=$2
   stripapp=$3
+  addtoreadme=$4
 
   if [ -d "/tmp/installit2" ]; then
     pathtoapp="/tmp/installit2"
@@ -306,6 +311,9 @@ set_current_app_clean_strip_cd2() {
     echo "" >> $pathtoapp/readme.md
   else
     rm $pathtoapp/readme.md 2> /dev/null
+  fi
+  if [ "$addtoreadme" != "" ]; then
+    echo -e "$addtoreadme" >> $pathtoapp/readme.md
   fi
   echo "**Last**" >> $pathtoapp/readme.md
   echo "$LATEST_FILE_UPDATE" >> $pathtoapp/readme.md
@@ -849,7 +857,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "tzdb"
     make TOPDIR="/app/tzdb/current" install
     rm -r /app/tzdb/current/usr/lib
     cp LICENSE $output/app/tzdb/$prefix$ver
-    set_current_app_clean_strip_cd tzdb $prefix$ver 1
+    set_current_app_clean_strip_cd tzdb $prefix$ver 1 "**Updates-last**\ntzdb#tzdb-${ver}#https://data.iana.org/time-zones/releases/?C=M;O=D\n"
   fi
 fi
 # --------------------------------- basic - bootloader and extra booting stuff ------------------------------
