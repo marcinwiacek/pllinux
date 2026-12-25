@@ -4078,10 +4078,19 @@ kernel_options() {
     fi
 }
 
-#cleanup() {
-#  killall dbus-monitor
+cleanup() {
+  NUMM=$(ps -a | grep "dbus-monitor")
+  NUMM=$(echo "$NUMM" | tr -s '[:blank:]')
+  echo "$NUMM" > /tmp/num
+#  IFS=" " read -r PIDPID TWO THREE <<< "$NUMM"
+#  echo "$PIDPID $TWO $THREE" > /tmp/pid
+       trap "" SIGINT
+#       echo ${NUMM:1:5} > /tmp/p
+#  kill -9 ${NUMM:1:5}
 #  exit
-#}
+#  return 1
+#  exit
+}
 
 CFGFILE="etc/pllinux/pllinux.conf"
 if [ "$1" = "BOOT" ]; then

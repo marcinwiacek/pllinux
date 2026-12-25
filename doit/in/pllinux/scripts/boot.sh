@@ -127,6 +127,7 @@ chmod a+rwx /run/dbus
 
 mkdir /run/NetworkManager
 ln -s /etc/network/networkmanager/devices /run/NetworkManager/devices
+echo > /run/NetworkManager/resolv.conf
 
 /app/dinit/current/bin/dinitctl start syslogd
 /app/dinit/current/bin/dinitctl start udev
