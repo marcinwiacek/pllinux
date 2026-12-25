@@ -2,7 +2,7 @@
 # Part of PLLINUX. Version from 6 Dec 2026. Creating binaries (from the source) and installing them in the PLLINUX partition. Tested on Debian "Trixie".
 
 output="/mnt/x";  # directory with EXT4 partition, which will be / for new system. In other scripts equal to DIR variable
-package="tzdb"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
+package="xlibre-xserver"; # "fs" to build all, "fsmin" to build minimalistic working system, "iso" to build iso file or concrete name for package (busybox, nftables, etc.)
 cpu_num=6; # how many CPU cores are used during compilation
 dont_process_the_same_ver=0; # 1 - on; 0 - off; don't compile and install app, when the same version (even from other day) available
 use_tmpfs=1; # 1 - some compilations will be done in RAM disk (currently excluded: kernel and gcc part); 0 - save all to disk
@@ -974,7 +974,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "m4" ]
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "coreutils" ]; then
-  ver="9.12";
+  ver="9.13";
   if should_make coreutils $ver; then
     download_unpack_source https://ftp.gnu.org/gnu/coreutils/coreutils-$ver.tar.xz coreutils coreutils-$ver 1
     ./configure --prefix=/app/coreutils/$prefix$ver
@@ -983,7 +983,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "coreu
     make install
     chmod a-x /app/coreutils/$prefix$ver/libexec/coreutils/*.so
 #    remove_duplicates_cd /app/coreutils/$prefix$ver/bin
-    set_current_app_clean_strip_cd2 coreutils $prefix$ver 1
+    set_current_app_clean_strip_cd2 coreutils $prefix$ver 1 "**Updates-last**\ncoreutils-#coreutils-${ver}#https://ftp.gnu.org/gnu/coreutils/?C=M;O=D\n"
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "kbd" ]; then
@@ -3630,6 +3630,7 @@ if [ "$package" == "fs" ] || [ "$package" == "xlibre-xserver" ]; then
   ver="25.1.9";
   ver="25.2.3";
   ver="25.2.4";
+  ver="25.3.0";
   if should_make xlibre-xserver $ver; then
     download_unpack_source https://github.com/X11Libre/xserver/archive/refs/tags/xlibre-xserver-$ver.tar.gz xlibre-xserver xserver-xlibre-xserver-$ver 1
     #don't forget to make sync with xwayland
