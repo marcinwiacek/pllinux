@@ -1,0 +1,5 @@
+coreutils#coreutils-#https://ftp.gnu.org/gnu/coreutils/?C=M;O=D
+efivar#efivar-#https://github.com/rhboot/efivar/releases/latest
+kernel##https://www.kernel.org/
+libxft#libXft-#https://gitlab.freedesktop.org/xorg/lib/libxft/-/tags
+tzdb#tzdb-#https://data.iana.org/time-zones/releases/?C=M;O=D

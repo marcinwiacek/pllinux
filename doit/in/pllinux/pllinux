@@ -3113,32 +3113,33 @@ apps_possible_updates() {
               valueFromReadme="unknown"
             fi
             lastSrc="$valueFromReadme"
-            find_value_from_readme "${DIR}app/${APP_NAME}/${APP_VERSION}" "Updates-contains"
-            if [ "$valueFromReadme" = "" ]; then
-              find_value_from_readme "${DIR}app/${APP_NAME}/${APP_VERSION}" "Updates-last"
-              if [ "$valueFromReadme" = "" ]; then
-                valueFromReadme="unknown"
-              else
-                IFS="#" read -r GREP GREP_FIRST URL << EOF
-${valueFromReadme}
+            valueFromReadme="unknown"
+            while read -r line; do
+              case $line in
+              ${APP_NAME}\#*)
+                IFS="#" read -r APP_NAME GREP URL << EOF
+${line}
 EOF
-                 wget -O /tmp/xyz "$URL"
-                 INFO=$(cat /tmp/xyz | grep ${GREP})
-                 read -r line <<< $INFO
-                 case $line in
-                 *${GREP_FIRST}*) valueFromReadme="no" ;;
-                 *) valueFromReadme="yes"
-                 esac
+                wget -O /tmp/xyz "$URL"
+                INFO=$(cat /tmp/xyz | grep ${GREP})
+                if [ "$GREP" != "" ]; then
+                  read -r line <<< $INFO
+                  case $line in
+                  *${GREP}${APP_VERSION:7}*) valueFromReadme="no" ;;
+                  *) valueFromReadme="yes"
+                  esac
+                else
+                  if [ "$INFO" != "" ]; then
+                    valueFromReadme="no"
+                  else
+                    valueFromReadme="yes"
+                  fi
+                fi
+              esac
+              if [ "$valueFromReadme" != "unknown" ]; then
+                break
               fi
-            else
-              wget -O /tmp/xyz "$valueFromReadme"
-              INFO=$(cat /tmp/xyz | grep ${APP_VERSION:7})
-              if [ "$INFO" = "" ]; then
-                valueFromReadme="yes"
-              else
-                valueFromReadme="no"
-              fi
-            fi
+            done < "${DIR}app/pllinux/current/latest"
             if [ "$CURRENT" = "${DIR}app/${APP_NAME}/${APP_VERSION}" ]; then
               RETVAL="$RETVAL$valueFromReadme ($lastSrc) - ${APP_NAME}:${APP_VERSION} - current\n"
             else

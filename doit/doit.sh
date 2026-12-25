@@ -161,7 +161,7 @@ set_current_app_clean_strip_cd() {
   packagename=$1
   version=$2
   stripapp=$3
-  addtoreadme=$4
+#  addtoreadme=$4
 
   if [ -d "/tmp/installit" ]; then
     pathtoapp="/tmp/installit"
@@ -188,9 +188,9 @@ set_current_app_clean_strip_cd() {
   else
     rm $pathtoapp/readme.md 2> /dev/null
   fi
-  if [ "$addtoreadme" != "" ]; then
-    echo -e "$addtoreadme" >> $pathtoapp/readme.md
-  fi
+#  if [ "$addtoreadme" != "" ]; then
+#    echo -e "$addtoreadme" >> $pathtoapp/readme.md
+#  fi
   echo "**Last**" >> $pathtoapp/readme.md
   echo "$LATEST_FILE_UPDATE" >> $pathtoapp/readme.md
 
@@ -278,7 +278,7 @@ set_current_app_clean_strip_cd2() {
   packagename=$1
   version=$2
   stripapp=$3
-  addtoreadme=$4
+#  addtoreadme=$4
 
   if [ -d "/tmp/installit2" ]; then
     pathtoapp="/tmp/installit2"
@@ -312,9 +312,9 @@ set_current_app_clean_strip_cd2() {
   else
     rm $pathtoapp/readme.md 2> /dev/null
   fi
-  if [ "$addtoreadme" != "" ]; then
-    echo -e "$addtoreadme" >> $pathtoapp/readme.md
-  fi
+#  if [ "$addtoreadme" != "" ]; then
+#    echo -e "$addtoreadme" >> $pathtoapp/readme.md
+#  fi
   echo "**Last**" >> $pathtoapp/readme.md
   echo "$LATEST_FILE_UPDATE" >> $pathtoapp/readme.md
 
@@ -857,7 +857,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "tzdb"
     make TOPDIR="/app/tzdb/current" install
     rm -r /app/tzdb/current/usr/lib
     cp LICENSE $output/app/tzdb/$prefix$ver
-    set_current_app_clean_strip_cd tzdb $prefix$ver 1 "**Updates-last**\ntzdb#tzdb-${ver}#https://data.iana.org/time-zones/releases/?C=M;O=D\n"
+    set_current_app_clean_strip_cd tzdb $prefix$ver 1
   fi
 fi
 # --------------------------------- basic - bootloader and extra booting stuff ------------------------------
@@ -896,7 +896,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "efiva
     create_app_in_tmp_and_link_it2 efivar $prefix$ver
     make install PREFIX=/app/efivar/$prefix$ver
     mv /app/efivar/$prefix$ver/lib64 /app/efivar/$prefix$ver/lib
-    set_current_app_clean_strip_cd2 efivar $prefix$ver 1 "**Updates-last**\nefivar-#efivar-${ver}#https://github.com/rhboot/efivar/releases/latest\n"
+    set_current_app_clean_strip_cd2 efivar $prefix$ver 1
     create_dev_package2 efivar $prefix$ver include lib/pkgconfig share/man/man3
   fi
 fi
@@ -983,7 +983,7 @@ if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "coreu
     make install
     chmod a-x /app/coreutils/$prefix$ver/libexec/coreutils/*.so
 #    remove_duplicates_cd /app/coreutils/$prefix$ver/bin
-    set_current_app_clean_strip_cd2 coreutils $prefix$ver 1 "**Updates-last**\ncoreutils-#coreutils-${ver}#https://ftp.gnu.org/gnu/coreutils/?C=M;O=D\n"
+    set_current_app_clean_strip_cd2 coreutils $prefix$ver 1
   fi
 fi
 if [ "$package" == "fs" ] || [ "$package" == "fsmin" ] || [ "$package" == "kbd" ]; then
@@ -3149,7 +3149,7 @@ if [ "$package" == "fs" ] || [ "$package" == "libxft" ]; then
     make -j$cpu_num
     create_app_in_tmp_and_link_it2 libxft  $prefix$ver
     make install
-    set_current_app_clean_strip_cd2 libxft $prefix$ver 1 "**Updates-last**\nlibXft-#libXft-${ver}#https://gitlab.freedesktop.org/xorg/lib/libxft/-/tags\n"
+    set_current_app_clean_strip_cd2 libxft $prefix$ver 1
     create_dev_package2 libxft $prefix$ver include lib/pkgconfig share
   fi
 fi
